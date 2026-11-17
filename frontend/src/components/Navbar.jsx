@@ -24,6 +24,7 @@ function Navbar() {
           to="/"
           className="brand"
           onClick={closeMenu}
+          title="Uni Campus - Digital Campus Companion"
         >
           <span className="brand-mark">U</span>
 
@@ -35,12 +36,13 @@ function Navbar() {
 
 
         {/* DESKTOP NAVIGATION */}
-        <nav className={`nav-links ${menuOpen ? "open" : ""}`}>
+        <nav className={`nav-links ${menuOpen ? "open" : ""}`} aria-label="Main Navigation">
 
           <NavLink
             to="/"
             end
             onClick={closeMenu}
+            className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
           >
             Home
           </NavLink>
@@ -48,6 +50,7 @@ function Navbar() {
           <NavLink
             to="/lost-found"
             onClick={closeMenu}
+            className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
           >
             Lost &amp; Found
           </NavLink>
@@ -55,6 +58,7 @@ function Navbar() {
           <NavLink
             to="/societies"
             onClick={closeMenu}
+            className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
           >
             Societies
           </NavLink>
@@ -62,6 +66,7 @@ function Navbar() {
           <NavLink
             to="/campus-map"
             onClick={closeMenu}
+            className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
           >
             Campus Map
           </NavLink>
@@ -69,6 +74,7 @@ function Navbar() {
           <NavLink
             to="/professors"
             onClick={closeMenu}
+            className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
           >
             Professors
           </NavLink>
@@ -76,6 +82,7 @@ function Navbar() {
           <NavLink
             to="/calendar"
             onClick={closeMenu}
+            className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
           >
             Calendar
           </NavLink>
@@ -83,6 +90,7 @@ function Navbar() {
           <NavLink
             to="/campus-info"
             onClick={closeMenu}
+            className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
           >
             Campus Info
           </NavLink>
@@ -90,10 +98,17 @@ function Navbar() {
           {/* MOBILE ONLY USER BAR */}
           {user && (
             <div className="mobile-user-row">
+              <div className="mobile-user-avatar">
+                {user.full_name ? user.full_name.charAt(0).toUpperCase() : "U"}
+              </div>
               <div className="mobile-user-details">
                 <span className="mobile-user-name">{user.full_name}</span>
                 <span className="mobile-user-role">
-                  {user.is_developer ? "🧪 Developer" : user.email}
+                  {user.is_developer ? (
+                    <span className="mobile-dev-badge">🧪 Developer</span>
+                  ) : (
+                    user.email
+                  )}
                 </span>
               </div>
               <button
@@ -109,17 +124,19 @@ function Navbar() {
         </nav>
 
 
-        {/* AUTH USER BADGE & LOGOUT */}
+        {/* AUTH USER PROFILE CHIP & LOGOUT */}
         {user ? (
           <div className="nav-auth-section">
-            <div className="nav-user-chip" title={`Signed in as ${user.email}`}>
+            <div className="nav-user-chip" title={`Logged in as ${user.email}`}>
               <div className="nav-avatar">
                 {user.full_name ? user.full_name.charAt(0).toUpperCase() : "U"}
               </div>
               <div className="nav-user-text">
                 <span className="nav-user-name">{user.full_name}</span>
                 {user.is_developer ? (
-                  <span className="nav-dev-badge">Dev</span>
+                  <span className="nav-dev-badge">
+                    <span className="dev-dot">●</span> Developer
+                  </span>
                 ) : (
                   <span className="nav-email-tag">{user.email}</span>
                 )}
@@ -132,7 +149,22 @@ function Navbar() {
               onClick={handleLogout}
               title="Logout from campus portal"
             >
-              Logout
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              <span>Logout</span>
             </button>
           </div>
         ) : null}

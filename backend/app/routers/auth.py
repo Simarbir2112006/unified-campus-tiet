@@ -1,14 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
 from app.core.security import (
+    auth_limiter,
+    contains_injection_payload,
     create_access_token,
     decode_access_token,
     get_password_hash,
+    is_valid_full_name,
     is_valid_thapar_email,
+    sanitize_text,
     verify_password,
 )
 from app.db.session import get_session
@@ -88,7 +92,30 @@ def get_current_user(
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-def register(user_in: UserCreate, session: Session = Depends(get_session)):
+def register(
+    user_in: UserCreate,
+    request: Request,
+    session: Session = Depends(get_session),
+):
+    # Rate Limiting Guard
+    client_ip = request.client.host if request.client else "unknown"
+    if auth_limiter.is_rate_limited(f"reg_{client_ip}"):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many registration attempts. Please wait a minute before trying again.",
+        )
+
+    # Payload Injection & SQLi/XSS Detection
+    if (
+        contains_injection_payload(user_in.email)
+        or contains_injection_payload(user_in.full_name)
+        or contains_injection_payload(user_in.password)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Suspicious characters or malicious injection payload detected.",
+        )
+
     email_clean = user_in.email.strip().lower()
 
     if not is_valid_thapar_email(email_clean):
@@ -97,20 +124,34 @@ def register(user_in: UserCreate, session: Session = Depends(get_session)):
             detail="Registration is only allowed with official @thapar.edu email addresses.",
         )
 
-    full_name_clean = user_in.full_name.strip()
-    if len(full_name_clean) < 2:
+    if not is_valid_full_name(user_in.full_name):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Full name must be at least 2 characters long.",
+            detail="Full name may only contain standard letters, spaces, dots, and hyphens (2-70 characters).",
         )
 
+    # Sanitize inputs to prevent stored XSS
+    full_name_clean = sanitize_text(user_in.full_name)
+
+    # Password safety limits (prevent bcrypt CPU exhaustion DoS)
     if len(user_in.password) < 6:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Password must be at least 6 characters long.",
         )
+    if len(user_in.password) > 128:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password cannot exceed 128 characters.",
+        )
+    if "\x00" in user_in.password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password contains invalid characters.",
+        )
 
     try:
+        # Parameterized query to prevent SQL Injection
         existing = session.exec(select(User).where(User.email == email_clean)).first()
         if existing:
             raise HTTPException(
@@ -150,7 +191,29 @@ def register(user_in: UserCreate, session: Session = Depends(get_session)):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(credentials: UserLogin, session: Session = Depends(get_session)):
+def login(
+    credentials: UserLogin,
+    request: Request,
+    session: Session = Depends(get_session),
+):
+    # Rate Limiting Guard
+    client_ip = request.client.host if request.client else "unknown"
+    if auth_limiter.is_rate_limited(f"login_{client_ip}"):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many login attempts. Please wait a minute before trying again.",
+        )
+
+    # Check for SQLi / XSS injection attempts in login fields
+    if (
+        contains_injection_payload(credentials.email)
+        or contains_injection_payload(credentials.password)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Suspicious characters or malicious injection payload detected.",
+        )
+
     email_clean = credentials.email.strip().lower()
 
     if not is_valid_thapar_email(email_clean):
@@ -159,7 +222,13 @@ def login(credentials: UserLogin, session: Session = Depends(get_session)):
             detail="Login is only allowed with official @thapar.edu email addresses.",
         )
 
-    # Check for Developer test credentials bypass / quick access
+    if len(credentials.password) > 128 or "\x00" in credentials.password:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password.",
+        )
+
+    # Developer test credentials check
     dev_email = settings.developer_email.strip().lower()
     if email_clean == dev_email and credentials.password == settings.developer_password:
         dev_user = seed_developer_account(session)
@@ -173,7 +242,7 @@ def login(credentials: UserLogin, session: Session = Depends(get_session)):
             user=UserRead.model_validate(dev_user),
         )
 
-    # Standard database credentials check
+    # Standard database credentials check using parameterized query
     try:
         user = session.exec(select(User).where(User.email == email_clean)).first()
         if not user or not verify_password(credentials.password, user.hashed_password):

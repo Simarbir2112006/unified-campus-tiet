@@ -187,3 +187,63 @@ def test_get_me_endpoint(client):
     # Call /auth/me without token
     unauth_res = client.get("/auth/me")
     assert unauth_res.status_code == 401
+
+
+def test_sqli_payload_rejected(client):
+    # SQLi in email
+    res1 = client.post(
+        "/auth/register",
+        json={
+            "full_name": "Test User",
+            "email": "test@thapar.edu' OR 1=1 --",
+            "password": "Password123!",
+        },
+    )
+    assert res1.status_code == 400
+
+    # SQLi in login
+    res2 = client.post(
+        "/auth/login",
+        json={
+            "email": "admin@thapar.edu' UNION SELECT * FROM users --",
+            "password": "password",
+        },
+    )
+    assert res2.status_code == 400
+
+
+def test_xss_payload_rejected(client):
+    # XSS script in name
+    res1 = client.post(
+        "/auth/register",
+        json={
+            "full_name": "<script>alert('XSS')</script>",
+            "email": "victim@thapar.edu",
+            "password": "Password123!",
+        },
+    )
+    assert res1.status_code == 400
+
+    # XSS image tag in email
+    res2 = client.post(
+        "/auth/register",
+        json={
+            "full_name": "Normal Name",
+            "email": "<img src=x onerror=alert(1)>@thapar.edu",
+            "password": "Password123!",
+        },
+    )
+    assert res2.status_code == 400
+
+
+def test_null_byte_injection_rejected(client):
+    res = client.post(
+        "/auth/register",
+        json={
+            "full_name": "NullByte\x00User",
+            "email": "null@thapar.edu",
+            "password": "Password123!",
+        },
+    )
+    assert res.status_code == 400
+

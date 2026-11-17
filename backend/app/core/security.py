@@ -1,3 +1,7 @@
+import html
+import re
+import time
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -15,8 +19,144 @@ pwd_context = CryptContext(
 
 ALGORITHM = "HS256"
 
+# ============================================================================
+# SECURITY REGEX & SIGNATURES (SQLi & XSS Prevention)
+# ============================================================================
+
+# Strict RFC-compliant and hardened email pattern for @thapar.edu
+# Rejects quotes, slashes, comments, semicolons, brackets, spaces, etc.
+THAPAR_EMAIL_PATTERN = re.compile(r"^[a-zA-Z0-9_.+-]{1,64}@thapar\.edu$", re.IGNORECASE)
+
+# Full name pattern: only standard alphabetic characters, spaces, dots, hyphens
+FULL_NAME_PATTERN = re.compile(r"^[a-zA-Z\s.'-]{2,70}$")
+
+# Signatures for SQL Injection attempts
+SQLI_PATTERNS = [
+    re.compile(r"(--|#|/\*)", re.IGNORECASE),
+    re.compile(
+        r"\b(union\s+select|union\s+all|select\s+.*from|insert\s+into|delete\s+from|drop\s+table|drop\s+database|alter\s+table)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\b(or|and)\s+['\"]?\d+['\"]?\s*=\s*['\"]?\d+", re.IGNORECASE),
+    re.compile(
+        r"(\bexec\s*\(|\bexecute\s*\(|\bxp_cmdshell\b|\bwaitfor\s+delay\b|\bsleep\s*\()",
+        re.IGNORECASE,
+    ),
+    re.compile(r"[;]\s*(select|drop|insert|delete|update|create|alter)\b", re.IGNORECASE),
+    re.compile(r"\b(information_schema|sys\.tables|pg_catalog|pg_user)\b", re.IGNORECASE),
+]
+
+# Signatures for Cross-Site Scripting (XSS) and Script Injection attempts
+XSS_PATTERNS = [
+    re.compile(r"<\s*script\b[^>]*>", re.IGNORECASE),
+    re.compile(r"<\s*/\s*script\s*>", re.IGNORECASE),
+    re.compile(
+        r"<\s*(iframe|object|embed|svg|img|style|link|base|meta|form|body|applet)\b[^>]*>",
+        re.IGNORECASE,
+    ),
+    re.compile(r"javascript\s*:", re.IGNORECASE),
+    re.compile(r"vbscript\s*:", re.IGNORECASE),
+    re.compile(r"data\s*:\s*text/html", re.IGNORECASE),
+    re.compile(r"\bon\w+\s*=", re.IGNORECASE),  # e.g., onerror=, onload=, onclick=
+]
+
+
+def sanitize_text(val: str) -> str:
+    """Strips null bytes, removes raw HTML tags, and escapes HTML entities."""
+    if not val:
+        return ""
+    # Strip null bytes & control chars to prevent truncation or parser exploits
+    cleaned = val.replace("\x00", "").strip()
+    # Strip any HTML angle brackets & enclosed tags
+    cleaned = re.sub(r"<[^>]*>", "", cleaned)
+    # Encode special HTML entities
+    return html.escape(cleaned, quote=True)
+
+
+def contains_injection_payload(val: str) -> bool:
+    """Returns True if the string matches any known SQLi or XSS signature."""
+    if not val:
+        return False
+
+    # Check for null byte injection
+    if "\x00" in val:
+        return True
+
+    for pattern in SQLI_PATTERNS:
+        if pattern.search(val):
+            return True
+
+    for pattern in XSS_PATTERNS:
+        if pattern.search(val):
+            return True
+
+    return False
+
+
+def is_valid_thapar_email(email: str) -> bool:
+    """Validates that the email strictly adheres to safe @thapar.edu format."""
+    if not email:
+        return False
+    email_clean = email.strip()
+    if len(email_clean) > 100 or len(email_clean) < 12:
+        return False
+    if contains_injection_payload(email_clean):
+        return False
+    return bool(THAPAR_EMAIL_PATTERN.match(email_clean))
+
+
+def is_valid_full_name(name: str) -> bool:
+    """Validates that the name contains only safe alphabetic characters."""
+    if not name:
+        return False
+    name_clean = name.strip()
+    if contains_injection_payload(name_clean):
+        return False
+    return bool(FULL_NAME_PATTERN.match(name_clean))
+
+
+# ============================================================================
+# RATE LIMITING (Brute Force & Automated Attack Protection)
+# ============================================================================
+
+class AuthRateLimiter:
+    """In-memory sliding-window rate limiter to protect auth endpoints from
+    automated credential stuffing, injection fuzzing, and brute-force sweeps."""
+
+    def __init__(self, max_requests: int = 15, window_seconds: int = 60):
+        self.max_requests = max_requests
+        self.window_seconds = window_seconds
+        self.records: dict[str, list[float]] = defaultdict(list)
+
+    def is_rate_limited(self, client_id: str) -> bool:
+        now = time.time()
+        # Keep only records within current window
+        valid_timestamps = [
+            t for t in self.records[client_id] if now - t < self.window_seconds
+        ]
+        self.records[client_id] = valid_timestamps
+
+        if len(valid_timestamps) >= self.max_requests:
+            return True
+
+        self.records[client_id].append(now)
+        return False
+
+    def reset(self, client_id: str) -> None:
+        if client_id in self.records:
+            del self.records[client_id]
+
+
+auth_limiter = AuthRateLimiter(max_requests=15, window_seconds=60)
+
+
+# ============================================================================
+# PASSWORDS & TOKENS
+# ============================================================================
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    if not plain_password or not hashed_password:
+        return False
     return pwd_context.verify(plain_password, hashed_password)
 
 
@@ -47,14 +187,3 @@ def decode_access_token(token: str) -> dict[str, Any] | None:
         return payload
     except JWTError:
         return None
-
-
-def is_valid_thapar_email(email: str) -> bool:
-    if not email:
-        return False
-    email_clean = email.strip().lower()
-    parts = email_clean.split("@")
-    if len(parts) != 2:
-        return False
-    username, domain = parts
-    return bool(username) and domain == "thapar.edu"

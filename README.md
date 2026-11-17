@@ -31,6 +31,11 @@ Academic Calendar, Subgroup Schedules, Societies, and Campus Map.
   - Includes a one-click **"⚡ Auto-Fill & Login as Developer"** button on the Login page.
 - **Portal Gatekeeper:** The campus management system is protected; unauthenticated visitors view the Login & Registration screen on launch. Once authenticated, the full management suite and user profile/logout controls are unlocked.
 - **Profile Endpoint (`GET /auth/me`):** Validates JWT tokens and returns authenticated user metadata.
+- **Security & Injection Defense:**
+  - **SQLi Prevention:** Parameterized SQLModel/SQLAlchemy queries, hardened email/name regex filters, and proactive SQL injection signature detection (rejecting union/select, comment `--`, or boolean payloads).
+  - **XSS & Payload Protection:** Strict HTML tag stripping, entity sanitization via `html.escape()`, client and server-side payload inspectors, and password length protection (6-128 chars, null-byte rejection).
+  - **Rate Limiting:** Sliding-window rate limiting on `/auth/login` and `/auth/register` to prevent automated credential stuffing and payload fuzzing.
+  - **HTTP Security Headers:** Integrated middleware serving `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection`, and `Referrer-Policy`.
 
 ### Professor Directory (`/professors`)
 
