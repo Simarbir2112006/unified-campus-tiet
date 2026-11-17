@@ -1,11 +1,18 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
 
   const closeMenu = () => {
     setMenuOpen(false);
+  };
+
+  const handleLogout = () => {
+    closeMenu();
+    logout();
   };
 
   return (
@@ -80,25 +87,60 @@ function Navbar() {
             Campus Info
           </NavLink>
 
+          {/* MOBILE ONLY USER BAR */}
+          {user && (
+            <div className="mobile-user-row">
+              <div className="mobile-user-details">
+                <span className="mobile-user-name">{user.full_name}</span>
+                <span className="mobile-user-role">
+                  {user.is_developer ? "🧪 Developer" : user.email}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="mobile-logout-btn"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </div>
+          )}
+
         </nav>
 
 
-        {/* LOGIN */}
-        <button
-          className="login-btn"
-          onClick={() => {
-            alert("Login will be connected to the backend later.");
-          }}
-        >
-          Login
-        </button>
+        {/* AUTH USER BADGE & LOGOUT */}
+        {user ? (
+          <div className="nav-auth-section">
+            <div className="nav-user-chip" title={`Signed in as ${user.email}`}>
+              <div className="nav-avatar">
+                {user.full_name ? user.full_name.charAt(0).toUpperCase() : "U"}
+              </div>
+              <div className="nav-user-text">
+                <span className="nav-user-name">{user.full_name}</span>
+                {user.is_developer ? (
+                  <span className="nav-dev-badge">Dev</span>
+                ) : (
+                  <span className="nav-email-tag">{user.email}</span>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="nav-logout-btn"
+              onClick={handleLogout}
+              title="Logout from campus portal"
+            >
+              Logout
+            </button>
+          </div>
+        ) : null}
 
 
-        {/* MOBILE MENU */}
+        {/* MOBILE MENU TOGGLE */}
         <button
-          className={`menu-toggle ${
-            menuOpen ? "active" : ""
-          }`}
+          className={`menu-toggle ${menuOpen ? "active" : ""}`}
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle navigation menu"
           aria-expanded={menuOpen}

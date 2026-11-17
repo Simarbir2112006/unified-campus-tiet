@@ -11,11 +11,18 @@ class Settings(BaseSettings):
     )
 
     environment: str = "development"
-    database_url: str
+    database_url: str = "postgresql://postgres:postgres@db:5432/campus_db"
     cors_origins: str = "http://localhost:5173"
 
     upload_dir: str = "/data/uploads"
     max_upload_size_mb: int = 5
+
+    # Auth configuration
+    secret_key: str = "ucms-secret-key-tiet-thapar-campus-2026"
+    access_token_expire_minutes: int = 60 * 24  # 24 hours
+    developer_email: str = "developer@thapar.edu"
+    developer_password: str = "Developer@123"
+    developer_name: str = "Developer Admin"
 
     @property
     def cors_origin_list(self) -> list[str]:

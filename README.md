@@ -12,13 +12,25 @@ Academic Calendar, Subgroup Schedules, Societies, and Campus Map.
 | Frontend | React + Vite, Fetch API, plain CSS          |
 | Backend  | Python, FastAPI, SQLModel, Alembic, Uvicorn |
 | Database | PostgreSQL 16                               |
-| Auth     | Not yet implemented                         |
+| Auth     | JWT (Bearer), Passlib, @thapar.edu domain   |
 | DevOps   | Docker, Docker Compose                      |
 | VCS      | Git + GitHub                                |
 
 ---
 
 ## Implemented Features
+
+### Authentication & Portal Access Control
+
+- **Domain Restriction:** Only `@thapar.edu` email accounts are permitted for both registration and login.
+- **Account Creation (`POST /auth/register`):** Students and faculty can register an account with full name, official `@thapar.edu` email, and password.
+- **Account Login (`POST /auth/login`):** Validates credentials, issues secure JWT access tokens, and validates student/developer roles.
+- **Developer Test Account:** Built-in developer credentials for instant testing:
+  - **Email:** `developer@thapar.edu`
+  - **Password:** `Developer@123`
+  - Includes a one-click **"⚡ Auto-Fill & Login as Developer"** button on the Login page.
+- **Portal Gatekeeper:** The campus management system is protected; unauthenticated visitors view the Login & Registration screen on launch. Once authenticated, the full management suite and user profile/logout controls are unlocked.
+- **Profile Endpoint (`GET /auth/me`):** Validates JWT tokens and returns authenticated user metadata.
 
 ### Professor Directory (`/professors`)
 

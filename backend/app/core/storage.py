@@ -44,7 +44,11 @@ async def save_photo(photo: UploadFile) -> str:
     filename = f"{uuid.uuid4().hex}{extension}"
 
     upload_dir = Path(settings.upload_dir)
-    upload_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        upload_dir.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        upload_dir = Path(__file__).resolve().parent.parent.parent / "uploads"
+        upload_dir.mkdir(parents=True, exist_ok=True)
     (upload_dir / filename).write_bytes(contents)
 
     return f"/uploads/{filename}"
