@@ -23,7 +23,7 @@ function calculatePasswordStrength(pass) {
 }
 
 function Login() {
-  const { login, register, loginAsDeveloper, developerCredentials } = useAuth();
+  const { login, register } = useAuth();
 
   const [activeTab, setActiveTab] = useState("login"); // "login" | "register"
   const [error, setError] = useState("");
@@ -143,21 +143,6 @@ function Login() {
       await register(nameClean, emailClean, pass);
     } catch (err) {
       setError(err.message || "Account creation failed. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleQuickDeveloperLogin = async () => {
-    setError("");
-    setSuccessMsg("");
-    setLoginEmail(developerCredentials.email);
-    setLoginPassword(developerCredentials.password);
-    setLoading(true);
-    try {
-      await loginAsDeveloper();
-    } catch (err) {
-      setError(err.message || "Developer authentication failed. Check backend.");
     } finally {
       setLoading(false);
     }
@@ -340,32 +325,6 @@ function Login() {
                 "Sign In to Campus System"
               )}
             </button>
-
-            {/* DEVELOPER TESTING SUITE CARD */}
-            <div className="dev-credentials-box">
-              <div className="dev-box-header">
-                <span className="dev-badge">🧪 Developer Testing Mode</span>
-                <span className="dev-note">Built-in test suite</span>
-              </div>
-              <div className="dev-creds-grid">
-                <div>
-                  <span className="cred-label">Email</span>
-                  <code>{developerCredentials.email}</code>
-                </div>
-                <div>
-                  <span className="cred-label">Password</span>
-                  <code>{developerCredentials.password}</code>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="dev-quick-btn"
-                onClick={handleQuickDeveloperLogin}
-                disabled={loading}
-              >
-                ⚡ Auto-Fill &amp; Login as Developer
-              </button>
-            </div>
 
             <div className="auth-footer-switch">
               <span>New student or faculty? </span>
