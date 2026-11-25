@@ -264,7 +264,7 @@ function Login() {
                   id="login-email"
                   type="email"
                   className="auth-input"
-                  placeholder="rollnumber@thapar.edu"
+                  placeholder=""
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
                   autoComplete="username"
@@ -303,7 +303,7 @@ function Login() {
                   id="login-password"
                   type={showLoginPassword ? "text" : "password"}
                   className="auth-input"
-                  placeholder="Enter your password"
+                  placeholder=""
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   autoComplete="current-password"
@@ -362,7 +362,7 @@ function Login() {
                   id="reg-fullname"
                   type="text"
                   className="auth-input"
-                  placeholder="e.g. Gurkirat Singh"
+                  placeholder=""
                   value={regFullName}
                   onChange={(e) => setRegFullName(e.target.value)}
                   maxLength={70}
@@ -388,7 +388,7 @@ function Login() {
                   id="reg-email"
                   type="email"
                   className="auth-input"
-                  placeholder="rollnumber@thapar.edu"
+                  placeholder=""
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   autoComplete="email"
@@ -436,7 +436,7 @@ function Login() {
                   id="reg-password"
                   type={showRegPassword ? "text" : "password"}
                   className="auth-input"
-                  placeholder="At least 6 characters"
+                  placeholder=""
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
                   autoComplete="new-password"
@@ -484,7 +484,7 @@ function Login() {
                   id="reg-confirm-password"
                   type={showRegPassword ? "text" : "password"}
                   className="auth-input"
-                  placeholder="Re-enter your password"
+                  placeholder=""
                   value={regConfirmPassword}
                   onChange={(e) => setRegConfirmPassword(e.target.value)}
                   autoComplete="new-password"
