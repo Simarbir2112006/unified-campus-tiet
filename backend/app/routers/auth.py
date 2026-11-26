@@ -110,10 +110,18 @@ def register(
         contains_injection_payload(user_in.email)
         or contains_injection_payload(user_in.full_name)
         or contains_injection_payload(user_in.password)
+        or contains_injection_payload(user_in.role)
     ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Suspicious characters or malicious injection payload detected.",
+        )
+
+    role_clean = (user_in.role or "student").strip().lower()
+    if role_clean not in ("student", "faculty"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Account role must be either 'student' or 'faculty'.",
         )
 
     email_clean = user_in.email.strip().lower()
@@ -163,7 +171,7 @@ def register(
             email=email_clean,
             full_name=full_name_clean,
             hashed_password=get_password_hash(user_in.password),
-            role="student",
+            role=role_clean,
             is_developer=False,
         )
         session.add(new_user)
@@ -208,11 +216,21 @@ def login(
     if (
         contains_injection_payload(credentials.email)
         or contains_injection_payload(credentials.password)
+        or (credentials.role and contains_injection_payload(credentials.role))
     ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Suspicious characters or malicious injection payload detected.",
         )
+
+    role_clean: str | None = None
+    if credentials.role is not None:
+        role_clean = credentials.role.strip().lower()
+        if role_clean not in ("student", "faculty"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Login role must be either 'student' or 'faculty'.",
+            )
 
     email_clean = credentials.email.strip().lower()
 
@@ -249,6 +267,12 @@ def login(
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid email or password.",
+            )
+
+        if role_clean and not user.is_developer and user.role != role_clean:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"This account is registered as {user.role.capitalize()}. Please switch to {user.role.capitalize()} Login.",
             )
 
         token = create_access_token(

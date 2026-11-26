@@ -247,3 +247,55 @@ def test_null_byte_injection_rejected(client):
     )
     assert res.status_code == 400
 
+
+def test_faculty_registration_and_role_login_separation(client):
+    # Register as faculty
+    reg_res = client.post(
+        "/auth/register",
+        json={
+            "full_name": "Dr. Faculty Member",
+            "email": "faculty.member@thapar.edu",
+            "password": "FacultyPassword123",
+            "role": "faculty",
+        },
+    )
+    assert reg_res.status_code == 201
+    assert reg_res.json()["user"]["role"] == "faculty"
+
+    # Logging in through Faculty Login succeeds
+    ok_res = client.post(
+        "/auth/login",
+        json={
+            "email": "faculty.member@thapar.edu",
+            "password": "FacultyPassword123",
+            "role": "faculty",
+        },
+    )
+    assert ok_res.status_code == 200
+    assert ok_res.json()["user"]["role"] == "faculty"
+
+    # Logging in through Student Login is rejected with 403
+    wrong_portal = client.post(
+        "/auth/login",
+        json={
+            "email": "faculty.member@thapar.edu",
+            "password": "FacultyPassword123",
+            "role": "student",
+        },
+    )
+    assert wrong_portal.status_code == 403
+
+
+def test_register_disallows_arbitrary_role(client):
+    res = client.post(
+        "/auth/register",
+        json={
+            "full_name": "Sneaky User",
+            "email": "sneaky@thapar.edu",
+            "password": "Password123!",
+            "role": "developer",
+        },
+    )
+    assert res.status_code == 400
+
+

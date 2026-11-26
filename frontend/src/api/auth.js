@@ -18,20 +18,20 @@ async function parseResponse(response) {
   return response.json();
 }
 
-export async function login({ email, password }) {
+export async function login({ email, password, role }) {
   const response = await fetch(`${API_URL}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, role }),
   });
   return parseResponse(response);
 }
 
-export async function register({ full_name, email, password }) {
+export async function register({ full_name, email, password, role }) {
   const response = await fetch(`${API_URL}/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ full_name, email, password }),
+    body: JSON.stringify({ full_name, email, password, role }),
   });
   return parseResponse(response);
 }

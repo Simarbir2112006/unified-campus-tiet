@@ -45,8 +45,8 @@ export function AuthProvider({ children }) {
     verifySession();
   }, []);
 
-  const login = useCallback(async (email, password) => {
-    const res = await apiLogin({ email, password });
+  const login = useCallback(async (email, password, role) => {
+    const res = await apiLogin({ email, password, role });
     setToken(res.access_token);
     setUser(res.user);
     localStorage.setItem("ucms_token", res.access_token);
@@ -54,8 +54,8 @@ export function AuthProvider({ children }) {
     return res.user;
   }, []);
 
-  const register = useCallback(async (fullName, email, password) => {
-    const res = await apiRegister({ full_name: fullName, email, password });
+  const register = useCallback(async (fullName, email, password, role = "student") => {
+    const res = await apiRegister({ full_name: fullName, email, password, role });
     setToken(res.access_token);
     setUser(res.user);
     localStorage.setItem("ucms_token", res.access_token);

@@ -7,11 +7,13 @@ class UserCreate(SQLModel):
     full_name: str
     email: str
     password: str
+    role: str = "student"
 
 
 class UserLogin(SQLModel):
     email: str
     password: str
+    role: str | None = None
 
 
 class UserRead(SQLModel):

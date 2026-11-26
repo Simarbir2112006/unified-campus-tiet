@@ -4691,3 +4691,95 @@ main {
   border-color: #c7d2fe;
 }
 
+
+/* =========================================
+   ROLE SELECTOR & ROLE BADGES
+========================================= */
+
+.role-selector-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.role-selector-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.role-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.role-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.role-option:hover {
+  border-color: #c7d2fe;
+  background: #f5f7ff;
+  color: #1e293b;
+}
+
+.role-option.active {
+  border-color: #3155f5;
+  background: #eef2ff;
+  color: #3155f5;
+  box-shadow: 0 0 0 3px rgba(49, 85, 245, 0.12);
+}
+
+.role-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.nav-role-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  width: fit-content;
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.nav-role-badge.student {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.nav-role-badge.faculty {
+  color: #047857;
+  background: #d1fae5;
+}
+
+.mobile-role-tag {
+  font-weight: 700;
+}
+
+.mobile-role-tag.student {
+  color: #1d4ed8;
+}
+
+.mobile-role-tag.faculty {
+  color: #047857;
+}

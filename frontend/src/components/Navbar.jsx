@@ -107,7 +107,13 @@ function Navbar() {
                   {user.is_developer ? (
                     <span className="mobile-dev-badge">🧪 Developer</span>
                   ) : (
-                    user.email
+                    <>
+                      <span className={`mobile-role-tag ${user.role}`}>
+                        {user.role === "faculty" ? "Faculty" : "Student"}
+                      </span>
+                      {" · "}
+                      {user.email}
+                    </>
                   )}
                 </span>
               </div>
@@ -138,7 +144,9 @@ function Navbar() {
                     <span className="dev-dot">●</span> Developer
                   </span>
                 ) : (
-                  <span className="nav-email-tag">{user.email}</span>
+                  <span className={`nav-role-badge ${user.role}`}>
+                    {user.role === "faculty" ? "Faculty" : "Student"}
+                  </span>
                 )}
               </div>
             </div>

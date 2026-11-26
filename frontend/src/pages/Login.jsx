@@ -31,11 +31,13 @@ function Login() {
   const [loading, setLoading] = useState(false);
 
   // Sign In state
+  const [loginRole, setLoginRole] = useState("student"); // "student" | "faculty"
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [showLoginPassword, setShowLoginPassword] = useState(false);
 
   // Register state
+  const [regRole, setRegRole] = useState("student"); // "student" | "faculty"
   const [regFullName, setRegFullName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
@@ -85,7 +87,7 @@ function Login() {
 
     setLoading(true);
     try {
-      await login(emailClean, pass);
+      await login(emailClean, pass, loginRole);
     } catch (err) {
       setError(err.message || "Authentication failed. Please verify your credentials.");
     } finally {
@@ -140,7 +142,7 @@ function Login() {
 
     setLoading(true);
     try {
-      await register(nameClean, emailClean, pass);
+      await register(nameClean, emailClean, pass, regRole);
     } catch (err) {
       setError(err.message || "Account creation failed. Please try again.");
     } finally {
@@ -247,8 +249,42 @@ function Login() {
         {/* SIGN IN FORM */}
         {activeTab === "login" && (
           <form className="auth-form" onSubmit={handleLoginSubmit} noValidate>
+            <div className="role-selector-group">
+              <span className="role-selector-label">Select Login Portal</span>
+              <div className="role-selector" role="radiogroup" aria-label="Login account type">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={loginRole === "student"}
+                  className={`role-option ${loginRole === "student" ? "active" : ""}`}
+                  onClick={() => {
+                    setLoginRole("student");
+                    setError("");
+                  }}
+                >
+                  <span className="role-icon" aria-hidden="true"></span>
+                  <span>Student Login</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={loginRole === "faculty"}
+                  className={`role-option ${loginRole === "faculty" ? "active" : ""}`}
+                  onClick={() => {
+                    setLoginRole("faculty");
+                    setError("");
+                  }}
+                >
+                  <span className="role-icon" aria-hidden="true"></span>
+                  <span>Faculty Login</span>
+                </button>
+              </div>
+            </div>
+
             <div className="form-group">
-              <label htmlFor="login-email">Official Thapar Email</label>
+              <label htmlFor="login-email">
+                {loginRole === "faculty" ? "Official Faculty Thapar Email" : "Official Student Thapar Email"}
+              </label>
               <div className="input-wrapper">
                 {!loginEmail && (
                   <svg
@@ -326,7 +362,7 @@ function Login() {
                   <span className="btn-spinner"></span> Signing in...
                 </span>
               ) : (
-                "Sign In to Campus System"
+                `Sign In as ${loginRole === "faculty" ? "Faculty" : "Student"}`
               )}
             </button>
 
@@ -349,6 +385,38 @@ function Login() {
         {/* CREATE ACCOUNT FORM */}
         {activeTab === "register" && (
           <form className="auth-form" onSubmit={handleRegisterSubmit} noValidate>
+            <div className="role-selector-group">
+              <span className="role-selector-label">Account Type</span>
+              <div className="role-selector" role="radiogroup" aria-label="Account role">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={regRole === "student"}
+                  className={`role-option ${regRole === "student" ? "active" : ""}`}
+                  onClick={() => {
+                    setRegRole("student");
+                    setError("");
+                  }}
+                >
+                  <span className="role-icon" aria-hidden="true">🎓</span>
+                  <span>Student</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={regRole === "faculty"}
+                  className={`role-option ${regRole === "faculty" ? "active" : ""}`}
+                  onClick={() => {
+                    setRegRole("faculty");
+                    setError("");
+                  }}
+                >
+                  <span className="role-icon" aria-hidden="true">👨‍🏫</span>
+                  <span>Faculty</span>
+                </button>
+              </div>
+            </div>
+
             <div className="form-group">
               <label htmlFor="reg-fullname">Full Name</label>
               <div className="input-wrapper">
@@ -408,7 +476,7 @@ function Login() {
                       isThaparEmail(regEmail) ? "valid" : "invalid"
                     }`}
                   >
-                    {isThaparEmail(regEmail) ? "✓ @thapar.edu" : "Needs @thapar.edu"}
+                    {isThaparEmail(regEmail) ? " @thapar.edu" : "Needs @thapar.edu"}
                   </span>
                 )}
               </div>
