@@ -250,20 +250,22 @@ function Login() {
             <div className="form-group">
               <label htmlFor="login-email">Official Thapar Email</label>
               <div className="input-wrapper">
-                <svg
-                  className="input-svg-icon"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <path d="M2.5 5.5A2 2 0 014.5 3.5h11a2 2 0 012 2v9a2 2 0 01-2 2h-11a2 2 0 01-2-2v-9z" />
-                  <path d="M3 6l7 5 7-5" />
-                </svg>
+                {!loginEmail && (
+                  <svg
+                    className="input-svg-icon"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  >
+                    <path d="M2.5 5.5A2 2 0 014.5 3.5h11a2 2 0 012 2v9a2 2 0 01-2 2h-11a2 2 0 01-2-2v-9z" />
+                    <path d="M3 6l7 5 7-5" />
+                  </svg>
+                )}
                 <input
                   id="login-email"
                   type="email"
-                  className="auth-input"
+                  className={`auth-input ${!loginEmail ? "with-icon" : ""}`}
                   placeholder=""
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
@@ -289,20 +291,22 @@ function Login() {
                 </button>
               </div>
               <div className="input-wrapper">
-                <svg
-                  className="input-svg-icon"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <rect x="4" y="8.5" width="12" height="9" rx="2" />
-                  <path d="M7 8.5V6a3 3 0 116 0v2.5" />
-                </svg>
+                {!loginPassword && (
+                  <svg
+                    className="input-svg-icon"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  >
+                    <rect x="4" y="8.5" width="12" height="9" rx="2" />
+                    <path d="M7 8.5V6a3 3 0 116 0v2.5" />
+                  </svg>
+                )}
                 <input
                   id="login-password"
                   type={showLoginPassword ? "text" : "password"}
-                  className="auth-input"
+                  className={`auth-input ${!loginPassword ? "with-icon" : ""}`}
                   placeholder=""
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
@@ -348,20 +352,22 @@ function Login() {
             <div className="form-group">
               <label htmlFor="reg-fullname">Full Name</label>
               <div className="input-wrapper">
-                <svg
-                  className="input-svg-icon"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <path d="M10 10a4 4 0 100-8 4 4 0 000 8z" />
-                  <path d="M3 18v-1a6 6 0 0112 0v1" />
-                </svg>
+                {!regFullName && (
+                  <svg
+                    className="input-svg-icon"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  >
+                    <path d="M10 10a4 4 0 100-8 4 4 0 000 8z" />
+                    <path d="M3 18v-1a6 6 0 0112 0v1" />
+                  </svg>
+                )}
                 <input
                   id="reg-fullname"
                   type="text"
-                  className="auth-input"
+                  className={`auth-input ${!regFullName ? "with-icon" : ""}`}
                   placeholder=""
                   value={regFullName}
                   onChange={(e) => setRegFullName(e.target.value)}
@@ -374,20 +380,22 @@ function Login() {
             <div className="form-group">
               <label htmlFor="reg-email">Official Thapar Email</label>
               <div className="input-wrapper">
-                <svg
-                  className="input-svg-icon"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <path d="M2.5 5.5A2 2 0 014.5 3.5h11a2 2 0 012 2v9a2 2 0 01-2 2h-11a2 2 0 01-2-2v-9z" />
-                  <path d="M3 6l7 5 7-5" />
-                </svg>
+                {!regEmail && (
+                  <svg
+                    className="input-svg-icon"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  >
+                    <path d="M2.5 5.5A2 2 0 014.5 3.5h11a2 2 0 012 2v9a2 2 0 01-2 2h-11a2 2 0 01-2-2v-9z" />
+                    <path d="M3 6l7 5 7-5" />
+                  </svg>
+                )}
                 <input
                   id="reg-email"
                   type="email"
-                  className="auth-input"
+                  className={`auth-input ${!regEmail ? "with-icon" : ""}`}
                   placeholder=""
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
@@ -422,20 +430,22 @@ function Login() {
                 </button>
               </div>
               <div className="input-wrapper">
-                <svg
-                  className="input-svg-icon"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <rect x="4" y="8.5" width="12" height="9" rx="2" />
-                  <path d="M7 8.5V6a3 3 0 116 0v2.5" />
-                </svg>
+                {!regPassword && (
+                  <svg
+                    className="input-svg-icon"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  >
+                    <rect x="4" y="8.5" width="12" height="9" rx="2" />
+                    <path d="M7 8.5V6a3 3 0 116 0v2.5" />
+                  </svg>
+                )}
                 <input
                   id="reg-password"
                   type={showRegPassword ? "text" : "password"}
-                  className="auth-input"
+                  className={`auth-input ${!regPassword ? "with-icon" : ""}`}
                   placeholder=""
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
@@ -470,20 +480,22 @@ function Login() {
             <div className="form-group">
               <label htmlFor="reg-confirm-password">Confirm Password</label>
               <div className="input-wrapper">
-                <svg
-                  className="input-svg-icon"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <rect x="4" y="8.5" width="12" height="9" rx="2" />
-                  <path d="M7 8.5V6a3 3 0 116 0v2.5" />
-                </svg>
+                {!regConfirmPassword && (
+                  <svg
+                    className="input-svg-icon"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  >
+                    <rect x="4" y="8.5" width="12" height="9" rx="2" />
+                    <path d="M7 8.5V6a3 3 0 116 0v2.5" />
+                  </svg>
+                )}
                 <input
                   id="reg-confirm-password"
                   type={showRegPassword ? "text" : "password"}
-                  className="auth-input"
+                  className={`auth-input ${!regConfirmPassword ? "with-icon" : ""}`}
                   placeholder=""
                   value={regConfirmPassword}
                   onChange={(e) => setRegConfirmPassword(e.target.value)}
