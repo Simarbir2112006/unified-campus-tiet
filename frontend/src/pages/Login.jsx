@@ -398,7 +398,7 @@ function Login() {
                     setError("");
                   }}
                 >
-                  <span className="role-icon" aria-hidden="true">🎓</span>
+                  <span className="role-icon" aria-hidden="true"></span>
                   <span>Student</span>
                 </button>
                 <button
@@ -411,7 +411,7 @@ function Login() {
                     setError("");
                   }}
                 >
-                  <span className="role-icon" aria-hidden="true">👨‍🏫</span>
+                  <span className="role-icon" aria-hidden="true"></span>
                   <span>Faculty</span>
                 </button>
               </div>
