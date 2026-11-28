@@ -52,3 +52,23 @@ async def save_photo(photo: UploadFile) -> str:
     (upload_dir / filename).write_bytes(contents)
 
     return f"/uploads/{filename}"
+
+
+def delete_photo(photo_url_path: str | None) -> None:
+    """Removes a previously uploaded photo from disk if it exists."""
+    if not photo_url_path:
+        return
+
+    filename = photo_url_path.rsplit("/", 1)[-1]
+    if not filename:
+        return
+
+    settings = get_settings()
+    for base_dir in (
+        Path(settings.upload_dir),
+        Path(__file__).resolve().parent.parent.parent / "uploads",
+    ):
+        try:
+            (base_dir / filename).unlink(missing_ok=True)
+        except Exception:
+            pass

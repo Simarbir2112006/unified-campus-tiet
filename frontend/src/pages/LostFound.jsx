@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { createReport, fetchReports, photoUrl } from "../api/lostFound";
+import {
+  closeMatchedCase,
+  createReport,
+  deleteReport,
+  fetchReports,
+  photoUrl,
+} from "../api/lostFound";
+import { useAuth } from "../context/AuthContext";
 
 function today() {
   return new Date().toISOString().split("T")[0];
@@ -233,6 +240,9 @@ function ReportForm({
 }
 
 function LostFound() {
+  const { user } = useAuth();
+  const isDeveloper = Boolean(user?.is_developer);
+
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -240,7 +250,93 @@ function LostFound() {
   const [typeFilter, setTypeFilter] = useState("All");
   const [refreshKey, setRefreshKey] = useState(0);
 
+  // Developer case-closing state
+  const [allReports, setAllReports] = useState([]);
+  const [selectedLostId, setSelectedLostId] = useState("");
+  const [selectedFoundId, setSelectedFoundId] = useState("");
+  const [caseActionLoading, setCaseActionLoading] = useState(false);
+  const [caseFeedback, setCaseFeedback] = useState(null);
+
   const reload = () => setRefreshKey((key) => key + 1);
+
+  useEffect(() => {
+    if (!isDeveloper) return;
+    fetchReports()
+      .then(setAllReports)
+      .catch(() => {});
+  }, [isDeveloper, refreshKey]);
+
+  const lostItemsForDev = allReports.filter((r) => r.type === "LOST");
+  const foundItemsForDev = allReports.filter((r) => r.type === "FOUND");
+
+  const handleCloseCase = async (deleteItems) => {
+    if (!selectedLostId || !selectedFoundId) {
+      setCaseFeedback({
+        type: "error",
+        text: "Please select both a Lost item and a Found item to close the case.",
+      });
+      return;
+    }
+
+    if (
+      deleteItems &&
+      !window.confirm(
+        "Are you sure you want to close this case and permanently delete both items' information?"
+      )
+    ) {
+      return;
+    }
+
+    setCaseActionLoading(true);
+    setCaseFeedback(null);
+    try {
+      const res = await closeMatchedCase({
+        lostReportId: selectedLostId,
+        foundReportId: selectedFoundId,
+        deleteItems,
+      });
+      setCaseFeedback({ type: "success", text: res.message });
+      if (deleteItems) {
+        setSelectedLostId("");
+        setSelectedFoundId("");
+      }
+      reload();
+    } catch (err) {
+      setCaseFeedback({
+        type: "error",
+        text: err.message || "Could not close the case.",
+      });
+    } finally {
+      setCaseActionLoading(false);
+    }
+  };
+
+  const handleDeleteCard = async (e, report) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (
+      !window.confirm(
+        `Delete "${report.item_name}" (${report.type}) permanently?`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      await deleteReport(report.id);
+      setCaseFeedback({
+        type: "success",
+        text: `Deleted "${report.item_name}" from Lost & Found.`,
+      });
+      reload();
+    } catch (err) {
+      setCaseFeedback({
+        type: "error",
+        text: err.message || "Could not delete item.",
+      });
+    }
+  };
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -329,6 +425,86 @@ function LostFound() {
             <p>Search existing lost and found reports from across campus.</p>
           </div>
 
+          {isDeveloper && (
+            <div className="dev-case-panel">
+              <div className="dev-case-header">
+                <div>
+                  <span className="dev-badge">🧪 Developer Case Management</span>
+                  <h3>Match &amp; Close Lost/Found Case</h3>
+                  <p>
+                    Pair a matching Lost item and Found item to close the case, and delete
+                    their records once found and claimed.
+                  </p>
+                </div>
+              </div>
+
+              <div className="dev-case-grid">
+                <div className="form-group">
+                  <label htmlFor="dev-lost-select">Lost Item</label>
+                  <select
+                    id="dev-lost-select"
+                    value={selectedLostId}
+                    onChange={(e) => setSelectedLostId(e.target.value)}
+                  >
+                    <option value="">-- Select a Lost item --</option>
+                    {lostItemsForDev.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        #{item.id} · {item.item_name} ({item.location}) [{item.status}]
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="dev-found-select">Found Item</label>
+                  <select
+                    id="dev-found-select"
+                    value={selectedFoundId}
+                    onChange={(e) => setSelectedFoundId(e.target.value)}
+                  >
+                    <option value="">-- Select a Found item --</option>
+                    {foundItemsForDev.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        #{item.id} · {item.item_name} ({item.location}) [{item.status}]
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="dev-case-actions">
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={caseActionLoading || !selectedLostId || !selectedFoundId}
+                  onClick={() => handleCloseCase(false)}
+                >
+                  Close Case (Mark Both Resolved)
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  disabled={caseActionLoading || !selectedLostId || !selectedFoundId}
+                  onClick={() => handleCloseCase(true)}
+                >
+                  Close Case &amp; Delete Both Items
+                </button>
+              </div>
+
+              {caseFeedback && (
+                <div
+                  className={
+                    caseFeedback.type === "success"
+                      ? "success-message"
+                      : "error-message"
+                  }
+                >
+                  {caseFeedback.text}
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="lf-controls">
 
             <div className="lf-search">
@@ -403,6 +579,18 @@ function LostFound() {
                       <span>📍 {report.location}</span>
                       <span>📅 {report.date}</span>
                     </div>
+
+                    {isDeveloper && (
+                      <div className="lf-card-dev-actions">
+                        <button
+                          type="button"
+                          className="btn-danger-outline"
+                          onClick={(e) => handleDeleteCard(e, report)}
+                        >
+                          Delete Item
+                        </button>
+                      </div>
+                    )}
 
                   </div>
 

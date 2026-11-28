@@ -1,14 +1,25 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { fetchReport, photoUrl } from "../api/lostFound";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  deleteReport,
+  fetchReport,
+  photoUrl,
+  updateReportStatus,
+} from "../api/lostFound";
+import { useAuth } from "../context/AuthContext";
 
 function LostFoundDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const isDeveloper = Boolean(user?.is_developer);
 
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState(null);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionError, setActionError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -164,10 +175,66 @@ function LostFoundDetail() {
               </a>
             </div>
 
-            {report.status === "OPEN" && (
+            {isDeveloper && (
+              <div className="dev-detail-actions">
+                <span className="dev-badge">🧪 Developer Controls</span>
+                <div className="dev-case-actions">
+                  {report.status === "OPEN" && (
+                    <button
+                      type="button"
+                      className="btn secondary"
+                      disabled={actionBusy}
+                      onClick={async () => {
+                        setActionBusy(true);
+                        setActionError(null);
+                        try {
+                          const updated = await updateReportStatus(report.id, "RESOLVED");
+                          setReport(updated);
+                        } catch (err) {
+                          setActionError(err.message || "Could not resolve report.");
+                        } finally {
+                          setActionBusy(false);
+                        }
+                      }}
+                    >
+                      Mark as Resolved
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    disabled={actionBusy}
+                    onClick={async () => {
+                      if (
+                        !window.confirm(
+                          `Permanently delete "${report.item_name}" information?`
+                        )
+                      ) {
+                        return;
+                      }
+                      setActionBusy(true);
+                      setActionError(null);
+                      try {
+                        await deleteReport(report.id);
+                        navigate("/lost-found");
+                      } catch (err) {
+                        setActionError(err.message || "Could not delete report.");
+                        setActionBusy(false);
+                      }
+                    }}
+                  >
+                    Delete Item Information
+                  </button>
+                </div>
+                {actionError && <div className="error-message">{actionError}</div>}
+              </div>
+            )}
+
+            {!isDeveloper && report.status === "OPEN" && (
               <p className="lf-resolve-note">
-                Marking a report as resolved will be available once reporter
-                accounts are introduced, so only the original reporter can do it.
+                Cases are reviewed and closed by the system administrator once
+                matched and claimed.
               </p>
             )}
 

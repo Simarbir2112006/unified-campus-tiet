@@ -58,6 +58,39 @@ export async function updateReportStatus(id, status) {
   return parseResponse(response);
 }
 
+function authHeaders() {
+  const token = localStorage.getItem("ucms_token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export async function closeMatchedCase({ lostReportId, foundReportId, deleteItems = false }) {
+  const response = await fetch(`${API_URL}/lost-found/reports/close-case`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeaders(),
+    },
+    body: JSON.stringify({
+      lost_report_id: Number(lostReportId),
+      found_report_id: Number(foundReportId),
+      delete_items: Boolean(deleteItems),
+    }),
+  });
+
+  return parseResponse(response);
+}
+
+export async function deleteReport(id) {
+  const response = await fetch(`${API_URL}/lost-found/reports/${id}`, {
+    method: "DELETE",
+    headers: {
+      ...authHeaders(),
+    },
+  });
+
+  return parseResponse(response);
+}
+
 export function photoUrl(path) {
   if (!path) return null;
   return `${API_URL}${path}`;

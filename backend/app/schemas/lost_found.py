@@ -32,3 +32,16 @@ class LostFoundReportDetail(LostFoundReportSummary):
 
 class StatusUpdate(SQLModel):
     status: ReportStatus
+
+
+class CloseCaseRequest(SQLModel):
+    lost_report_id: int
+    found_report_id: int
+    delete_items: bool = False
+
+
+class CloseCaseResponse(SQLModel):
+    message: str
+    lost_report_id: int
+    found_report_id: int
+    deleted: bool

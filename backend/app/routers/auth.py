@@ -91,6 +91,16 @@ def get_current_user(
     return user
 
 
+def require_developer(current_user: User = Depends(get_current_user)) -> User:
+    """Restricts an endpoint strictly to the developer account."""
+    if not current_user.is_developer:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the developer account can perform this action.",
+        )
+    return current_user
+
+
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(
     user_in: UserCreate,
