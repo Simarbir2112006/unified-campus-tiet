@@ -429,7 +429,7 @@ function LostFound() {
             <div className="dev-case-panel">
               <div className="dev-case-header">
                 <div>
-                  <span className="dev-badge">🧪 Developer Case Management</span>
+                  <span className="dev-badge"> Developer Case Management</span>
                   <h3>Match &amp; Close Lost/Found Case</h3>
                   <p>
                     Pair a matching Lost item and Found item to close the case, and delete
