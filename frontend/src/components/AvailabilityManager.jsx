@@ -6,12 +6,15 @@ import {
   deleteBlackout,
   fetchAvailabilityWindows,
   fetchBlackouts,
+  setAutoConfirm,
 } from "../api/booking";
 
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-function AvailabilityManager({ professorId }) {
+function AvailabilityManager({ professorId, initialAutoConfirm = false }) {
   const [windows, setWindows] = useState([]);
+  const [autoConfirm, setAutoConfirmState] = useState(initialAutoConfirm);
+  const [savingAutoConfirm, setSavingAutoConfirm] = useState(false);
   const [error, setError] = useState(null);
   const [weekday, setWeekday] = useState(0);
   const [startTime, setStartTime] = useState("10:00");
@@ -32,6 +35,20 @@ function AvailabilityManager({ professorId }) {
     const timer = setTimeout(load, 0);
     return () => clearTimeout(timer);
   }, [professorId]);
+
+  async function handleToggleAutoConfirm(event) {
+    const enabled = event.target.checked;
+    setSavingAutoConfirm(true);
+    setError(null);
+    try {
+      const res = await setAutoConfirm(professorId, enabled);
+      setAutoConfirmState(res.auto_confirm_bookings);
+    } catch (err) {
+      setError(err.message || "Could not change the auto-confirm setting.");
+    } finally {
+      setSavingAutoConfirm(false);
+    }
+  }
 
   async function handleAdd(event) {
     event.preventDefault();
@@ -87,7 +104,25 @@ function AvailabilityManager({ professorId }) {
         <h2>Your availability</h2>
         <span>{windows.length} window{windows.length === 1 ? "" : "s"}</span>
       </div>
-      {error && <p className="admin-error">{error}</p>}
+      {error && <p className="admin-error" role="alert">{error}</p>}
+
+      <div className="form-group">
+        <label htmlFor="av-auto-confirm" className="checkbox-label">
+          <input
+            id="av-auto-confirm"
+            type="checkbox"
+            checked={autoConfirm}
+            disabled={savingAutoConfirm}
+            onChange={handleToggleAutoConfirm}
+          />{" "}
+          Auto-confirm bookings
+        </label>
+        <p className="tt-meta">
+          {autoConfirm
+            ? "On: requests for a free slot are confirmed immediately. Slot limits and your max per day still apply."
+            : "Off: every request waits for you to confirm, decline or propose another time."}
+        </p>
+      </div>
 
       <div className="admin-list">
         {windows.map((w) => (

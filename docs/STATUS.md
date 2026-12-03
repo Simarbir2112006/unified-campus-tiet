@@ -2,6 +2,83 @@
 
 _Last updated: 2026-12-03. This document reflects what was actually run and observed, not assumptions._
 
+## Session handoff (end of Phase 4, 2026-12-03)
+
+### Done
+- **Rename**: "UNI CAMPUS" is now "Thapar University", set once in `frontend/src/brand.js` (`APP_NAME`, `LOGO_SRC`, `DISCLAIMER`). The logo is copied from `docs/brand/logo.png`. The disclaimer is shown in the footer and on the login page.
+- **Booking follow-ups (Phase 3)**:
+  - `auto_confirm_bookings` is off by default and is a checkbox in the professor's availability screen.
+  - Auto-confirm and the professor's Confirm action both check slot occupancy (confirmed bookings and live proposals), student overlap and the daily maximum.
+  - Blackout dates can be listed and deleted, with a small UI in the availability manager.
+- **Lost & Found**:
+  - Photos are checked by their magic bytes (JPEG/PNG/GIF/WEBP), not only by the declared type. The size check reads at most limit+1 bytes.
+  - New `CLAIMED` status, an admin status selector (Open/Claimed/Resolved), a status filter, and length/format limits on form fields.
+- **Academic Calendar** (`/calendar`):
+  - `calendar_events` table with admin CRUD in Admin → Calendar.
+  - Month view, Upcoming list and Official image view, with category filter and `.ics` export (`GET /calendar/events/export.ics`). The view is kept in the URL.
+  - 21 events transcribed from the official image (`seed.seed_campus`).
+- **Campus Map** (`/map`):
+  - `campus_locations` table with admin CRUD in Admin → Map, search and category filter.
+  - 49 seeded locations; pins are percentage positions on the existing static campus image.
+  - Professor cabins and timetable rooms link to `/map?code=<building>`.
+- **Dashboard** (`/`): today's classes and next class for the saved group, holidays/breaks today, upcoming events, active appointments (or open requests for faculty), notifications.
+- **Routes**: `/faculty`, `/faculty/:id`, `/map`, `/appointments`, `/calendar`, `/schedule/:group`, `/societies`, `/lost-found`, `/requests`, `/admin`. Old URLs redirect: `/professors` → `/faculty`, `/campus-map` → `/map`, `/my-appointments` → `/appointments`; `/professors/:id` still works.
+- **Hardening**:
+  - Already existed: @thapar.edu signup check, 24 h token expiry, login/register rate limit, admin-route and route-allowlist tests, security headers.
+  - Added:
+    - `POST /auth/refresh`: sliding sessions capped at 7 days from login via an `auth_time` claim, with the role re-read from the DB. The frontend refreshes on load and every 30 min.
+    - Startup refuses the default or a short `SECRET_KEY` when `ENVIRONMENT=production`.
+    - Write rate limit of 10/min per user on Lost & Found reports and booking requests.
+    - CORS limited to the methods and headers used, credentials off.
+    - Range checks on availability windows; date-range and category validation on calendar and map.
+- **CI**: `.github/workflows/ci.yml` runs three jobs: backend fast tests, backend slow tests (the timetable files are marked `@pytest.mark.slow`), and frontend lint + test + build.
+- **Fresh clone**: README steps 1-6 were run from a clean copy on a fresh volume (see the README note). This caught two issues, now fixed or documented:
+  - `seed_lost_found` needs the gitignored `demo_photos/` (documented in the README).
+  - A seed test depended on that same folder (now self-contained).
+- **Browser pass**: 36 student/faculty page visits at 1280 and 375, with no console errors, no 4xx/5xx and no horizontal overflow. Admin tabs were checked on the clean-copy stack. Curated screenshots are in `docs/screenshots/phase4/`.
+  - Fixed along the way: tags wrapping mid-word on the dashboard; the map pin drifting off its building on phones; Accept/Decline and Export buttons overflowing at 375.
+  - Base `.btn` styling added: before it, buttons outside the home page rendered as plain browser buttons.
+- **Tests**:
+  - Backend: 172 = 163 fast + 9 slow, all passing (28 new this phase). The fast suite takes ~10 s on a fresh DB; the slow timetable files take ~3 min.
+  - Frontend: 4 `node --test` tests for the pure helpers in `src/utils/` (no new dependency). Lint has 0 errors and 2 pre-existing warnings.
+
+### In progress
+- Nothing half-done. All Phase 4 work is **uncommitted** on branch `simar`.
+
+### Decisions to review
+1. **Static map image, not an embedded map**:
+   - The image is already in the repo and needs no new dependency.
+   - The CSP `img-src 'self'` would block map tiles.
+   - We have no lat/lng data.
+   - **The image carries a "TietConnect" watermark** (third-party), so its source and licence need checking.
+2. **Unpinned locations**: buildings L, AB, BC, CD, FC, LT and T have no pin yet. An admin can add one in Admin → Map. DERABASSI and DBS cabins are not matched to any location.
+3. **Room → building matching**: `322, Block C` → C, `L102` → L, `LT101` → LT, `NA1(G201)` → G (`frontend/src/utils/rooms.js`).
+4. **Calendar seed** was transcribed by hand from `academic-calendar.jpg`. Check it against the official calendar before relying on it.
+5. **SECRET_KEY production guard** is implemented (STATUS §6 had it waiting for approval).
+6. **Write rate limit** of 10/min per user is in memory, per process; it resets on restart and isn't shared across workers.
+7. **CORS** `allow_credentials` is now false. Auth is a bearer header, so nothing used it.
+8. **Base `.btn` style**: added at zero specificity (`:where`), so every existing button rule still wins. Visible effect: calendar, requests and admin buttons now look like the home page buttons.
+9. **Frontend tests** use the built-in `node --test` on pure helpers only, with no component tests. A real runner such as Vitest would be a new dependency.
+
+### Open questions
+- **Campus Info** (`/campus-info`, not deleted):
+  - Content:
+    - 4 hardcoded "at a glance" cards (name; Patiala, Punjab; residential campus; student life).
+    - 6 generic facility cards whose "Explore →" buttons do nothing.
+    - A campus-life block linking to Societies and the Map, with placeholder "01/02/03" tiles.
+  - None of it is backed by data, and the Map now covers facilities.
+  - **Recommendation**: delete the page and move the one useful line (Patiala, Punjab) into the footer.
+- `backend/seed/demo_photos/` is gitignored, so fresh clones can't run `seed_lost_found`. Commit the five ~135-byte placeholder PNGs, or keep it as it is?
+- The DESIGN.md palette (burgundy) is not applied yet; the app still uses the old blue tokens. Which phase?
+- The navbar at 1280 is cramped and cuts off links ("Found", "M…"). This predates Phase 4 and is left for Phase 5 as asked.
+- The dev DB has a pending demo booking created by the browser check: `browsertest.student` → professor 1, "Browser check: project discussion".
+- How should Phase 4 be split into commits?
+
+### Exact next step
+Review the decisions and open questions above, then commit Phase 4 when approved. After that, start Phase 5: regroup the navbar into Academics and Campus dropdowns plus a user menu. That also fixes the 1280px overflow.
+
+---
+
 ## 0. Since the Phase 0 audit (Phase 0.5 + start of Phase 1)
 
 - **Fixed**: the `alembic`/`create_all` conflict (§3 originally) — `app/main.py`'s `lifespan` no longer calls `SQLModel.metadata.create_all`; Alembic is now the sole schema authority. `alembic upgrade head` runs clean.

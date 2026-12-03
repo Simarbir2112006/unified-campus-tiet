@@ -6,6 +6,8 @@ from sqlmodel import Session, delete, select
 from app.db.session import engine
 from app.models.timetable import Course, ElectiveChoice, TimetableEntry, TimetableGroup, TimetableVersion
 
+pytestmark = pytest.mark.slow  # the published_version fixture uploads and parses the full workbook
+
 TIMETABLE_FILE = Path(__file__).resolve().parents[1] / "data" / "timetable" / "TIME TABLE JULYTODEC2026.xlsx"
 
 

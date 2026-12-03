@@ -179,27 +179,29 @@ function LostFoundDetail() {
               <div className="dev-detail-actions">
                 <span className="dev-badge">🧪 Admin Controls</span>
                 <div className="dev-case-actions">
-                  {report.status === "OPEN" && (
-                    <button
-                      type="button"
-                      className="btn secondary"
+                  <div className="form-group">
+                    <label htmlFor="lf-status-select">Status</label>
+                    <select
+                      id="lf-status-select"
+                      value={report.status}
                       disabled={actionBusy}
-                      onClick={async () => {
+                      onChange={async (e) => {
                         setActionBusy(true);
                         setActionError(null);
                         try {
-                          const updated = await updateReportStatus(report.id, "RESOLVED");
-                          setReport(updated);
+                          setReport(await updateReportStatus(report.id, e.target.value));
                         } catch (err) {
-                          setActionError(err.message || "Could not resolve report.");
+                          setActionError(err.message || "Could not update the status.");
                         } finally {
                           setActionBusy(false);
                         }
                       }}
                     >
-                      Mark as Resolved
-                    </button>
-                  )}
+                      <option value="OPEN">Open</option>
+                      <option value="CLAIMED">Claimed (owner found, handover pending)</option>
+                      <option value="RESOLVED">Resolved</option>
+                    </select>
+                  </div>
 
                   <button
                     type="button"

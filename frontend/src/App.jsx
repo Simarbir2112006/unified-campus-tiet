@@ -23,6 +23,7 @@ import FacultyRequests from "./pages/FacultyRequests";
 import AppointmentDetail from "./pages/AppointmentDetail";
 
 import "./App.css";
+import { APP_NAME, LOGO_SRC } from "./brand";
 
 function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -32,9 +33,9 @@ function AppContent() {
       <div className="app-loading-screen">
         <div className="loading-content">
           <div className="loading-logo">
-            <span className="brand-mark">U</span>
+            <img className="brand-mark brand-logo" src={LOGO_SRC} alt="" />
           </div>
-          <h2>UNI CAMPUS</h2>
+          <h2>{APP_NAME}</h2>
           <p>Connecting to campus services...</p>
           <div className="loading-spinner"></div>
         </div>
@@ -57,14 +58,19 @@ function AppContent() {
         <Route path="/lost-found/:id" element={<LostFoundDetail />} />
         <Route path="/societies" element={<Societies />} />
         <Route path="/societies/:id" element={<SocietyDetail />} />
-        <Route path="/campus-map" element={<CampusMap />} />
-        <Route path="/professors" element={<Professors />} />
-        <Route path="/professors/:id" element={<ProfessorProfile />} />
+        <Route path="/map" element={<CampusMap />} />
+        <Route path="/faculty" element={<Professors />} />
+        <Route path="/faculty/:id" element={<ProfessorProfile />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/campus-info" element={<CampusInfo />} />
         <Route path="/schedule" element={<Timetable />} />
         <Route path="/schedule/:group" element={<Timetable />} />
-        <Route path="/my-appointments" element={<MyAppointments />} />
+        <Route path="/appointments" element={<MyAppointments />} />
+        {/* Old paths from before the route freeze, kept so saved links still work. */}
+        <Route path="/campus-map" element={<Navigate to="/map" replace />} />
+        <Route path="/professors" element={<Navigate to="/faculty" replace />} />
+        <Route path="/professors/:id" element={<ProfessorProfile />} />
+        <Route path="/my-appointments" element={<Navigate to="/appointments" replace />} />
         <Route path="/appointments/:id" element={<AppointmentDetail />} />
         <Route path="/requests" element={<FacultyRequests />} />
         <Route path="/admin" element={<Admin />} />

@@ -64,6 +64,14 @@ export async function deleteBlackout(professorId, blackoutId) {
   return parseResponse(response);
 }
 
+export async function setAutoConfirm(professorId, enabled) {
+  const response = await fetch(
+    `${API_URL}/professors/${professorId}/auto-confirm?enabled=${enabled}`,
+    { method: "PATCH", headers: authHeaders() }
+  );
+  return parseResponse(response);
+}
+
 export async function fetchAvailableSlots(professorId) {
   const response = await fetch(`${API_URL}/professors/${professorId}/available-slots`, {
     headers: authHeaders(),

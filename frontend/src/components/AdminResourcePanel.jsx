@@ -3,6 +3,31 @@ import { useEffect, useState } from "react";
 const EMPTY_VALUES = (fields) =>
   Object.fromEntries(fields.map((field) => [field.key, ""]));
 
+/** One form control per field: a select when the field lists options,
+ * otherwise an input of the field's type (text by default). */
+function FieldInput({ field, id, value, onChange, required }) {
+  if (field.options) {
+    return (
+      <select id={id} value={value} onChange={onChange} required={required}>
+        <option value="">Choose…</option>
+        {field.options.map((option) => (
+          <option key={option} value={option}>{option}</option>
+        ))}
+      </select>
+    );
+  }
+  return (
+    <input
+      id={id}
+      type={field.type || "text"}
+      step={field.type === "number" ? "any" : undefined}
+      value={value}
+      onChange={onChange}
+      required={required}
+    />
+  );
+}
+
 function AdminResourcePanel({
   title,
   singular,
@@ -141,9 +166,11 @@ function AdminResourcePanel({
           {creating ? "Cancel" : `+ Add ${singular}`}
         </button>
 
-        <button type="button" className="btn secondary" onClick={handleReimport} disabled={reimporting}>
-          {reimporting ? "Re-importing…" : "Re-import from dataset"}
-        </button>
+        {onReimport && (
+          <button type="button" className="btn secondary" onClick={handleReimport} disabled={reimporting}>
+            {reimporting ? "Re-importing…" : "Re-import from dataset"}
+          </button>
+        )}
       </div>
 
       {reimportStatus && <p className="admin-status">{reimportStatus}</p>}
@@ -152,9 +179,10 @@ function AdminResourcePanel({
         <form className="admin-form" onSubmit={handleCreate}>
           {fields.map((field) => (
             <div className="form-group" key={field.key}>
-              <label>{field.label}</label>
-              <input
-                type={field.type === "number" ? "number" : "text"}
+              <label htmlFor={`new-${title}-${field.key}`}>{field.label}</label>
+              <FieldInput
+                field={field}
+                id={`new-${title}-${field.key}`}
                 value={createValues[field.key]}
                 onChange={(e) =>
                   setCreateValues((v) => ({ ...v, [field.key]: e.target.value }))
@@ -187,9 +215,10 @@ function AdminResourcePanel({
               >
                 {fields.map((field) => (
                   <div className="form-group" key={field.key}>
-                    <label>{field.label}</label>
-                    <input
-                      type={field.type === "number" ? "number" : "text"}
+                    <label htmlFor={`edit-${title}-${field.key}`}>{field.label}</label>
+                    <FieldInput
+                      field={field}
+                      id={`edit-${title}-${field.key}`}
                       value={editValues[field.key] ?? ""}
                       onChange={(e) =>
                         setEditValues((v) => ({ ...v, [field.key]: e.target.value }))

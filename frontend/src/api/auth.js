@@ -36,13 +36,13 @@ export async function register({ full_name, email, password, role }) {
   return parseResponse(response);
 }
 
-export async function getCurrentUser(token) {
-  const response = await fetch(`${API_URL}/auth/me`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
+/** Swaps a valid token for a fresh one. Resolves null when the session is
+ * over (401), so callers can tell that apart from a network failure. */
+export async function refreshSession(token) {
+  const response = await fetch(`${API_URL}/auth/refresh`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
   });
+  if (response.status === 401) return null;
   return parseResponse(response);
 }

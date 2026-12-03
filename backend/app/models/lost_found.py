@@ -11,6 +11,7 @@ class ReportType(str, Enum):
 
 class ReportStatus(str, Enum):
     OPEN = "OPEN"
+    CLAIMED = "CLAIMED"  # owner came forward, handover pending
     RESOLVED = "RESOLVED"
 
 

@@ -148,6 +148,10 @@ class AuthRateLimiter:
 
 
 auth_limiter = AuthRateLimiter(max_requests=15, window_seconds=60)
+# Per-user cap on writes that create rows or files (reports with photo
+# uploads, booking requests). shortcut: in-memory and per-process, so each
+# uvicorn worker counts separately; move to Redis if running multiple workers.
+write_limiter = AuthRateLimiter(max_requests=10, window_seconds=60)
 
 
 # ============================================================================
@@ -177,6 +181,8 @@ def create_access_token(
     to_encode: dict[str, Any] = {"sub": str(subject), "exp": expire}
     if extra_data:
         to_encode.update(extra_data)
+    # Original sign-in time; /auth/refresh carries it forward to cap session length.
+    to_encode.setdefault("auth_time", int(datetime.now(timezone.utc).timestamp()))
 
     return jwt.encode(to_encode, settings.secret_key, algorithm=ALGORITHM)
 

@@ -6,6 +6,7 @@ from app.models.booking import (
     AvailabilityWindow,
     Notification,
 )
+from app.models.campus import CalendarEvent, CampusLocation
 from app.models.lost_found import LostFoundReport
 from app.models.professor import Professor
 from app.models.society import Society
@@ -28,4 +29,6 @@ __all__ = [
     "AppointmentProposal",
     "AppointmentEvent",
     "Notification",
+    "CalendarEvent",
+    "CampusLocation",
 ]

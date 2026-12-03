@@ -144,16 +144,19 @@ def available_slots(session: Session, professor_id: int) -> list[datetime]:
     return sorted(slots)
 
 
-def _held_proposal_starts(session: Session, professor_id: int) -> list[datetime]:
+def _held_proposal_starts(
+    session: Session, professor_id: int, exclude_appointment_id: int | None = None
+) -> list[datetime]:
     """Slots currently offered as live proposals (status still
     RESCHEDULE_PROPOSED, current round, not yet expired) - held for that
     student and excluded from everyone else's available_slots."""
-    threads = session.exec(
-        select(Appointment).where(
-            Appointment.professor_id == professor_id,
-            Appointment.status == AppointmentStatus.RESCHEDULE_PROPOSED,
-        )
-    ).all()
+    query = select(Appointment).where(
+        Appointment.professor_id == professor_id,
+        Appointment.status == AppointmentStatus.RESCHEDULE_PROPOSED,
+    )
+    if exclude_appointment_id is not None:
+        query = query.where(Appointment.id != exclude_appointment_id)
+    threads = session.exec(query).all()
     starts: list[datetime] = []
     for thread in threads:
         if _is_expired(session, thread):
@@ -245,6 +248,25 @@ def _assert_max_per_day(session: Session, professor: Professor, window: Availabi
         raise BookingError("This professor has no more slots available that day")
 
 
+def _assert_slot_free(
+    session: Session, professor_id: int, start_at: datetime, end_at: datetime, exclude_appointment_id: int | None = None
+) -> None:
+    """Slot occupancy: no other CONFIRMED appointment with this professor
+    overlaps, and the slot isn't held by another student's live proposal."""
+    query = select(Appointment.id).where(
+        Appointment.professor_id == professor_id,
+        Appointment.status == AppointmentStatus.CONFIRMED,
+        Appointment.start_at < end_at,
+        Appointment.end_at > start_at,
+    )
+    if exclude_appointment_id is not None:
+        query = query.where(Appointment.id != exclude_appointment_id)
+    if session.exec(query).first() is not None or start_at in _held_proposal_starts(
+        session, professor_id, exclude_appointment_id
+    ):
+        raise BookingError("That slot is no longer available")
+
+
 def _assert_no_student_overlap(
     session: Session, student_user_id: int, start_at: datetime, end_at: datetime, exclude_appointment_id: int | None = None
 ) -> None:
@@ -302,6 +324,7 @@ def create_appointment(
     end_at = start_at + timedelta(minutes=window.slot_minutes)
     auto_confirm = professor.auto_confirm_bookings
     if auto_confirm:
+        _assert_slot_free(session, professor.id, start_at, end_at)
         _assert_no_student_overlap(session, student.id, start_at, end_at)
 
     status = AppointmentStatus.CONFIRMED if auto_confirm else AppointmentStatus.PENDING
@@ -472,6 +495,10 @@ def transition_appointment(
         if status != AppointmentStatus.PENDING or role not in ("faculty", "admin"):
             raise IllegalTransitionError("This request can no longer be confirmed")
         student = session.get(User, appointment.student_user_id)
+        _assert_slot_free(session, professor.id, appointment.start_at, appointment.end_at, appointment.id)
+        window = _matching_window(session, professor.id, appointment.start_at)
+        if window is not None:  # window removed since the request: nothing left to cap against
+            _assert_max_per_day(session, professor, window, appointment.start_at)
         _assert_no_student_overlap(session, appointment.student_user_id, appointment.start_at, appointment.end_at, appointment.id)
         appointment.status = AppointmentStatus.CONFIRMED
         session.add(appointment)

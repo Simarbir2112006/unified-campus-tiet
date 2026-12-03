@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchProfessor } from "../api/professors";
+import { fetchAllLocations } from "../api/campus";
+import { findLocation } from "../utils/rooms";
 import BookingWidget from "../components/BookingWidget";
 
 const LINK_LABELS = {
@@ -26,6 +28,11 @@ function ProfessorProfile() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState(null);
+  const [locations, setLocations] = useState([]);
+
+  useEffect(() => {
+    fetchAllLocations().then(setLocations).catch(() => {}); // links are a bonus; the profile works without them
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,7 +97,7 @@ function ProfessorProfile() {
                 : error}
             </p>
 
-            <Link to="/professors" className="btn primary">
+            <Link to="/faculty" className="btn primary">
               ← Back to Professors
             </Link>
           </div>
@@ -107,6 +114,8 @@ function ProfessorProfile() {
       .filter((link) => link && link.url)
       .map((link) => ({ label: link.label || "Link", url: link.url })),
   ];
+
+  const cabinLocation = findLocation(locations, professor.cabin);
 
   return (
     <main>
@@ -128,7 +137,7 @@ function ProfessorProfile() {
       <section className="section professors-section">
         <div className="container">
 
-          <Link to="/professors" className="profile-back-link">
+          <Link to="/faculty" className="profile-back-link">
             ← Back to all professors
           </Link>
 
@@ -184,7 +193,11 @@ function ProfessorProfile() {
                   <div>
                     <small>Cabin / Office</small>
                     <strong>{professor.cabin}</strong>
-                    <small>Interactive campus map integration is coming soon.</small>
+                    {cabinLocation && (
+                      <Link to={`/map?code=${cabinLocation.code}`}>
+                        View on campus map →
+                      </Link>
+                    )}
                   </div>
                 </div>
               )}

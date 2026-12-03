@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, delete
 
-from app.core.security import auth_limiter, get_password_hash
+from app.core.security import auth_limiter, get_password_hash, write_limiter
 from app.db.session import engine
 from app.main import app
 from app.models.professor import Professor
@@ -24,6 +24,7 @@ def reset_auth_rate_limiter():
     reasonably trip it. Reset before each test; this only affects test
     isolation, not the production rate-limiting behavior itself."""
     auth_limiter.records.clear()
+    write_limiter.records.clear()
     yield
 
 

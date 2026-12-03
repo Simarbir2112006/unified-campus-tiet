@@ -137,7 +137,7 @@ function Professors() {
               {professors.map((professor) => (
 
                 <Link
-                  to={`/professors/${professor.id}`}
+                  to={`/faculty/${professor.id}`}
                   className="professor-card"
                   key={professor.id}
                 >

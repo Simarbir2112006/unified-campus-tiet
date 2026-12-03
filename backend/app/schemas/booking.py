@@ -1,14 +1,22 @@
 from datetime import date, datetime, time
 
+from pydantic import Field, model_validator
 from sqlmodel import SQLModel
 
 
 class AvailabilityWindowCreate(SQLModel):
-    weekday: int
+    weekday: int = Field(ge=0, le=6)
     start_time: time
     end_time: time
-    slot_minutes: int = 15
-    max_per_day: int | None = None
+    # Lower bound also guards available_slots' step loop (0 would never end).
+    slot_minutes: int = Field(default=15, ge=5, le=240)
+    max_per_day: int | None = Field(default=None, ge=1, le=100)
+
+    @model_validator(mode="after")
+    def _start_before_end(self):
+        if self.start_time >= self.end_time:
+            raise ValueError("start_time must be before end_time")
+        return self
 
 
 class AvailabilityWindowRead(AvailabilityWindowCreate):
@@ -18,7 +26,7 @@ class AvailabilityWindowRead(AvailabilityWindowCreate):
 
 class AvailabilityBlackoutCreate(SQLModel):
     date: date
-    reason: str | None = None
+    reason: str | None = Field(default=None, max_length=200)
 
 
 class AvailabilityBlackoutRead(AvailabilityBlackoutCreate):

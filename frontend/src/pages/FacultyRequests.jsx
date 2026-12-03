@@ -99,7 +99,12 @@ function FacultyRequests() {
 
       <section className="section">
         <div className="container">
-          {professor && <AvailabilityManager professorId={professor.id} />}
+          {professor && (
+            <AvailabilityManager
+              professorId={professor.id}
+              initialAutoConfirm={professor.auto_confirm_bookings}
+            />
+          )}
 
           {loading && <p>Loading…</p>}
           {error && <p className="admin-error" role="alert">{error}</p>}

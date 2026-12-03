@@ -9,7 +9,6 @@ from app.core.config import get_settings
 from app.db.session import engine
 from app.models.lost_found import LostFoundReport, ReportStatus, ReportType
 from seed.seed_lost_found import (
-    DEMO_PHOTOS_DIR,
     SeedDataError,
     load_seed_records,
     seed_lost_found,
@@ -195,15 +194,17 @@ def test_seed_lost_found_leaves_unrelated_rows_alone():
 
 
 def test_seed_lost_found_photo_is_copied_and_path_resolves(tmp_path):
-    photo_name = "demo-wallet.png"
-    assert (DEMO_PHOTOS_DIR / photo_name).is_file(), (
-        "Expected demo photo fixture missing from backend/seed/demo_photos/"
-    )
+    # demo_photos/ is gitignored, so bring a photo along instead of relying on
+    # it (a fresh clone / CI has none). Unique name: never clobbers a real demo photo.
+    photo_name = "demo-test-fixture.png"
+    photos_dir = tmp_path / "photos"
+    photos_dir.mkdir()
+    (photos_dir / photo_name).write_bytes(b"\x89PNG\r\n\x1a\n fixture")
 
     path = _write_seed_file(tmp_path, [_base_record(photo=photo_name)])
 
     with Session(engine) as session:
-        seed_lost_found(session, load_seed_records(path))
+        seed_lost_found(session, load_seed_records(path), photos_dir=photos_dir)
 
         row = session.exec(
             select(LostFoundReport).where(
@@ -216,3 +217,4 @@ def test_seed_lost_found_photo_is_copied_and_path_resolves(tmp_path):
 
     served_path = Path(get_settings().upload_dir) / photo_name
     assert served_path.is_file()
+    served_path.unlink()

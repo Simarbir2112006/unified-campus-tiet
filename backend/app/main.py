@@ -11,7 +11,7 @@ from sqlmodel import Session
 
 from app.core.config import get_settings
 from app.db.session import engine
-from app.routers import auth, booking, lost_found, professors, societies, timetable
+from app.routers import auth, booking, calendar, campus_map, lost_found, professors, societies, timetable
 from app.services.booking import sweep_completions, sweep_expirations
 
 logger = logging.getLogger("app.booking_sweep")
@@ -79,9 +79,10 @@ async def add_security_headers(request: Request, call_next):
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    # Auth is a bearer header, never a cookie, so credentialed CORS isn't needed.
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.include_router(auth.router)
@@ -90,6 +91,8 @@ app.include_router(societies.router)
 app.include_router(lost_found.router)
 app.include_router(timetable.router)
 app.include_router(booking.router)
+app.include_router(calendar.router)
+app.include_router(campus_map.router)
 
 if upload_path.exists():
     app.mount("/uploads", StaticFiles(directory=str(upload_path)), name="uploads")

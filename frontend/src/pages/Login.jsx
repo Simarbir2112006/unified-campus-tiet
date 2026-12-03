@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useAuth } from "../context/AuthContext";
+import { APP_NAME, DISCLAIMER, LOGO_SRC } from "../brand";
 
 // Simple client-side sanitizer to prevent XSS / malicious injection before sending
 function sanitizeInput(str) {
@@ -162,9 +163,9 @@ function Login() {
         {/* BRAND HEADER */}
         <header className="auth-header">
           <div className="auth-brand-logo">
-            <span className="brand-mark">U</span>
+            <img className="brand-mark brand-logo" src={LOGO_SRC} alt="" />
           </div>
-          <h1>UNI CAMPUS</h1>
+          <h1>{APP_NAME}</h1>
           <p className="auth-subtitle">Thapar Institute of Engineering &amp; Technology</p>
           <div className="auth-badge-wrapper">
             <span className="badge auth-badge">
@@ -571,6 +572,7 @@ function Login() {
             </div>
           </form>
         )}
+        <p className="auth-disclaimer">{DISCLAIMER}</p>
       </div>
     </div>
   );

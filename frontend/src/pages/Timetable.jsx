@@ -1,73 +1,16 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { fetchAllLocations } from "../api/campus";
+import { findLocation } from "../utils/rooms";
 import {
   chooseElective,
   fetchElectiveChoices,
   fetchGroupSchedule,
   searchGroups,
 } from "../api/timetable";
+import { DAY_NAMES, STORAGE_KEY, buildDisplayEntries, fmtTime } from "../utils/timetable";
 
-const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-const STORAGE_KEY = "ucms_timetable_group";
-
-function fmtTime(t) {
-  const [h, m] = t.split(":");
-  const hour = parseInt(h, 10);
-  const period = hour >= 12 ? "PM" : "AM";
-  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
-  return `${hour12}:${m} ${period}`;
-}
-
-/** Merges consecutive same-course slots (e.g. a 2-hour lab) into one block,
- * and collapses un-chosen elective options into a single placeholder. */
-function buildDisplayEntries(entries, choices) {
-  const bySlot = new Map();
-  const regular = [];
-
-  for (const e of entries) {
-    if (e.elective_slot_id) {
-      if (!bySlot.has(e.elective_slot_id)) bySlot.set(e.elective_slot_id, []);
-      bySlot.get(e.elective_slot_id).push(e);
-    } else {
-      regular.push(e);
-    }
-  }
-
-  const resolved = [...regular];
-  for (const [slotId, options] of bySlot) {
-    const chosenCode = choices[slotId];
-    const chosen = options.find((o) => o.course_code === chosenCode);
-    if (chosen) {
-      resolved.push(chosen);
-    } else {
-      resolved.push({ ...options[0], isElectivePlaceholder: true, electiveOptions: options });
-    }
-  }
-
-  resolved.sort((a, b) => a.weekday - b.weekday || a.start_time.localeCompare(b.start_time));
-
-  // join consecutive identical-course blocks (e.g. a 2-slot lab)
-  const joined = [];
-  for (const entry of resolved) {
-    const prev = joined[joined.length - 1];
-    if (
-      prev &&
-      prev.weekday === entry.weekday &&
-      prev.end_time === entry.start_time &&
-      prev.course_code === entry.course_code &&
-      prev.kind === entry.kind &&
-      !prev.isElectivePlaceholder &&
-      !entry.isElectivePlaceholder
-    ) {
-      prev.end_time = entry.end_time;
-    } else {
-      joined.push({ ...entry });
-    }
-  }
-  return joined;
-}
-
-function EntryCard({ entry, onChooseElective }) {
+function EntryCard({ entry, onChooseElective, locations = [] }) {
   const label = entry.course_name || entry.course_code;
   const badge = entry.isElectivePlaceholder ? "ELECTIVE" : entry.kind.toUpperCase();
 
@@ -94,7 +37,15 @@ function EntryCard({ entry, onChooseElective }) {
       <span className="tt-course-code">{entry.course_code}</span>
       {entry.rooms.length > 0 && (
         <span className="tt-room-pill" title={entry.rooms.join(", ")}>
-          {entry.rooms.join(", ")}
+          {entry.rooms.map((room, i) => {
+            const location = findLocation(locations, room);
+            return (
+              <Fragment key={room}>
+                {i > 0 && ", "}
+                {location ? <Link to={`/map?code=${location.code}`}>{room}</Link> : room}
+              </Fragment>
+            );
+          })}
         </span>
       )}
       {entry.faculty.length > 0 && <span className="tt-meta">{entry.faculty.join(", ")}</span>}
@@ -162,6 +113,11 @@ function Timetable() {
   const [error, setError] = useState(null);
   const [activeDay, setActiveDay] = useState(() => Math.min(new Date().getDay() === 0 ? 0 : new Date().getDay() - 1, 4));
   const [electiveModal, setElectiveModal] = useState(null);
+  const [locations, setLocations] = useState([]);
+
+  useEffect(() => {
+    fetchAllLocations().then(setLocations).catch(() => {}); // room links are optional
+  }, []);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -300,6 +256,7 @@ function Timetable() {
                       <EntryCard
                         entry={entry}
                         onChooseElective={setElectiveModal}
+                        locations={locations}
                       />
                     </div>
                   ))
@@ -322,7 +279,9 @@ function Timetable() {
                       const entry = entriesByDay[dayIndex].find((e) => e.start_time === slot);
                       return (
                         <div className="tt-grid-cell" key={`${slot}-${dayIndex}`}>
-                          {entry && <EntryCard entry={entry} onChooseElective={setElectiveModal} />}
+                          {entry && (
+                            <EntryCard entry={entry} onChooseElective={setElectiveModal} locations={locations} />
+                          )}
                         </div>
                       );
                     })}

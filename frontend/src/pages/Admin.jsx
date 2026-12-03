@@ -7,6 +7,18 @@ import AdminAppointmentsPanel from "../components/AdminAppointmentsPanel";
 import { fetchProfessors } from "../api/professors";
 import { fetchSocieties } from "../api/societies";
 import {
+  EVENT_CATEGORIES,
+  LOCATION_CATEGORIES,
+  createEvent,
+  createLocation,
+  deleteEvent,
+  deleteLocation,
+  fetchEvents,
+  fetchLocations,
+  updateEvent,
+  updateLocation,
+} from "../api/campus";
+import {
   createProfessor,
   updateProfessor,
   deleteProfessor,
@@ -38,6 +50,32 @@ const SOCIETY_FIELDS = [
   { key: "vice_presidents", label: "Vice President" },
 ];
 
+const EVENT_FIELDS = [
+  { key: "title", label: "Title", required: true },
+  { key: "start_date", label: "Start date", type: "date", required: true },
+  { key: "end_date", label: "End date (same as start for one day)", type: "date", required: true },
+  { key: "category", label: "Category", options: EVENT_CATEGORIES, required: true },
+  { key: "description", label: "Description" },
+];
+
+const LOCATION_FIELDS = [
+  { key: "name", label: "Name", required: true },
+  { key: "category", label: "Category", options: LOCATION_CATEGORIES, required: true },
+  { key: "code", label: "Building code (matches rooms and cabins, e.g. C, LT)" },
+  { key: "description", label: "Description" },
+  { key: "map_x", label: "Map pin X (% from left)", type: "number" },
+  { key: "map_y", label: "Map pin Y (% from top)", type: "number" },
+];
+
+const TABS = [
+  ["professors", "Professors"],
+  ["societies", "Societies"],
+  ["calendar", "Calendar"],
+  ["map", "Map"],
+  ["timetable", "Timetable"],
+  ["appointments", "Appointments"],
+];
+
 function Admin() {
   const { user, token } = useAuth();
   const [tab, setTab] = useState("professors");
@@ -67,40 +105,53 @@ function Admin() {
         <div className="container">
           <span className="badge">ADMIN</span>
           <h1>Admin panel</h1>
-          <p>Manage the Faculty Directory and Societies datasets.</p>
+          <p>Manage directory data, the academic calendar, campus locations, timetables and appointments.</p>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
           <div className="society-filters">
-            <button
-              className={`filter-btn ${tab === "professors" ? "active" : ""}`}
-              onClick={() => setTab("professors")}
-            >
-              Professors
-            </button>
-            <button
-              className={`filter-btn ${tab === "societies" ? "active" : ""}`}
-              onClick={() => setTab("societies")}
-            >
-              Societies
-            </button>
-            <button
-              className={`filter-btn ${tab === "timetable" ? "active" : ""}`}
-              onClick={() => setTab("timetable")}
-            >
-              Timetable
-            </button>
-            <button
-              className={`filter-btn ${tab === "appointments" ? "active" : ""}`}
-              onClick={() => setTab("appointments")}
-            >
-              Appointments
-            </button>
+            {TABS.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={`filter-btn ${tab === key ? "active" : ""}`}
+                aria-pressed={tab === key}
+                onClick={() => setTab(key)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
-          {tab === "appointments" ? (
+          {tab === "calendar" ? (
+            <AdminResourcePanel
+              key="calendar"
+              title="Events"
+              singular="Event"
+              fields={EVENT_FIELDS}
+              titleField="title"
+              subtitleField="start_date"
+              fetchList={({ search }) => fetchEvents({ search })}
+              onCreate={createEvent}
+              onUpdate={updateEvent}
+              onDelete={deleteEvent}
+            />
+          ) : tab === "map" ? (
+            <AdminResourcePanel
+              key="map"
+              title="Locations"
+              singular="Location"
+              fields={LOCATION_FIELDS}
+              titleField="name"
+              subtitleField="category"
+              fetchList={({ search }) => fetchLocations({ search })}
+              onCreate={createLocation}
+              onUpdate={updateLocation}
+              onDelete={deleteLocation}
+            />
+          ) : tab === "appointments" ? (
             <AdminAppointmentsPanel key="appointments" token={token} />
           ) : tab === "timetable" ? (
             <TimetableAdminPanel key="timetable" token={token} />

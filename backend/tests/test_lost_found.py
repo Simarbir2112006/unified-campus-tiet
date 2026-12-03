@@ -324,3 +324,34 @@ def test_update_status_missing_report(client, admin_headers):
         headers=admin_headers,
     )
     assert response.status_code == 404
+
+
+def test_update_status_to_claimed(client, admin_headers, sample_reports):
+    target = sample_reports[0]
+    response = client.patch(
+        f"/lost-found/reports/{target.id}/status", json={"status": "CLAIMED"}, headers=admin_headers
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "CLAIMED"
+
+
+def test_create_report_rejects_spoofed_image_content(client, student_headers):
+    files = {"photo": ("fake.png", io.BytesIO(b"<?php echo 'x'; ?>"), "image/png")}
+    response = client.post("/lost-found/reports", data=_report_payload(), files=files, headers=student_headers)
+    assert response.status_code == 400
+    assert "not a valid" in response.json()["detail"]
+
+
+def test_create_report_rejects_oversized_photo(client, student_headers):
+    too_big = TEST_PNG_BYTES + b"\0" * (get_settings().max_upload_size_mb * 1024 * 1024)
+    files = {"photo": ("big.png", io.BytesIO(too_big), "image/png")}
+    response = client.post("/lost-found/reports", data=_report_payload(), files=files, headers=student_headers)
+    assert response.status_code == 400
+    assert "smaller than" in response.json()["detail"]
+
+
+def test_create_report_validates_fields(client, student_headers):
+    bad_contact = client.post("/lost-found/reports", data=_report_payload(contact_number="12ab"), headers=student_headers)
+    assert bad_contact.status_code == 422
+    too_long = client.post("/lost-found/reports", data=_report_payload(item_name="x" * 121), headers=student_headers)
+    assert too_long.status_code == 422

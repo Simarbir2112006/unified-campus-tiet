@@ -222,7 +222,7 @@ function CampusInfo() {
                 </a>
 
                 <a
-                  href="/campus-map"
+                  href="/map"
                   className="btn secondary"
                 >
                   View Campus Map

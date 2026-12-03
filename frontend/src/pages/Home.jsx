@@ -1,6 +1,89 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { APP_NAME } from "../brand";
+import { fetchEvents } from "../api/campus";
+import { fetchMyAppointments, fetchMyNotifications, fetchMyRequests } from "../api/booking";
+import { fetchElectiveChoices, fetchGroupSchedule } from "../api/timetable";
+import { DashboardPanels, TodayCard } from "../components/Dashboard";
+import { useAuth } from "../context/AuthContext";
+import { isoDate } from "../utils/dates";
+import { STORAGE_KEY, buildDisplayEntries, computeToday } from "../utils/timetable";
+
+const ACTIVE_STATUSES = ["pending", "reschedule_proposed", "confirmed"];
+const CLOSURE_CATEGORIES = ["holiday", "break"];
+
+/** Loads everything the dashboard shows. Each source fails independently,
+ * so one broken module never blanks the whole page. */
+function useDashboardData(isFaculty) {
+  const [state, setState] = useState({
+    loading: true,
+    group: localStorage.getItem(STORAGE_KEY),
+    entries: [],
+    events: [],
+    appointments: [],
+    notifications: [],
+    errors: {},
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    const today = isoDate(new Date());
+    const group = localStorage.getItem(STORAGE_KEY);
+
+    const schedule = group
+      ? Promise.all([fetchGroupSchedule(group), fetchElectiveChoices(group).catch(() => ({}))]).then(([sched, choices]) =>
+          sched ? buildDisplayEntries(sched.entries, choices) : []
+        )
+      : Promise.resolve([]);
+
+    Promise.allSettled([
+      schedule,
+      fetchEvents({ start: today, limit: 20 }),
+      isFaculty ? fetchMyRequests() : fetchMyAppointments(),
+      fetchMyNotifications(),
+    ]).then(([sched, events, appts, notes]) => {
+      if (cancelled) return;
+      const now = new Date();
+      setState({
+        loading: false,
+        group,
+        entries: sched.status === "fulfilled" ? sched.value : [],
+        events: events.status === "fulfilled" ? events.value.items : [],
+        appointments:
+          appts.status === "fulfilled"
+            ? appts.value
+                .filter((a) => ACTIVE_STATUSES.includes(a.status) && new Date(a.end_at) > now)
+                .sort((a, b) => a.start_at.localeCompare(b.start_at))
+                .slice(0, 5)
+            : [],
+        notifications: notes.status === "fulfilled" ? notes.value.slice(0, 5) : [],
+        errors: {
+          events: events.status === "rejected" ? "Could not load events." : null,
+          appointments: appts.status === "rejected" ? "Could not load appointments." : null,
+        },
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isFaculty]);
+
+  return state;
+}
 
 function Home() {
+  const { user } = useAuth();
+  const isFaculty = user?.role === "faculty";
+  const { loading, group, entries, events, appointments, notifications, errors } = useDashboardData(isFaculty);
+
+  const todayIso = isoDate(new Date());
+  const today = {
+    group,
+    ...computeToday(entries),
+    todaysClosures: events.filter((e) => CLOSURE_CATEGORIES.includes(e.category) && e.start_date <= todayIso),
+  };
+  const upcomingEvents = events.slice(0, 5);
+
   return (
     <main>
 
@@ -20,7 +103,7 @@ function Home() {
             </h1>
 
             <p>
-              UNI CAMPUS brings essential campus services,
+              {APP_NAME} brings essential campus services,
               information and student resources together
               in one simple platform.
             </p>
@@ -28,7 +111,7 @@ function Home() {
             <div className="home-hero-actions">
 
               <Link
-                to="/campus-map"
+                to="/map"
                 className="btn primary"
               >
                 Explore Campus
@@ -46,82 +129,23 @@ function Home() {
           </div>
 
 
-          {/* HERO CARD */}
-          <div className="home-dashboard-card">
+          {/* TODAY CARD */}
+          <TodayCard {...today} loading={loading} />
 
-            <div className="dashboard-header">
-
-              <div>
-                <span>UNI CAMPUS</span>
-                <strong>Campus Dashboard</strong>
-              </div>
-
-              <div className="dashboard-dot"></div>
-
-            </div>
+        </div>
+      </section>
 
 
-            <div className="dashboard-grid">
-
-              <Link
-                to="/lost-found"
-                className="dashboard-item"
-              >
-                <div className="dashboard-icon">⌕</div>
-
-                <strong>Lost &amp; Found</strong>
-
-                <span>
-                  Report and find items
-                </span>
-              </Link>
-
-
-              <Link
-                to="/professors"
-                className="dashboard-item"
-              >
-                <div className="dashboard-icon">✦</div>
-
-                <strong>Professors</strong>
-
-                <span>
-                  Find faculty cabins
-                </span>
-              </Link>
-
-
-              <Link
-                to="/calendar"
-                className="dashboard-item"
-              >
-                <div className="dashboard-icon">▣</div>
-
-                <strong>Calendar</strong>
-
-                <span>
-                  Important academic dates
-                </span>
-              </Link>
-
-
-              <Link
-                to="/societies"
-                className="dashboard-item"
-              >
-                <div className="dashboard-icon">★</div>
-
-                <strong>Societies</strong>
-
-                <span>
-                  Discover communities
-                </span>
-              </Link>
-
-            </div>
-
-          </div>
-
+      {/* DASHBOARD */}
+      <section className="section dash-section">
+        <div className="container">
+          <DashboardPanels
+            events={upcomingEvents}
+            appointments={appointments}
+            notifications={notifications}
+            isFaculty={isFaculty}
+            errors={errors}
+          />
         </div>
       </section>
 
@@ -176,7 +200,7 @@ function Home() {
 
 
             <Link
-              to="/professors"
+              to="/faculty"
               className="home-feature-card"
             >
               <span className="home-feature-icon">✦</span>
@@ -199,7 +223,7 @@ function Home() {
 
 
             <Link
-              to="/campus-map"
+              to="/map"
               className="home-feature-card"
             >
               <span className="home-feature-icon">+</span>
@@ -306,7 +330,7 @@ function Home() {
             <div>
 
               <span className="badge">
-                UNI CAMPUS
+                {APP_NAME}
               </span>
 
               <h2>

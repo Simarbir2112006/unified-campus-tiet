@@ -1,6 +1,10 @@
 from pathlib import Path
 
+import pytest
+
 from app.services.timetable_parser import parse_workbook
+
+pytestmark = pytest.mark.slow  # each test parses the full 1.8 MB workbook
 
 TIMETABLE_FILE = Path(__file__).resolve().parents[1] / "data" / "timetable" / "TIME TABLE JULYTODEC2026.xlsx"
 

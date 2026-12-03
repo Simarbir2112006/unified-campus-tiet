@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import NotificationBell from "./NotificationBell";
+import { APP_NAME, LOGO_SRC } from "../brand";
 
 function roleLabel(role) {
   if (!role) return "Student";
@@ -30,12 +31,12 @@ function Navbar() {
           to="/"
           className="brand"
           onClick={closeMenu}
-          title="Uni Campus - Digital Campus Companion"
+          title={APP_NAME}
         >
-          <span className="brand-mark">U</span>
+          <img className="brand-mark brand-logo" src={LOGO_SRC} alt="" />
 
           <span className="brand-text">
-            <strong>UNI CAMPUS</strong>
+            <strong>{APP_NAME}</strong>
             <small>Your Digital Campus Companion</small>
           </span>
         </NavLink>
@@ -70,7 +71,7 @@ function Navbar() {
           </NavLink>
 
           <NavLink
-            to="/campus-map"
+            to="/map"
             onClick={closeMenu}
             className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
           >
@@ -78,7 +79,7 @@ function Navbar() {
           </NavLink>
 
           <NavLink
-            to="/professors"
+            to="/faculty"
             onClick={closeMenu}
             className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
           >
@@ -111,7 +112,7 @@ function Navbar() {
 
           {user && (
             <NavLink
-              to="/my-appointments"
+              to="/appointments"
               onClick={closeMenu}
               className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
             >

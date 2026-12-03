@@ -8,7 +8,7 @@ from app.core.storage import delete_photo, save_photo
 from app.db.session import get_session
 from app.models.lost_found import LostFoundReport, ReportStatus, ReportType
 from app.models.user import User
-from app.routers.auth import get_current_user, require_admin
+from app.routers.auth import get_current_user, rate_limited_user, require_admin
 from app.schemas.lost_found import (
     CloseCaseRequest,
     CloseCaseResponse,
@@ -23,16 +23,16 @@ router = APIRouter(prefix="/lost-found/reports", tags=["lost-found"])
 @router.post("", response_model=LostFoundReportDetail, status_code=201)
 async def create_report(
     type: ReportType = Form(...),
-    item_name: str = Form(...),
-    description: str = Form(...),
-    location: str = Form(...),
+    item_name: str = Form(..., min_length=1, max_length=120),
+    description: str = Form(..., min_length=1, max_length=2000),
+    location: str = Form(..., min_length=1, max_length=120),
     date: date_type = Form(...),
-    reporter_name: str = Form(...),
-    roll_number: str = Form(...),
-    contact_number: str = Form(...),
+    reporter_name: str = Form(..., min_length=1, max_length=70),
+    roll_number: str = Form(..., min_length=1, max_length=20),
+    contact_number: str = Form(..., pattern=r"^\d{10}$"),
     photo: UploadFile | None = File(None),
     session: Session = Depends(get_session),
-    _user: User = Depends(get_current_user),
+    _user: User = Depends(rate_limited_user),
 ):
     photo_path = None
     if photo is not None and photo.filename:

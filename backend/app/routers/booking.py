@@ -14,7 +14,7 @@ from app.models.booking import (
 )
 from app.models.professor import Professor
 from app.models.user import User
-from app.routers.auth import get_current_user, require_admin
+from app.routers.auth import get_current_user, rate_limited_user, require_admin
 from app.routers.professors import get_own_professor
 from app.schemas.booking import (
     AcceptProposalRequest,
@@ -260,7 +260,7 @@ def clash_check(
 def book_appointment(
     payload: AppointmentCreate,
     session: Session = Depends(get_session),
-    user: User = Depends(get_current_user),
+    user: User = Depends(rate_limited_user),
 ):
     professor = _get_professor_or_404(session, payload.professor_id)
     try:

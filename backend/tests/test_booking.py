@@ -619,3 +619,156 @@ def test_concurrent_double_booking_only_one_succeeds(client, bookable_professor)
         for i in range(2):
             session.exec(delete(User).where(User.email == f"race.student.{i}@thapar.edu"))
         session.commit()
+
+
+# --- auto-confirm, max-per-day on confirm, blackouts (Phase 3 follow-ups) ---
+
+
+def _set_max_per_day(professor_id: int, value: int):
+    with Session(engine) as session:
+        for window in session.exec(select(AvailabilityWindow).where(AvailabilityWindow.professor_id == professor_id)):
+            window.max_per_day = value
+            session.add(window)
+        session.commit()
+
+
+def _enable_auto_confirm(client, bookable_professor):
+    res = client.patch(
+        f"/professors/{bookable_professor['professor_id']}/auto-confirm",
+        params={"enabled": True},
+        headers=bookable_professor["faculty_headers"],
+    )
+    assert res.status_code == 200
+
+
+def test_auto_confirm_is_off_by_default_and_toggleable(client, student_headers, bookable_professor):
+    me = client.get("/professors/me", headers=bookable_professor["faculty_headers"]).json()
+    assert me["auto_confirm_bookings"] is False
+
+    _enable_auto_confirm(client, bookable_professor)
+    res = _book(client, student_headers, bookable_professor["professor_id"], bookable_professor["slot"])
+    assert res.status_code == 201
+    assert res.json()["status"] == "confirmed"
+
+
+def test_auto_confirm_toggle_forbidden_for_other_users(client, student_headers, bookable_professor):
+    res = client.patch(
+        f"/professors/{bookable_professor['professor_id']}/auto-confirm",
+        params={"enabled": True},
+        headers=student_headers,
+    )
+    assert res.status_code == 403
+
+
+def test_auto_confirm_enforces_max_per_day(client, student_headers, second_student_headers, bookable_professor):
+    _set_max_per_day(bookable_professor["professor_id"], 1)
+    _enable_auto_confirm(client, bookable_professor)
+    slot = bookable_professor["slot"]
+
+    assert _book(client, student_headers, bookable_professor["professor_id"], slot).json()["status"] == "confirmed"
+    res = _book(client, second_student_headers, bookable_professor["professor_id"], slot + timedelta(minutes=15))
+    assert res.status_code == 400
+    assert "no more slots" in res.json()["detail"]
+
+
+def test_auto_confirm_rejects_occupied_slot(client, student_headers, second_student_headers, bookable_professor):
+    _enable_auto_confirm(client, bookable_professor)
+    slot = bookable_professor["slot"]
+    assert _book(client, student_headers, bookable_professor["professor_id"], slot).status_code == 201
+
+    res = _book(client, second_student_headers, bookable_professor["professor_id"], slot)
+    assert res.status_code == 400
+
+
+def test_auto_confirm_rejects_slot_held_by_a_proposal(client, student_headers, second_student_headers, bookable_professor):
+    slot = bookable_professor["slot"]
+    held = slot + timedelta(minutes=30)
+    aid = _book(client, student_headers, bookable_professor["professor_id"], slot).json()["id"]
+    client.post(f"/bookings/{aid}/propose", json={"slots": [held.isoformat()]}, headers=bookable_professor["faculty_headers"])
+
+    _enable_auto_confirm(client, bookable_professor)
+    res = _book(client, second_student_headers, bookable_professor["professor_id"], held)
+    assert res.status_code == 400
+    assert "no longer available" in res.json()["detail"]
+
+
+def test_auto_confirm_rejects_student_overlap(client, student_headers, admin_headers, bookable_professor):
+    other = _make_bookable_professor(client, admin_headers, "overlap")
+    try:
+        slot = bookable_professor["slot"]
+        aid = _book(client, student_headers, bookable_professor["professor_id"], slot).json()["id"]
+        client.post(f"/bookings/{aid}/confirm", headers=bookable_professor["faculty_headers"])
+
+        _enable_auto_confirm(client, other)
+        res = _book(client, student_headers, other["professor_id"], slot)
+        assert res.status_code == 400
+        assert "overlaps" in res.json()["detail"]
+    finally:
+        _teardown_professor(other["professor_id"], other["faculty_email"])
+
+
+def test_confirm_enforces_max_per_day(client, student_headers, second_student_headers, bookable_professor):
+    _set_max_per_day(bookable_professor["professor_id"], 1)
+    slot = bookable_professor["slot"]
+    first = _book(client, student_headers, bookable_professor["professor_id"], slot).json()["id"]
+    second = _book(client, second_student_headers, bookable_professor["professor_id"], slot + timedelta(minutes=15)).json()["id"]
+
+    assert client.post(f"/bookings/{first}/confirm", headers=bookable_professor["faculty_headers"]).status_code == 200
+    res = client.post(f"/bookings/{second}/confirm", headers=bookable_professor["faculty_headers"])
+    assert res.status_code == 400
+    assert "no more slots" in res.json()["detail"]
+
+
+def test_confirm_rejects_slot_held_by_a_proposal(client, student_headers, second_student_headers, bookable_professor):
+    slot = bookable_professor["slot"]
+    held = slot + timedelta(minutes=30)
+    first = _book(client, student_headers, bookable_professor["professor_id"], slot).json()["id"]
+    client.post(f"/bookings/{first}/propose", json={"slots": [held.isoformat()]}, headers=bookable_professor["faculty_headers"])
+
+    second = _book(client, second_student_headers, bookable_professor["professor_id"], held).json()["id"]
+    res = client.post(f"/bookings/{second}/confirm", headers=bookable_professor["faculty_headers"])
+    assert res.status_code == 400
+
+
+def test_window_validation_rejects_bad_input(client, bookable_professor):
+    url = f"/professors/{bookable_professor['professor_id']}/availability/windows"
+    headers = bookable_professor["faculty_headers"]
+    base = {"weekday": 1, "start_time": "10:00:00", "end_time": "11:00:00", "slot_minutes": 15}
+    assert client.post(url, json={**base, "slot_minutes": 0}, headers=headers).status_code == 422
+    assert client.post(url, json={**base, "weekday": 7}, headers=headers).status_code == 422
+    assert client.post(url, json={**base, "end_time": "09:00:00"}, headers=headers).status_code == 422
+    assert client.post(url, json=base, headers=headers).status_code == 200
+
+
+def test_blackout_list_create_delete(client, student_headers, bookable_professor):
+    pid = bookable_professor["professor_id"]
+    url = f"/professors/{pid}/availability/blackouts"
+    headers = bookable_professor["faculty_headers"]
+    day = bookable_professor["slot"].date()
+
+    created = client.post(url, json={"date": day.isoformat(), "reason": "Conference"}, headers=headers)
+    assert created.status_code == 200
+    listed = client.get(url, headers=headers).json()
+    assert [b["date"] for b in listed] == [day.isoformat()]
+
+    # A blacked-out day has no slots and can't be booked.
+    slots = client.get(f"/professors/{pid}/available-slots", headers=student_headers).json()
+    assert not any(s.startswith(day.isoformat()) for s in slots)
+    assert _book(client, student_headers, pid, bookable_professor["slot"]).status_code == 400
+
+    assert client.delete(f"{url}/{created.json()['id']}", headers=headers).status_code == 200
+    assert client.get(url, headers=headers).json() == []
+    assert _book(client, student_headers, pid, bookable_professor["slot"]).status_code == 201
+
+
+def test_blackouts_only_manageable_by_owner_or_admin(client, student_headers, admin_headers, bookable_professor):
+    pid = bookable_professor["professor_id"]
+    url = f"/professors/{pid}/availability/blackouts"
+    created = client.post(url, json={"date": "2030-01-07"}, headers=admin_headers)
+    assert created.status_code == 200
+
+    assert client.get(url, headers=student_headers).status_code == 403
+    assert client.delete(f"{url}/{created.json()['id']}", headers=student_headers).status_code == 403
+    # Wrong professor in the path doesn't reach another professor's blackout.
+    assert client.delete(f"/professors/999999999/availability/blackouts/{created.json()['id']}", headers=admin_headers).status_code == 404
+    assert client.delete(f"{url}/{created.json()['id']}", headers=admin_headers).status_code == 200

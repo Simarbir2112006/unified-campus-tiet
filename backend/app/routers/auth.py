@@ -3,8 +3,12 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, select
 
+from datetime import datetime, timezone
+
+from app.core.config import get_settings
 from app.core.security import (
     auth_limiter,
+    write_limiter,
     contains_injection_payload,
     create_access_token,
     decode_access_token,
@@ -68,6 +72,16 @@ def get_current_user(
         )
 
     return user
+
+
+def rate_limited_user(current_user: User = Depends(get_current_user)) -> User:
+    """get_current_user plus a per-user write rate limit."""
+    if write_limiter.is_rate_limited(f"write_{current_user.id}"):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many requests. Please wait a minute before trying again.",
+        )
+    return current_user
 
 
 def require_admin(current_user: User = Depends(get_current_user)) -> User:
@@ -263,6 +277,30 @@ def login(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Database error occurred during login.",
         )
+
+
+@router.post("/refresh", response_model=TokenResponse)
+def refresh(
+    token: str | None = Depends(oauth2_scheme),
+    current_user: User = Depends(get_current_user),
+):
+    """Swap a still-valid token for a fresh one (sliding session), up to
+    max_session_days after the original sign-in. Role is re-read from the
+    database, so role changes take effect on the next refresh."""
+    payload = decode_access_token(token) or {}
+    now = int(datetime.now(timezone.utc).timestamp())
+    auth_time = int(payload.get("auth_time", now))
+    if now - auth_time > get_settings().max_session_days * 86400:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session expired. Please sign in again.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    new_token = create_access_token(
+        subject=current_user.id,
+        extra_data={"email": current_user.email, "role": current_user.role, "auth_time": auth_time},
+    )
+    return TokenResponse(access_token=new_token, token_type="bearer", user=UserRead.model_validate(current_user))
 
 
 @router.get("/me", response_model=UserRead)

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { APP_NAME, DISCLAIMER, LOGO_SRC } from "../brand";
 
 function Footer() {
   return (
@@ -8,10 +9,10 @@ function Footer() {
         {/* BRAND */}
         <div className="footer-brand">
           <Link to="/" className="footer-logo">
-            <span className="footer-logo-mark">U</span>
+            <img className="footer-logo-mark brand-logo" src={LOGO_SRC} alt="" />
 
             <span>
-              <strong>UNI CAMPUS</strong>
+              <strong>{APP_NAME}</strong>
               <small>Your Digital Campus Companion</small>
             </span>
           </Link>
@@ -27,9 +28,9 @@ function Footer() {
         <div className="footer-column">
           <h3>Campus</h3>
 
-          <Link to="/campus-map">Campus Map</Link>
+          <Link to="/map">Campus Map</Link>
           <Link to="/campus-info">Campus Info</Link>
-          <Link to="/professors">Professors</Link>
+          <Link to="/faculty">Professors</Link>
           <Link to="/calendar">Academic Calendar</Link>
         </div>
 
@@ -45,7 +46,7 @@ function Footer() {
 
         {/* PROJECT */}
         <div className="footer-column">
-          <h3>UNI CAMPUS</h3>
+          <h3>{APP_NAME}</h3>
 
           <p>
             Your digital companion for everyday
@@ -63,12 +64,10 @@ function Footer() {
       <div className="container footer-bottom">
 
         <span>
-          © {new Date().getFullYear()} UNI CAMPUS
+          © {new Date().getFullYear()} {APP_NAME}
         </span>
 
-        <span>
-          Built for the campus community
-        </span>
+        <span>{DISCLAIMER}</span>
 
       </div>
     </footer>
