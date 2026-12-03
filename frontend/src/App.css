@@ -653,6 +653,135 @@ footer a{display:block;margin:6px 0}.footer-bottom{border-top:1px solid #1e293b;
   color: #ffffff;
 }
 
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.pagination-btn {
+  border: 1px solid #d9e0ec;
+  background: #ffffff;
+  color: #1b2435;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  border-color: #3157f5;
+  color: #3157f5;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination-status {
+  color: #53627a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-panel {
+  margin-top: 24px;
+}
+
+.admin-panel-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.admin-panel-header span {
+  color: #53627a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-panel-toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.admin-panel-toolbar input {
+  flex: 1;
+  min-width: 220px;
+  border: 1px solid #d9e0ec;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.admin-form {
+  background: #f7f9fc;
+  border: 1px solid #e2e8f3;
+  border-radius: 12px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.admin-form .btn {
+  grid-column: 1 / -1;
+  width: fit-content;
+}
+
+@media (max-width: 600px) {
+  .admin-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-error {
+  grid-column: 1 / -1;
+  color: #d93025;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-status {
+  color: #1b7f3a;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid #e2e8f3;
+  border-radius: 10px;
+  padding: 14px 18px;
+  flex-wrap: wrap;
+}
+
+.admin-list-row-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .society-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

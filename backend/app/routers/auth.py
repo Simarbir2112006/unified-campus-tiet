@@ -3,7 +3,6 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, select
 
-from app.core.config import get_settings
 from app.core.security import (
     auth_limiter,
     contains_injection_payload,
@@ -19,29 +18,9 @@ from app.db.session import get_session
 from app.models.user import User
 from app.schemas.user import TokenResponse, UserCreate, UserLogin, UserRead
 
-settings = get_settings()
-
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
-
-
-def seed_developer_account(session: Session) -> User:
-    """Ensures the built-in developer account exists in the database."""
-    dev_email = settings.developer_email.strip().lower()
-    user = session.exec(select(User).where(User.email == dev_email)).first()
-    if not user:
-        user = User(
-            email=dev_email,
-            full_name=settings.developer_name,
-            hashed_password=get_password_hash(settings.developer_password),
-            role="developer",
-            is_developer=True,
-        )
-        session.add(user)
-        session.commit()
-        session.refresh(user)
-    return user
 
 
 def get_current_user(
@@ -91,12 +70,12 @@ def get_current_user(
     return user
 
 
-def require_developer(current_user: User = Depends(get_current_user)) -> User:
-    """Restricts an endpoint strictly to the developer account."""
-    if not current_user.is_developer:
+def require_admin(current_user: User = Depends(get_current_user)) -> User:
+    """Restricts an endpoint to users with the 'admin' role."""
+    if current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the developer account can perform this action.",
+            detail="Admin privileges are required to perform this action.",
         )
     return current_user
 
@@ -120,19 +99,16 @@ def register(
         contains_injection_payload(user_in.email)
         or contains_injection_payload(user_in.full_name)
         or contains_injection_payload(user_in.password)
-        or contains_injection_payload(user_in.role)
     ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Suspicious characters or malicious injection payload detected.",
         )
 
-    role_clean = (user_in.role or "student").strip().lower()
-    if role_clean not in ("student", "faculty"):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Account role must be either 'student' or 'faculty'.",
-        )
+    # Self-registration always creates a student account. Faculty and admin
+    # roles can only be granted by an admin afterward - any role the client
+    # sends here is ignored, not just validated.
+    role_clean = "student"
 
     email_clean = user_in.email.strip().lower()
 
@@ -152,10 +128,10 @@ def register(
     full_name_clean = sanitize_text(user_in.full_name)
 
     # Password safety limits (prevent bcrypt CPU exhaustion DoS)
-    if len(user_in.password) < 6:
+    if len(user_in.password) < 8:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Password must be at least 6 characters long.",
+            detail="Password must be at least 8 characters long.",
         )
     if len(user_in.password) > 128:
         raise HTTPException(
@@ -182,7 +158,6 @@ def register(
             full_name=full_name_clean,
             hashed_password=get_password_hash(user_in.password),
             role=role_clean,
-            is_developer=False,
         )
         session.add(new_user)
         session.commit()
@@ -256,20 +231,6 @@ def login(
             detail="Invalid email or password.",
         )
 
-    # Developer test credentials check
-    dev_email = settings.developer_email.strip().lower()
-    if email_clean == dev_email and credentials.password == settings.developer_password:
-        dev_user = seed_developer_account(session)
-        token = create_access_token(
-            subject=dev_user.id,
-            extra_data={"email": dev_user.email, "role": dev_user.role},
-        )
-        return TokenResponse(
-            access_token=token,
-            token_type="bearer",
-            user=UserRead.model_validate(dev_user),
-        )
-
     # Standard database credentials check using parameterized query
     try:
         user = session.exec(select(User).where(User.email == email_clean)).first()
@@ -279,7 +240,7 @@ def login(
                 detail="Invalid email or password.",
             )
 
-        if role_clean and not user.is_developer and user.role != role_clean:
+        if role_clean and user.role != "admin" and user.role != role_clean:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"This account is registered as {user.role.capitalize()}. Please switch to {user.role.capitalize()} Login.",

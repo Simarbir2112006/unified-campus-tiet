@@ -2,6 +2,21 @@
 
 Development-only, version-controlled seed data for this project's modules.
 
+## Admin Account
+
+`seed_admin.py` creates or updates the real admin user from the `ADMIN_EMAIL` /
+`ADMIN_PASSWORD` environment variables (see `backend/.env.example`). Unlike the
+built-in developer backdoor account (which is auto-seeded on every backend
+startup, see `app/routers/auth.py`), the admin account is only created when
+this script is run explicitly, and refuses to run with the known dev-default
+credentials when `ENVIRONMENT=production`.
+
+```bash
+docker compose exec backend python -m seed.seed_admin
+```
+
+Safe to run repeatedly - matched and upserted by email.
+
 ## Professor Directory
 
 Development-only, version-controlled seed data for the Professor Directory.
@@ -49,6 +64,26 @@ Safe to run repeatedly: records are matched by `official_email`. Existing rows
 are updated in place if their fields changed, new rows are inserted, and rows
 already in the database that aren't in `professors.json` are left untouched
 (never deleted).
+
+## Bulk Professor Import (`data/profs/`)
+
+`import_profs.py` imports the full 413-row SnapLocate dataset
+(`data/profs/snaplocate_faculty_directory.csv`, mounted into the backend
+container read-only at `/app/data`). See `docs/PROFESSOR_DATA_MAPPING.md` for
+the full field mapping and the conflict decisions this script encodes
+(department abbreviation expansion, nullable email for the 35 rows with no
+real email, preserving curated `designation`/`subjects` for the 20
+professors already seeded via `professors.json` above).
+
+```bash
+docker compose exec backend python -m seed.import_profs --dry-run   # preview counts only
+docker compose exec backend python -m seed.import_profs             # actually import
+```
+
+Idempotent (matched by email, or by name+department for the no-email rows),
+never deletes. Any row that can't be matched or is a duplicate within the
+source file is written to `backend/seed/import_profs_rejected.csv`
+(gitignored).
 
 ## Lost & Found Demo Data
 

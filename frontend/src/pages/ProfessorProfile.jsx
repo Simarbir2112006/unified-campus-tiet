@@ -152,16 +152,18 @@ function ProfessorProfile() {
 
             <div className="professor-details">
 
-              <div className="professor-detail">
-                <span className="detail-icon">✉</span>
+              {professor.official_email && (
+                <div className="professor-detail">
+                  <span className="detail-icon">✉</span>
 
-                <div>
-                  <small>Official Email</small>
-                  <a href={`mailto:${professor.official_email}`}>
-                    {professor.official_email}
-                  </a>
+                  <div>
+                    <small>Official Email</small>
+                    <a href={`mailto:${professor.official_email}`}>
+                      {professor.official_email}
+                    </a>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {professor.phone && (
                 <div className="professor-detail">

@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine
 from sqlmodel.pool import StaticPool
 
-from app.core.config import get_settings
+from app.core.security import get_password_hash
 from app.db.session import get_session
 from app.main import app
 from app.models.user import User
@@ -29,13 +29,14 @@ def override_get_session():
         yield session
 
 
-app.dependency_overrides[get_session] = override_get_session
-
-
 @fixture(autouse=True)
 def setup_database():
+    # Scoped to each test (not module import time) so the override never
+    # leaks into other test files when the full suite runs together.
     SQLModel.metadata.create_all(test_engine)
+    app.dependency_overrides[get_session] = override_get_session
     yield
+    app.dependency_overrides.pop(get_session, None)
     SQLModel.metadata.drop_all(test_engine)
 
 
@@ -61,7 +62,6 @@ def test_register_thapar_email_success(client):
     assert data["user"]["email"] == "tstudent@thapar.edu"
     assert data["user"]["full_name"] == "Test Student"
     assert data["user"]["role"] == "student"
-    assert data["user"]["is_developer"] is False
 
 
 def test_register_non_thapar_email_rejected(client):
@@ -149,21 +149,29 @@ def test_login_non_thapar_email_rejected(client):
     assert "@thapar.edu" in response.json()["detail"]
 
 
-def test_developer_login_credentials(client):
-    settings = get_settings()
-    response = client.post(
-        "/auth/login",
-        json={
-            "email": settings.developer_email,
-            "password": settings.developer_password,
-        },
-    )
-    assert response.status_code == 200
-    data = response.json()
-    assert "access_token" in data
-    assert data["user"]["email"] == settings.developer_email.lower()
-    assert data["user"]["is_developer"] is True
-    assert data["user"]["role"] == "developer"
+def test_admin_can_login_through_either_portal(client):
+    with Session(test_engine) as session:
+        session.add(
+            User(
+                email="portal.admin@thapar.edu",
+                full_name="Portal Admin",
+                hashed_password=get_password_hash("AdminPortal123"),
+                role="admin",
+            )
+        )
+        session.commit()
+
+    for role in ("student", "faculty"):
+        response = client.post(
+            "/auth/login",
+            json={
+                "email": "portal.admin@thapar.edu",
+                "password": "AdminPortal123",
+                "role": role,
+            },
+        )
+        assert response.status_code == 200, f"admin login via {role} portal failed"
+        assert response.json()["user"]["role"] == "admin"
 
 
 def test_get_me_endpoint(client):
@@ -248,8 +256,10 @@ def test_null_byte_injection_rejected(client):
     assert res.status_code == 400
 
 
-def test_faculty_registration_and_role_login_separation(client):
-    # Register as faculty
+def test_registration_always_creates_a_student(client):
+    """Self-registration must always create a student account - faculty/admin
+    can only be granted by an admin afterward. The client-sent role is
+    ignored, not merely validated."""
     reg_res = client.post(
         "/auth/register",
         json={
@@ -260,42 +270,92 @@ def test_faculty_registration_and_role_login_separation(client):
         },
     )
     assert reg_res.status_code == 201
-    assert reg_res.json()["user"]["role"] == "faculty"
+    assert reg_res.json()["user"]["role"] == "student"
 
-    # Logging in through Faculty Login succeeds
-    ok_res = client.post(
+
+def test_register_ignores_any_client_supplied_role(client):
+    """Even trying to self-register as admin/developer just creates a
+    student - no error, no elevation, the field is simply ignored."""
+    for attempted_role in ("admin", "developer", "superuser", ""):
+        res = client.post(
+            "/auth/register",
+            json={
+                "full_name": "Sneaky User",
+                "email": f"sneaky.{attempted_role or 'blank'}@thapar.edu",
+                "password": "Password123!",
+                "role": attempted_role,
+            },
+        )
+        assert res.status_code == 201
+        assert res.json()["user"]["role"] == "student"
+
+
+def test_student_cannot_login_via_faculty_portal(client):
+    client.post(
+        "/auth/register",
+        json={
+            "full_name": "Plain Student",
+            "email": "plain.student@thapar.edu",
+            "password": "StudentPass123",
+        },
+    )
+
+    response = client.post(
         "/auth/login",
         json={
-            "email": "faculty.member@thapar.edu",
-            "password": "FacultyPassword123",
+            "email": "plain.student@thapar.edu",
+            "password": "StudentPass123",
             "role": "faculty",
         },
     )
-    assert ok_res.status_code == 200
-    assert ok_res.json()["user"]["role"] == "faculty"
+    assert response.status_code == 403
 
-    # Logging in through Student Login is rejected with 403
-    wrong_portal = client.post(
-        "/auth/login",
+
+def test_login_role_field_cannot_be_used_to_claim_admin(client):
+    """The login portal field only accepts student/faculty - it can never be
+    used to claim admin, regardless of the account's real role."""
+    client.post(
+        "/auth/register",
         json={
-            "email": "faculty.member@thapar.edu",
-            "password": "FacultyPassword123",
-            "role": "student",
+            "full_name": "Plain Student Two",
+            "email": "plain.student.two@thapar.edu",
+            "password": "StudentPass123",
         },
     )
-    assert wrong_portal.status_code == 403
+
+    response = client.post(
+        "/auth/login",
+        json={
+            "email": "plain.student.two@thapar.edu",
+            "password": "StudentPass123",
+            "role": "admin",
+        },
+    )
+    assert response.status_code == 400
 
 
-def test_register_disallows_arbitrary_role(client):
+def test_register_password_shorter_than_eight_rejected(client):
     res = client.post(
         "/auth/register",
         json={
-            "full_name": "Sneaky User",
-            "email": "sneaky@thapar.edu",
-            "password": "Password123!",
-            "role": "developer",
+            "full_name": "Short Password User",
+            "email": "shortpwd@thapar.edu",
+            "password": "Pass1!",  # 6 chars - used to be the old minimum
         },
     )
     assert res.status_code == 400
+    assert "8 characters" in res.json()["detail"]
+
+
+def test_register_password_exactly_eight_accepted(client):
+    res = client.post(
+        "/auth/register",
+        json={
+            "full_name": "Exact Password User",
+            "email": "exactpwd@thapar.edu",
+            "password": "Pass123!",  # exactly 8 chars
+        },
+    )
+    assert res.status_code == 201
 
 

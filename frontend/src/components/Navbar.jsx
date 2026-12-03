@@ -2,6 +2,11 @@ import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
+function roleLabel(role) {
+  if (!role) return "Student";
+  return role.charAt(0).toUpperCase() + role.slice(1);
+}
+
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, logout } = useAuth();
@@ -95,6 +100,16 @@ function Navbar() {
             Campus Info
           </NavLink>
 
+          {user && (user.role === "admin" || user.is_developer) && (
+            <NavLink
+              to="/admin"
+              onClick={closeMenu}
+              className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+            >
+              Admin
+            </NavLink>
+          )}
+
           {/* MOBILE ONLY USER BAR */}
           {user && (
             <div className="mobile-user-row">
@@ -109,7 +124,7 @@ function Navbar() {
                   ) : (
                     <>
                       <span className={`mobile-role-tag ${user.role}`}>
-                        {user.role === "faculty" ? "Faculty" : "Student"}
+                        {roleLabel(user.role)}
                       </span>
                       {" · "}
                       {user.email}
@@ -145,7 +160,7 @@ function Navbar() {
                   </span>
                 ) : (
                   <span className={`nav-role-badge ${user.role}`}>
-                    {user.role === "faculty" ? "Faculty" : "Student"}
+                    {roleLabel(user.role)}
                   </span>
                 )}
               </div>

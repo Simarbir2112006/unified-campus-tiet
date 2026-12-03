@@ -8,7 +8,7 @@ from app.core.storage import delete_photo, save_photo
 from app.db.session import get_session
 from app.models.lost_found import LostFoundReport, ReportStatus, ReportType
 from app.models.user import User
-from app.routers.auth import require_developer
+from app.routers.auth import get_current_user, require_admin
 from app.schemas.lost_found import (
     CloseCaseRequest,
     CloseCaseResponse,
@@ -32,6 +32,7 @@ async def create_report(
     contact_number: str = Form(...),
     photo: UploadFile | None = File(None),
     session: Session = Depends(get_session),
+    _user: User = Depends(get_current_user),
 ):
     photo_path = None
     if photo is not None and photo.filename:
@@ -64,9 +65,9 @@ async def create_report(
 def close_matched_case(
     payload: CloseCaseRequest,
     session: Session = Depends(get_session),
-    _developer: User = Depends(require_developer),
+    _admin: User = Depends(require_admin),
 ):
-    """Developer-only: close a matching pair of one Lost and one Found item,
+    """Admin-only: close a matching pair of one Lost and one Found item,
     and optionally delete their records once the item is found and claimed.
     """
     try:
@@ -120,6 +121,7 @@ def list_reports(
     search: str | None = None,
     status: ReportStatus | None = None,
     session: Session = Depends(get_session),
+    _user: User = Depends(get_current_user),
 ):
     query = select(LostFoundReport)
 
@@ -146,7 +148,11 @@ def list_reports(
 
 
 @router.get("/{report_id}", response_model=LostFoundReportDetail)
-def get_report(report_id: int, session: Session = Depends(get_session)):
+def get_report(
+    report_id: int,
+    session: Session = Depends(get_session),
+    _user: User = Depends(get_current_user),
+):
     try:
         report = session.get(LostFoundReport, report_id)
     except SQLAlchemyError:
@@ -163,6 +169,7 @@ def update_status(
     report_id: int,
     payload: StatusUpdate,
     session: Session = Depends(get_session),
+    _admin: User = Depends(require_admin),
 ):
     try:
         report = session.get(LostFoundReport, report_id)
@@ -189,9 +196,9 @@ def update_status(
 def delete_report(
     report_id: int,
     session: Session = Depends(get_session),
-    _developer: User = Depends(require_developer),
+    _admin: User = Depends(require_admin),
 ):
-    """Developer-only: delete a lost or found item record once found/claimed."""
+    """Admin-only: delete a lost or found item record once found/claimed."""
     try:
         report = session.get(LostFoundReport, report_id)
     except SQLAlchemyError:

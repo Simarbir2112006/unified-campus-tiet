@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchDepartments, fetchProfessors } from "../api/professors";
+import { fetchDepartments, fetchProfessors, PROFESSORS_PAGE_SIZE } from "../api/professors";
+import Pagination from "../components/Pagination";
 
 function initialsFor(name) {
   return name
@@ -17,6 +18,8 @@ function Professors() {
   const [department, setDepartment] = useState("All");
   const [departments, setDepartments] = useState(["All"]);
   const [professors, setProfessors] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -33,14 +36,19 @@ function Professors() {
       setLoading(true);
       setError(null);
 
-      fetchProfessors({ search, department })
-        .then(setProfessors)
+      fetchProfessors({ search, department, page })
+        .then((data) => {
+          setProfessors(data.items);
+          setTotal(data.total);
+        })
         .catch(() => setError("Could not load professors. Please try again."))
         .finally(() => setLoading(false));
     }, 300);
 
     return () => clearTimeout(timeout);
-  }, [search, department]);
+  }, [search, department, page]);
+
+  const pageCount = Math.max(1, Math.ceil(total / PROFESSORS_PAGE_SIZE));
 
   return (
     <main>
@@ -72,16 +80,20 @@ function Professors() {
                 type="text"
                 placeholder="Search professors, departments or subjects..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
               />
             </div>
 
             <div className="professor-filter">
               <select
                 value={department}
-                onChange={(e) =>
-                  setDepartment(e.target.value)
-                }
+                onChange={(e) => {
+                  setDepartment(e.target.value);
+                  setPage(1);
+                }}
               >
                 {departments.map((item) => (
                   <option key={item} value={item}>
@@ -97,8 +109,8 @@ function Professors() {
           {!loading && !error && (
             <div className="professor-results">
               <span>
-                {professors.length} professor
-                {professors.length !== 1 ? "s" : ""} found
+                {total} professor
+                {total !== 1 ? "s" : ""} found
               </span>
             </div>
           )}
@@ -154,18 +166,20 @@ function Professors() {
 
                   <div className="professor-details">
 
-                    <div className="professor-detail">
-                      <span className="detail-icon">
-                        ✉
-                      </span>
+                    {professor.official_email && (
+                      <div className="professor-detail">
+                        <span className="detail-icon">
+                          ✉
+                        </span>
 
-                      <div>
-                        <small>Email</small>
-                        <strong>
-                          {professor.official_email}
-                        </strong>
+                        <div>
+                          <small>Email</small>
+                          <strong>
+                            {professor.official_email}
+                          </strong>
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     {professor.cabin && (
                       <div className="professor-detail">
@@ -209,7 +223,13 @@ function Professors() {
 
             </div>
 
-          ) : (
+          ) : null}
+
+          {!loading && !error && professors.length > 0 && (
+            <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
+          )}
+
+          {!loading && !error && professors.length === 0 && (
 
             <div className="professor-empty">
 

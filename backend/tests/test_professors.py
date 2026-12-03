@@ -1,36 +1,49 @@
 def test_list_professors_returns_created_rows(client, sample_professors):
-    response = client.get("/professors")
+    response = client.get("/professors", params={"search": "Test Professor"})
     assert response.status_code == 200
-    names = {p["name"] for p in response.json()}
+    body = response.json()
+    names = {p["name"] for p in body["items"]}
     assert {"Test Professor Alpha", "Test Professor Beta"}.issubset(names)
+    assert body["total"] >= 2
 
 
 def test_search_matches_name(client, sample_professors):
     response = client.get("/professors", params={"search": "Alpha"})
     assert response.status_code == 200
-    names = [p["name"] for p in response.json()]
+    names = [p["name"] for p in response.json()["items"]]
     assert names == ["Test Professor Alpha"]
 
 
 def test_search_matches_subjects(client, sample_professors):
     response = client.get("/professors", params={"search": "Thermodynamics"})
     assert response.status_code == 200
-    names = [p["name"] for p in response.json()]
+    names = [p["name"] for p in response.json()["items"]]
     assert "Test Professor Beta" in names
 
 
 def test_department_filter(client, sample_professors):
     response = client.get("/professors", params={"department": "Mechanical"})
     assert response.status_code == 200
-    names = [p["name"] for p in response.json()]
+    names = [p["name"] for p in response.json()["items"]]
     assert names == ["Test Professor Beta"]
 
 
 def test_department_filter_all_returns_everything(client, sample_professors):
-    response = client.get("/professors", params={"department": "All"})
+    response = client.get(
+        "/professors", params={"department": "All", "search": "Test Professor"}
+    )
     assert response.status_code == 200
-    names = {p["name"] for p in response.json()}
+    names = {p["name"] for p in response.json()["items"]}
     assert {"Test Professor Alpha", "Test Professor Beta"}.issubset(names)
+
+
+def test_pagination_limit_is_respected(client, sample_professors):
+    response = client.get("/professors", params={"limit": 1, "offset": 0})
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body["items"]) == 1
+    assert body["limit"] == 1
+    assert body["offset"] == 0
 
 
 def test_departments_endpoint_lists_distinct_values(client, sample_professors):
@@ -56,3 +69,40 @@ def test_get_professor_not_found_returns_404(client):
 def test_get_professor_invalid_id_returns_422(client):
     response = client.get("/professors/not-an-id")
     assert response.status_code == 422
+
+
+def test_create_professor_requires_admin(client):
+    response = client.post(
+        "/professors",
+        json={"name": "No Auth Prof", "department": "CSE", "designation": "Professor"},
+    )
+    assert response.status_code == 401
+
+
+def test_admin_can_create_update_delete_professor(client, admin_headers):
+    create_res = client.post(
+        "/professors",
+        json={
+            "name": "Admin CRUD Test Professor",
+            "department": "Computer Science",
+            "designation": "Professor",
+            "official_email": "admin.crud.test@example.com",
+        },
+        headers=admin_headers,
+    )
+    assert create_res.status_code == 201
+    professor_id = create_res.json()["id"]
+
+    update_res = client.patch(
+        f"/professors/{professor_id}",
+        json={"cabin": "101, Block A"},
+        headers=admin_headers,
+    )
+    assert update_res.status_code == 200
+    assert update_res.json()["cabin"] == "101, Block A"
+
+    delete_res = client.delete(f"/professors/{professor_id}", headers=admin_headers)
+    assert delete_res.status_code == 200
+
+    get_res = client.get(f"/professors/{professor_id}")
+    assert get_res.status_code == 404

@@ -5,12 +5,10 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
-from sqlmodel import SQLModel, Session
 
 from app.core.config import get_settings
 from app.db.session import engine
-from app.routers import auth, lost_found, professors
-from app.routers.auth import seed_developer_account
+from app.routers import auth, lost_found, professors, societies
 
 settings = get_settings()
 
@@ -24,13 +22,9 @@ except Exception:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Ensure tables exist and seed developer account
-    try:
-        SQLModel.metadata.create_all(engine)
-        with Session(engine) as session:
-            seed_developer_account(session)
-    except Exception as e:
-        print(f"Lifespan DB setup warning: {e}")
+    # Tables and seed data are owned by Alembic migrations and the seed
+    # scripts (`alembic upgrade head`, `python -m seed.seed_admin`, etc.),
+    # not created here.
     yield
 
 
@@ -67,6 +61,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(professors.router)
+app.include_router(societies.router)
 app.include_router(lost_found.router)
 
 if upload_path.exists():

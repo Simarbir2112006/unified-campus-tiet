@@ -20,9 +20,12 @@ class Settings(BaseSettings):
     # Auth configuration
     secret_key: str = "ucms-secret-key-tiet-thapar-campus-2026"
     access_token_expire_minutes: int = 60 * 24  # 24 hours
-    developer_email: str = "developer@thapar.edu"
-    developer_password: str = "Developer@123"
-    developer_name: str = "Developer Admin"
+
+    # Real admin account, seeded by `python -m seed.seed_admin`. Empty by
+    # default - must be set explicitly in .env, never committed.
+    admin_email: str = ""
+    admin_password: str = ""
+    admin_name: str = "Admin"
 
     @property
     def cors_origin_list(self) -> list[str]:

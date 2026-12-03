@@ -7,11 +7,15 @@ async function parseResponse(response) {
   return response.json();
 }
 
-export async function fetchProfessors({ search, department } = {}) {
+export const PROFESSORS_PAGE_SIZE = 20;
+
+export async function fetchProfessors({ search, department, page = 1 } = {}) {
   const params = new URLSearchParams();
 
   if (search) params.set("search", search);
   if (department && department !== "All") params.set("department", department);
+  params.set("limit", PROFESSORS_PAGE_SIZE);
+  params.set("offset", (page - 1) * PROFESSORS_PAGE_SIZE);
 
   const response = await fetch(`${API_URL}/professors?${params.toString()}`);
   return parseResponse(response);

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burgundy prototype — Notion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #800020;
+  --primary-dark: #5c0017;
+  --primary-soft: #f4dee3;
+  --canvas: #ffffff;
+  --surface: #f6f5f4;
+  --ink: #000000;
+  --body-text: #615d59;
+  --hairline: #e6e6e6;
+  --radius: 7px;
+  --font: Inter, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font);
+  padding: 24px;
+}
+h1.proto-title { font-size: 15px; color: var(--body-text); margin: 0 0 20px; text-transform: uppercase; letter-spacing: 1px; }
+.section { margin-bottom: 36px; }
+.section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--body-text); margin-bottom: 12px; }
+
+/* Directory card */
+.search-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--hairline);
+  border-radius: var(--radius); padding: 10px 14px; margin-bottom: 16px; max-width: 420px;
+}
+.search-bar input { border: none; background: transparent; outline: none; font: inherit; color: var(--ink); width: 100%; }
+.directory-card {
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius);
+  padding: 18px; max-width: 360px; display: flex; gap: 14px; align-items: flex-start;
+}
+.avatar {
+  width: 44px; height: 44px; border-radius: calc(var(--radius) * 0.8); background: var(--primary);
+  color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;
+}
+.directory-card h3 { margin: 0 0 2px; font-size: 16px; }
+.directory-card .dept { font-size: 13px; color: var(--primary); font-weight: 600; margin-bottom: 8px; }
+.directory-card .meta { font-size: 13px; color: var(--body-text); margin: 2px 0; }
+
+/* Timetable column */
+.timetable-col { display: flex; flex-direction: column; gap: 8px; max-width: 280px; }
+.day-label { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.slot-card {
+  border-radius: var(--radius); padding: 10px 12px; border: 1px solid var(--hairline); background: var(--surface);
+}
+.slot-card .badge {
+  display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+}
+.badge.lecture { background: var(--primary); color: #fff; }
+.badge.practical { background: var(--body-text); color: var(--canvas); }
+.slot-card .course { font-weight: 700; font-size: 14px; margin: 2px 0; }
+.slot-card .room { display: inline-block; background: var(--ink); color: var(--canvas); font-size: 11px; padding: 2px 8px; border-radius: 6px; margin-top: 6px; }
+.slot-card.elective { border: 1px dashed var(--primary); background: var(--primary-soft); text-align: center; color: var(--primary); font-weight: 600; font-size: 13px; cursor: pointer; }
+
+/* Booking slot picker */
+.slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; }
+.slot-btn {
+  border: 1px solid var(--hairline); background: var(--surface); color: var(--ink);
+  border-radius: var(--radius); padding: 10px 6px; text-align: center; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.slot-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+.slot-btn.disabled { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
+.btn-primary {
+  background: var(--primary); color: #fff; border: none; border-radius: var(--radius);
+  padding: 10px 20px; font: inherit; font-weight: 700; margin-top: 14px; cursor: pointer;
+}
+</style>
+</head>
+<body>
+<h1 class="proto-title">Burgundy prototype — Notion tokens</h1>
+
+<div class="section">
+  <h2>Faculty Directory</h2>
+  <div class="search-bar">
+    <span>&#128269;</span>
+    <input placeholder="Search professors, departments or subjects...">
+  </div>
+  <div class="directory-card">
+    <div class="avatar">NK</div>
+    <div>
+      <h3>Dr. Neeraj Kumar</h3>
+      <div class="dept">Computer Science and Engineering</div>
+      <div class="meta">Professor &amp; Head, Dean DCT</div>
+      <div class="meta">Cabin: 212, Block L</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Timetable — Monday</h2>
+  <div class="timetable-col">
+    <div class="day-label">Monday</div>
+    <div class="slot-card">
+      <span class="badge lecture">Lecture</span>
+      <div class="course">UCS503 &mdash; Data Structures</div>
+      <span class="room">LT102</span>
+    </div>
+    <div class="slot-card">
+      <span class="badge practical">Practical</span>
+      <div class="course">UCS503P &mdash; DS Lab</div>
+      <span class="room">L408</span>
+    </div>
+    <div class="slot-card elective">Choose elective &mdash; 4 choices</div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Book an appointment</h2>
+  <div class="slot-grid">
+    <div class="slot-btn">9:00</div>
+    <div class="slot-btn">9:15</div>
+    <div class="slot-btn disabled">9:30</div>
+    <div class="slot-btn selected">9:45</div>
+    <div class="slot-btn">10:00</div>
+    <div class="slot-btn disabled">10:15</div>
+    <div class="slot-btn">10:30</div>
+    <div class="slot-btn">10:45</div>
+  </div>
+  <button class="btn-primary">Confirm booking</button>
+</div>
+
+</body>
+</html>

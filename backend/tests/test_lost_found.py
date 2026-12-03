@@ -8,6 +8,7 @@ from sqlmodel import Session, delete, select
 from app.core.config import get_settings
 from app.db.session import engine
 from app.models.lost_found import LostFoundReport, ReportType
+from app.models.user import User
 
 TEST_MARKER = "TESTFIX"
 
@@ -55,6 +56,35 @@ def _cleanup(*ids):
 
 
 @pytest.fixture()
+def student_headers(client):
+    """Registers and logs in a plain (non-admin) student, returning its auth
+    header. Used for the ordinary-user-facing Lost & Found endpoints, which
+    require login but not admin."""
+    client.post(
+        "/auth/register",
+        json={
+            "full_name": "Lost Found Test Student",
+            "email": "lostfound.test.student@thapar.edu",
+            "password": "StudentPass123",
+        },
+    )
+    response = client.post(
+        "/auth/login",
+        json={
+            "email": "lostfound.test.student@thapar.edu",
+            "password": "StudentPass123",
+        },
+    )
+    token = response.json()["access_token"]
+
+    yield {"Authorization": f"Bearer {token}"}
+
+    with Session(engine) as session:
+        session.exec(delete(User).where(User.email == "lostfound.test.student@thapar.edu"))
+        session.commit()
+
+
+@pytest.fixture()
 def sample_reports():
     reports = [
         LostFoundReport(
@@ -94,8 +124,10 @@ def sample_reports():
 # --- creation ---------------------------------------------------------
 
 
-def test_create_lost_report(client):
-    response = client.post("/lost-found/reports", data=_report_payload(type="LOST"))
+def test_create_lost_report(client, student_headers):
+    response = client.post(
+        "/lost-found/reports", data=_report_payload(type="LOST"), headers=student_headers
+    )
     try:
         assert response.status_code == 201
         body = response.json()
@@ -106,10 +138,16 @@ def test_create_lost_report(client):
         _cleanup(response.json()["id"])
 
 
-def test_create_found_report(client):
+def test_create_report_requires_login(client):
+    response = client.post("/lost-found/reports", data=_report_payload(type="LOST"))
+    assert response.status_code == 401
+
+
+def test_create_found_report(client, student_headers):
     response = client.post(
         "/lost-found/reports",
         data=_report_payload(type="FOUND", item_name=f"{TEST_MARKER} AirPods"),
+        headers=student_headers,
     )
     try:
         assert response.status_code == 201
@@ -118,26 +156,29 @@ def test_create_found_report(client):
         _cleanup(response.json()["id"])
 
 
-def test_create_report_missing_required_field(client):
+def test_create_report_missing_required_field(client, student_headers):
     payload = _report_payload()
     del payload["item_name"]
 
-    response = client.post("/lost-found/reports", data=payload)
+    response = client.post("/lost-found/reports", data=payload, headers=student_headers)
     assert response.status_code == 422
 
 
-def test_create_report_invalid_type(client):
-    response = client.post("/lost-found/reports", data=_report_payload(type="MAYBE"))
+def test_create_report_invalid_type(client, student_headers):
+    response = client.post(
+        "/lost-found/reports", data=_report_payload(type="MAYBE"), headers=student_headers
+    )
     assert response.status_code == 422
 
 
-def test_create_report_with_photo(client):
+def test_create_report_with_photo(client, student_headers):
     files = {"photo": ("test.png", io.BytesIO(TEST_PNG_BYTES), "image/png")}
 
     response = client.post(
         "/lost-found/reports",
         data=_report_payload(item_name=f"{TEST_MARKER} Photo Item"),
         files=files,
+        headers=student_headers,
     )
 
     try:
@@ -153,58 +194,87 @@ def test_create_report_with_photo(client):
         _cleanup(response.json()["id"])
 
 
+def test_create_report_rejects_non_image_photo(client, student_headers):
+    files = {"photo": ("malware.exe", io.BytesIO(b"not an image"), "application/octet-stream")}
+
+    response = client.post(
+        "/lost-found/reports",
+        data=_report_payload(item_name=f"{TEST_MARKER} Bad Upload"),
+        files=files,
+        headers=student_headers,
+    )
+    assert response.status_code == 400
+
+
 # --- listing / search / filter -----------------------------------------
 
 
-def test_list_reports_returns_created_rows(client, sample_reports):
+def test_list_reports_requires_login(client):
     response = client.get("/lost-found/reports")
+    assert response.status_code == 401
+
+
+def test_list_reports_returns_created_rows(client, student_headers, sample_reports):
+    response = client.get("/lost-found/reports", headers=student_headers)
     assert response.status_code == 200
     names = {r["item_name"] for r in response.json()}
     assert {f"{TEST_MARKER} Fixture Wallet", f"{TEST_MARKER} Fixture AirPods"}.issubset(names)
 
 
-def test_list_reports_excludes_private_fields(client, sample_reports):
-    response = client.get("/lost-found/reports")
+def test_list_reports_excludes_private_fields(client, student_headers, sample_reports):
+    response = client.get("/lost-found/reports", headers=student_headers)
     for report in response.json():
         assert "roll_number" not in report
         assert "reporter_name" not in report
         assert "contact_number" not in report
 
 
-def test_search_by_item_name(client, sample_reports):
-    response = client.get("/lost-found/reports", params={"search": "Fixture Wallet"})
+def test_search_by_item_name(client, student_headers, sample_reports):
+    response = client.get(
+        "/lost-found/reports", params={"search": "Fixture Wallet"}, headers=student_headers
+    )
     names = [r["item_name"] for r in response.json()]
     assert names == [f"{TEST_MARKER} Fixture Wallet"]
 
 
-def test_search_by_description(client, sample_reports):
-    response = client.get("/lost-found/reports", params={"search": "cafeteria"})
+def test_search_by_description(client, student_headers, sample_reports):
+    response = client.get(
+        "/lost-found/reports", params={"search": "cafeteria"}, headers=student_headers
+    )
     names = [r["item_name"] for r in response.json()]
     assert f"{TEST_MARKER} Fixture AirPods" in names
 
 
-def test_search_by_location(client, sample_reports):
-    response = client.get("/lost-found/reports", params={"search": "Test Library"})
+def test_search_by_location(client, student_headers, sample_reports):
+    response = client.get(
+        "/lost-found/reports", params={"search": "Test Library"}, headers=student_headers
+    )
     names = [r["item_name"] for r in response.json()]
     assert f"{TEST_MARKER} Fixture Wallet" in names
 
 
-def test_filter_type_lost(client, sample_reports):
-    response = client.get("/lost-found/reports", params={"type": "LOST"})
+def test_filter_type_lost(client, student_headers, sample_reports):
+    response = client.get(
+        "/lost-found/reports", params={"type": "LOST"}, headers=student_headers
+    )
     names = [r["item_name"] for r in response.json()]
     assert f"{TEST_MARKER} Fixture Wallet" in names
     assert f"{TEST_MARKER} Fixture AirPods" not in names
 
 
-def test_filter_type_found(client, sample_reports):
-    response = client.get("/lost-found/reports", params={"type": "FOUND"})
+def test_filter_type_found(client, student_headers, sample_reports):
+    response = client.get(
+        "/lost-found/reports", params={"type": "FOUND"}, headers=student_headers
+    )
     names = [r["item_name"] for r in response.json()]
     assert f"{TEST_MARKER} Fixture AirPods" in names
     assert f"{TEST_MARKER} Fixture Wallet" not in names
 
 
-def test_filter_status_open(client, sample_reports):
-    response = client.get("/lost-found/reports", params={"status": "OPEN"})
+def test_filter_status_open(client, student_headers, sample_reports):
+    response = client.get(
+        "/lost-found/reports", params={"status": "OPEN"}, headers=student_headers
+    )
     names = {r["item_name"] for r in response.json()}
     assert {f"{TEST_MARKER} Fixture Wallet", f"{TEST_MARKER} Fixture AirPods"}.issubset(names)
 
@@ -212,9 +282,14 @@ def test_filter_status_open(client, sample_reports):
 # --- detail --------------------------------------------------------------
 
 
-def test_get_report_detail_includes_contact_not_roll(client, sample_reports):
+def test_get_report_detail_requires_login(client, sample_reports):
+    response = client.get(f"/lost-found/reports/{sample_reports[0].id}")
+    assert response.status_code == 401
+
+
+def test_get_report_detail_includes_contact_not_roll(client, student_headers, sample_reports):
     target = sample_reports[0]
-    response = client.get(f"/lost-found/reports/{target.id}")
+    response = client.get(f"/lost-found/reports/{target.id}", headers=student_headers)
     assert response.status_code == 200
     body = response.json()
     assert body["reporter_name"] == target.reporter_name
@@ -222,38 +297,60 @@ def test_get_report_detail_includes_contact_not_roll(client, sample_reports):
     assert "roll_number" not in body
 
 
-def test_get_report_not_found(client):
-    response = client.get("/lost-found/reports/999999999")
+def test_get_report_not_found(client, student_headers):
+    response = client.get("/lost-found/reports/999999999", headers=student_headers)
     assert response.status_code == 404
 
 
 # --- status updates --------------------------------------------------------
 
 
-def test_update_status_to_resolved(client, sample_reports):
+def test_update_status_requires_admin_not_just_login(client, student_headers, sample_reports):
+    target = sample_reports[0]
+
+    unauth = client.patch(f"/lost-found/reports/{target.id}/status", json={"status": "RESOLVED"})
+    assert unauth.status_code == 401
+
+    as_student = client.patch(
+        f"/lost-found/reports/{target.id}/status",
+        json={"status": "RESOLVED"},
+        headers=student_headers,
+    )
+    assert as_student.status_code == 403
+
+
+def test_update_status_to_resolved(client, admin_headers, sample_reports):
     target = sample_reports[0]
 
     response = client.patch(
-        f"/lost-found/reports/{target.id}/status", json={"status": "RESOLVED"}
+        f"/lost-found/reports/{target.id}/status",
+        json={"status": "RESOLVED"},
+        headers=admin_headers,
     )
     assert response.status_code == 200
     assert response.json()["status"] == "RESOLVED"
 
-    filtered = client.get("/lost-found/reports", params={"status": "RESOLVED"})
+    filtered = client.get(
+        "/lost-found/reports", params={"status": "RESOLVED"}, headers=admin_headers
+    )
     names = [r["item_name"] for r in filtered.json()]
     assert target.item_name in names
 
 
-def test_update_status_invalid_value(client, sample_reports):
+def test_update_status_invalid_value(client, admin_headers, sample_reports):
     target = sample_reports[0]
     response = client.patch(
-        f"/lost-found/reports/{target.id}/status", json={"status": "BANANA"}
+        f"/lost-found/reports/{target.id}/status",
+        json={"status": "BANANA"},
+        headers=admin_headers,
     )
     assert response.status_code == 422
 
 
-def test_update_status_missing_report(client):
+def test_update_status_missing_report(client, admin_headers):
     response = client.patch(
-        "/lost-found/reports/999999999/status", json={"status": "RESOLVED"}
+        "/lost-found/reports/999999999/status",
+        json={"status": "RESOLVED"},
+        headers=admin_headers,
     )
     assert response.status_code == 404
