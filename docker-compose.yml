@@ -23,6 +23,7 @@ services:
     working_dir: /app
     volumes:
       - ./backend:/app
+      - ./data:/app/data:ro
       - uploads_data:/data/uploads
     ports:
       - "8000:8000"

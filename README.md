@@ -132,6 +132,8 @@ DATABASE_URL=postgresql://postgres:postgres@db:5432/campus_db
 CORS_ORIGINS=http://localhost:5173
 UPLOAD_DIR=/data/uploads
 MAX_UPLOAD_SIZE_MB=5
+ADMIN_EMAIL=admin@thapar.edu
+ADMIN_PASSWORD=Admin@123
 ```
 
 **frontend/.env**
@@ -155,10 +157,35 @@ docker compose exec backend alembic upgrade head
 ```
 
 This creates the database tables for the features implemented so far (Professor
-Directory, Lost & Found). Run it once after the containers are up, and again any
-time new migrations are added.
+Directory, Lost & Found, Auth). Run it once after the containers are up, and
+again any time new migrations are added.
 
-### 5. Verify it is working
+### 5. Seed the data
+
+Run these in order (all idempotent — safe to re-run any time):
+
+```bash
+docker compose exec backend python -m seed.seed_admin          # real admin account from ADMIN_EMAIL/ADMIN_PASSWORD
+docker compose exec backend python -m seed.seed_professors      # 20 hand-curated professor records
+docker compose exec backend python -m seed.import_profs         # bulk-imports the full data/profs/ dataset (413 records)
+docker compose exec backend python -m seed.import_societies     # imports data/society/ dataset (59 records)
+docker compose exec backend python -m seed.seed_lost_found       # 10 fictional Lost & Found demo reports
+```
+
+See `backend/seed/README.md` for what each script does. The admin account is
+separate from the built-in developer test account below.
+
+### 6. Run the tests
+
+```bash
+docker compose exec backend pytest
+```
+
+All tests should pass. This whole sequence (steps 3-6) is the exact,
+from-scratch path — verified by running `docker compose down -v` (wipes the
+database) followed by steps 3-6 again with no manual steps in between.
+
+### 7. Verify it is working
 
 | Service     | URL                        |
 |-------------|----------------------------|
@@ -166,7 +193,7 @@ time new migrations are added.
 | Backend API | http://localhost:8000       |
 | API Docs    | http://localhost:8000/docs  |
 
-### 6. Stopping
+### 8. Stopping
 
 ```bash
 docker compose down      # stops containers, keeps database data
