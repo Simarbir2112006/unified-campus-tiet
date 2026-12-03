@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { login as apiLogin, register as apiRegister, getCurrentUser } from "../api/auth";
-import { DEVELOPER_CREDENTIALS } from "./authConstants";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext(null);
@@ -70,10 +69,6 @@ export function AuthProvider({ children }) {
     setToken(null);
   }, []);
 
-  const loginAsDeveloper = useCallback(async () => {
-    return login(DEVELOPER_CREDENTIALS.email, DEVELOPER_CREDENTIALS.password);
-  }, [login]);
-
   const value = {
     user,
     token,
@@ -82,8 +77,6 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout,
-    loginAsDeveloper,
-    developerCredentials: DEVELOPER_CREDENTIALS,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

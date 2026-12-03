@@ -40,7 +40,7 @@ function Admin() {
   const { user, token } = useAuth();
   const [tab, setTab] = useState("professors");
 
-  const isAdmin = user && (user.role === "admin" || user.is_developer);
+  const isAdmin = user && user.role === "admin";
 
   if (!isAdmin) {
     return (

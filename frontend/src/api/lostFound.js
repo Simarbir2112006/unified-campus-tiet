@@ -18,6 +18,11 @@ async function parseResponse(response) {
   return response.json();
 }
 
+function authHeaders() {
+  const token = localStorage.getItem("ucms_token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export async function fetchReports({ type, search, status } = {}) {
   const params = new URLSearchParams();
 
@@ -25,12 +30,16 @@ export async function fetchReports({ type, search, status } = {}) {
   if (search) params.set("search", search);
   if (status) params.set("status", status);
 
-  const response = await fetch(`${API_URL}/lost-found/reports?${params.toString()}`);
+  const response = await fetch(`${API_URL}/lost-found/reports?${params.toString()}`, {
+    headers: authHeaders(),
+  });
   return parseResponse(response);
 }
 
 export async function fetchReport(id) {
-  const response = await fetch(`${API_URL}/lost-found/reports/${id}`);
+  const response = await fetch(`${API_URL}/lost-found/reports/${id}`, {
+    headers: authHeaders(),
+  });
 
   if (response.status === 404) {
     return null;
@@ -42,6 +51,7 @@ export async function fetchReport(id) {
 export async function createReport(formData) {
   const response = await fetch(`${API_URL}/lost-found/reports`, {
     method: "POST",
+    headers: authHeaders(),
     body: formData,
   });
 
@@ -51,16 +61,11 @@ export async function createReport(formData) {
 export async function updateReportStatus(id, status) {
   const response = await fetch(`${API_URL}/lost-found/reports/${id}/status`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ status }),
   });
 
   return parseResponse(response);
-}
-
-function authHeaders() {
-  const token = localStorage.getItem("ucms_token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 export async function closeMatchedCase({ lostReportId, foundReportId, deleteItems = false }) {

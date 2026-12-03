@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, delete
 
-from app.core.security import get_password_hash
+from app.core.security import auth_limiter, get_password_hash
 from app.db.session import engine
 from app.main import app
 from app.models.professor import Professor
@@ -11,6 +11,18 @@ from app.models.user import User
 
 ADMIN_FIXTURE_EMAIL = "fixture.admin@thapar.edu"
 ADMIN_FIXTURE_PASSWORD = "FixtureAdminPass123"
+
+
+@pytest.fixture(autouse=True)
+def reset_auth_rate_limiter():
+    """The login/register rate limiter is a module-level singleton keyed by
+    client IP, so without a reset it accumulates across every test in the
+    whole pytest run (they all share TestClient's fixed test IP) and starts
+    429-ing real test traffic well before any test's own request count would
+    reasonably trip it. Reset before each test; this only affects test
+    isolation, not the production rate-limiting behavior itself."""
+    auth_limiter.records.clear()
+    yield
 
 
 @pytest.fixture()

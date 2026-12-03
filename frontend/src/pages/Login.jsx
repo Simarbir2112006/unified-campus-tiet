@@ -37,7 +37,6 @@ function Login() {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
 
   // Register state
-  const [regRole, setRegRole] = useState("student"); // "student" | "faculty"
   const [regFullName, setRegFullName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
@@ -142,7 +141,7 @@ function Login() {
 
     setLoading(true);
     try {
-      await register(nameClean, emailClean, pass, regRole);
+      await register(nameClean, emailClean, pass);
     } catch (err) {
       setError(err.message || "Account creation failed. Please try again.");
     } finally {
@@ -385,37 +384,6 @@ function Login() {
         {/* CREATE ACCOUNT FORM */}
         {activeTab === "register" && (
           <form className="auth-form" onSubmit={handleRegisterSubmit} noValidate>
-            <div className="role-selector-group">
-              <span className="role-selector-label">Account Type</span>
-              <div className="role-selector" role="radiogroup" aria-label="Account role">
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={regRole === "student"}
-                  className={`role-option ${regRole === "student" ? "active" : ""}`}
-                  onClick={() => {
-                    setRegRole("student");
-                    setError("");
-                  }}
-                >
-                  <span className="role-icon" aria-hidden="true"></span>
-                  <span>Student</span>
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={regRole === "faculty"}
-                  className={`role-option ${regRole === "faculty" ? "active" : ""}`}
-                  onClick={() => {
-                    setRegRole("faculty");
-                    setError("");
-                  }}
-                >
-                  <span className="role-icon" aria-hidden="true"></span>
-                  <span>Faculty</span>
-                </button>
-              </div>
-            </div>
 
             <div className="form-group">
               <label htmlFor="reg-fullname">Full Name</label>

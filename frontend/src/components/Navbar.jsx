@@ -100,7 +100,7 @@ function Navbar() {
             Campus Info
           </NavLink>
 
-          {user && (user.role === "admin" || user.is_developer) && (
+          {user && user.role === "admin" && (
             <NavLink
               to="/admin"
               onClick={closeMenu}
@@ -119,17 +119,11 @@ function Navbar() {
               <div className="mobile-user-details">
                 <span className="mobile-user-name">{user.full_name}</span>
                 <span className="mobile-user-role">
-                  {user.is_developer ? (
-                    <span className="mobile-dev-badge">🧪 Developer</span>
-                  ) : (
-                    <>
-                      <span className={`mobile-role-tag ${user.role}`}>
-                        {roleLabel(user.role)}
-                      </span>
-                      {" · "}
-                      {user.email}
-                    </>
-                  )}
+                  <span className={`mobile-role-tag ${user.role}`}>
+                    {roleLabel(user.role)}
+                  </span>
+                  {" · "}
+                  {user.email}
                 </span>
               </div>
               <button
@@ -154,15 +148,9 @@ function Navbar() {
               </div>
               <div className="nav-user-text">
                 <span className="nav-user-name">{user.full_name}</span>
-                {user.is_developer ? (
-                  <span className="nav-dev-badge">
-                    <span className="dev-dot">●</span> Developer
-                  </span>
-                ) : (
-                  <span className={`nav-role-badge ${user.role}`}>
-                    {roleLabel(user.role)}
-                  </span>
-                )}
+                <span className={`nav-role-badge ${user.role}`}>
+                  {roleLabel(user.role)}
+                </span>
               </div>
             </div>
 
