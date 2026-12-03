@@ -8,7 +8,6 @@ from sqlmodel import Session, delete, select
 from app.core.config import get_settings
 from app.db.session import engine
 from app.models.lost_found import LostFoundReport, ReportType
-from app.models.user import User
 
 TEST_MARKER = "TESTFIX"
 
@@ -52,35 +51,6 @@ def _cleanup(*ids):
                 (Path(settings.upload_dir) / filename).unlink(missing_ok=True)
 
         session.exec(delete(LostFoundReport).where(LostFoundReport.id.in_(ids)))
-        session.commit()
-
-
-@pytest.fixture()
-def student_headers(client):
-    """Registers and logs in a plain (non-admin) student, returning its auth
-    header. Used for the ordinary-user-facing Lost & Found endpoints, which
-    require login but not admin."""
-    client.post(
-        "/auth/register",
-        json={
-            "full_name": "Lost Found Test Student",
-            "email": "lostfound.test.student@thapar.edu",
-            "password": "StudentPass123",
-        },
-    )
-    response = client.post(
-        "/auth/login",
-        json={
-            "email": "lostfound.test.student@thapar.edu",
-            "password": "StudentPass123",
-        },
-    )
-    token = response.json()["access_token"]
-
-    yield {"Authorization": f"Bearer {token}"}
-
-    with Session(engine) as session:
-        session.exec(delete(User).where(User.email == "lostfound.test.student@thapar.edu"))
         session.commit()
 
 

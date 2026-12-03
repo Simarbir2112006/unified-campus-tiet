@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import AdminResourcePanel from "../components/AdminResourcePanel";
+import TimetableAdminPanel from "../components/TimetableAdminPanel";
+import AdminAppointmentsPanel from "../components/AdminAppointmentsPanel";
 import { fetchProfessors } from "../api/professors";
 import { fetchSocieties } from "../api/societies";
 import {
@@ -84,9 +86,25 @@ function Admin() {
             >
               Societies
             </button>
+            <button
+              className={`filter-btn ${tab === "timetable" ? "active" : ""}`}
+              onClick={() => setTab("timetable")}
+            >
+              Timetable
+            </button>
+            <button
+              className={`filter-btn ${tab === "appointments" ? "active" : ""}`}
+              onClick={() => setTab("appointments")}
+            >
+              Appointments
+            </button>
           </div>
 
-          {tab === "professors" ? (
+          {tab === "appointments" ? (
+            <AdminAppointmentsPanel key="appointments" token={token} />
+          ) : tab === "timetable" ? (
+            <TimetableAdminPanel key="timetable" token={token} />
+          ) : tab === "professors" ? (
             <AdminResourcePanel
               key="professors"
               title="Professors"

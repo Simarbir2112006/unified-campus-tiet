@@ -11,6 +11,8 @@ from app.models.user import User
 
 ADMIN_FIXTURE_EMAIL = "fixture.admin@thapar.edu"
 ADMIN_FIXTURE_PASSWORD = "FixtureAdminPass123"
+STUDENT_FIXTURE_EMAIL = "fixture.student@thapar.edu"
+STUDENT_FIXTURE_PASSWORD = "FixtureStudentPass123"
 
 
 @pytest.fixture(autouse=True)
@@ -58,6 +60,31 @@ def admin_headers(client):
 
     with Session(engine) as session:
         session.exec(delete(User).where(User.email == ADMIN_FIXTURE_EMAIL))
+        session.commit()
+
+
+@pytest.fixture()
+def student_headers(client):
+    """Registers and logs in a plain (non-admin) student, returning its auth
+    header. Used for endpoints that only require login."""
+    client.post(
+        "/auth/register",
+        json={
+            "full_name": "Fixture Student",
+            "email": STUDENT_FIXTURE_EMAIL,
+            "password": STUDENT_FIXTURE_PASSWORD,
+        },
+    )
+    response = client.post(
+        "/auth/login",
+        json={"email": STUDENT_FIXTURE_EMAIL, "password": STUDENT_FIXTURE_PASSWORD},
+    )
+    token = response.json()["access_token"]
+
+    yield {"Authorization": f"Bearer {token}"}
+
+    with Session(engine) as session:
+        session.exec(delete(User).where(User.email == STUDENT_FIXTURE_EMAIL))
         session.commit()
 
 

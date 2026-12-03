@@ -6,8 +6,14 @@ from sqlmodel import Session, or_, select
 from app.db.session import get_session
 from app.models.professor import Professor
 from app.models.user import User
-from app.routers.auth import require_admin
-from app.schemas.professor import ProfessorCreate, ProfessorPage, ProfessorRead, ProfessorUpdate
+from app.routers.auth import get_current_user, require_admin
+from app.schemas.professor import (
+    LinkUserRequest,
+    ProfessorCreate,
+    ProfessorPage,
+    ProfessorRead,
+    ProfessorUpdate,
+)
 
 router = APIRouter(prefix="/professors", tags=["professors"])
 
@@ -19,6 +25,7 @@ def list_professors(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     session: Session = Depends(get_session),
+    _user: User = Depends(get_current_user),
 ):
     query = select(Professor)
 
@@ -45,7 +52,10 @@ def list_professors(
 
 
 @router.get("/departments", response_model=list[str])
-def list_departments(session: Session = Depends(get_session)):
+def list_departments(
+    session: Session = Depends(get_session),
+    _user: User = Depends(get_current_user),
+):
     try:
         departments = session.exec(
             select(Professor.department).distinct().order_by(Professor.department)
@@ -56,8 +66,25 @@ def list_departments(session: Session = Depends(get_session)):
     return departments
 
 
+@router.get("/me", response_model=ProfessorRead)
+def get_my_professor(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    professor = session.exec(
+        select(Professor).where(Professor.linked_user_id == current_user.id)
+    ).first()
+    if professor is None:
+        raise HTTPException(status_code=403, detail="No professor record is linked to your account")
+    return professor
+
+
 @router.get("/{professor_id}", response_model=ProfessorRead)
-def get_professor(professor_id: int, session: Session = Depends(get_session)):
+def get_professor(
+    professor_id: int,
+    session: Session = Depends(get_session),
+    _user: User = Depends(get_current_user),
+):
     try:
         professor = session.get(Professor, professor_id)
     except SQLAlchemyError:
@@ -153,3 +180,79 @@ def reimport_professors(
 
     curated_emails = load_curated_emails()
     return import_professors(session, rows, curated_emails, dry_run=False)
+
+
+@router.post("/{professor_id}/link-user", response_model=ProfessorRead)
+def link_professor_to_user(
+    professor_id: int,
+    payload: LinkUserRequest,
+    session: Session = Depends(get_session),
+    _admin: User = Depends(require_admin),
+):
+    """Admin-only: link a professor record to an existing user account and
+    grant that user the faculty role. Replaces the old email-invite idea -
+    keyed on user_id so a future verified-email auto-link can reuse this
+    column without a rewrite."""
+    professor = session.get(Professor, professor_id)
+    if professor is None:
+        raise HTTPException(status_code=404, detail="Professor not found")
+
+    user = session.get(User, payload.user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    already_linked = session.exec(
+        select(Professor).where(Professor.linked_user_id == payload.user_id)
+    ).first()
+    if already_linked and already_linked.id != professor_id:
+        raise HTTPException(
+            status_code=400, detail="That user is already linked to a different professor"
+        )
+
+    professor.linked_user_id = user.id
+    user.role = "faculty"
+    session.add(professor)
+    session.add(user)
+    session.commit()
+    session.refresh(professor)
+    return professor
+
+
+@router.delete("/{professor_id}/link-user", response_model=ProfessorRead)
+def unlink_professor_from_user(
+    professor_id: int,
+    session: Session = Depends(get_session),
+    _admin: User = Depends(require_admin),
+):
+    professor = session.get(Professor, professor_id)
+    if professor is None:
+        raise HTTPException(status_code=404, detail="Professor not found")
+
+    if professor.linked_user_id:
+        user = session.get(User, professor.linked_user_id)
+        if user and user.role == "faculty":
+            user.role = "student"
+            session.add(user)
+
+    professor.linked_user_id = None
+    session.add(professor)
+    session.commit()
+    session.refresh(professor)
+    return professor
+
+
+def get_own_professor(
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> Professor:
+    """Restricts an endpoint to the faculty user managing their own linked
+    professor record - not just 'any faculty', and not admin (admin manages
+    on a professor's behalf via separate admin-only routes)."""
+    professor = session.exec(
+        select(Professor).where(Professor.linked_user_id == current_user.id)
+    ).first()
+    if professor is None:
+        raise HTTPException(
+            status_code=403, detail="No professor record is linked to your account"
+        )
+    return professor

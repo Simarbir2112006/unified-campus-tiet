@@ -1,3 +1,5 @@
+import { authHeaders } from "./authHeaders";
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 async function parseResponse(response) {
@@ -17,17 +19,23 @@ export async function fetchSocieties({ search, category, page = 1 } = {}) {
   params.set("limit", SOCIETIES_PAGE_SIZE);
   params.set("offset", (page - 1) * SOCIETIES_PAGE_SIZE);
 
-  const response = await fetch(`${API_URL}/societies?${params.toString()}`);
+  const response = await fetch(`${API_URL}/societies?${params.toString()}`, {
+    headers: authHeaders(),
+  });
   return parseResponse(response);
 }
 
 export async function fetchCategories() {
-  const response = await fetch(`${API_URL}/societies/categories`);
+  const response = await fetch(`${API_URL}/societies/categories`, {
+    headers: authHeaders(),
+  });
   return parseResponse(response);
 }
 
 export async function fetchSociety(id) {
-  const response = await fetch(`${API_URL}/societies/${id}`);
+  const response = await fetch(`${API_URL}/societies/${id}`, {
+    headers: authHeaders(),
+  });
 
   if (response.status === 404) {
     return null;

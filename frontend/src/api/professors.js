@@ -1,3 +1,5 @@
+import { authHeaders } from "./authHeaders";
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 async function parseResponse(response) {
@@ -17,17 +19,31 @@ export async function fetchProfessors({ search, department, page = 1 } = {}) {
   params.set("limit", PROFESSORS_PAGE_SIZE);
   params.set("offset", (page - 1) * PROFESSORS_PAGE_SIZE);
 
-  const response = await fetch(`${API_URL}/professors?${params.toString()}`);
+  const response = await fetch(`${API_URL}/professors?${params.toString()}`, {
+    headers: authHeaders(),
+  });
   return parseResponse(response);
 }
 
 export async function fetchDepartments() {
-  const response = await fetch(`${API_URL}/professors/departments`);
+  const response = await fetch(`${API_URL}/professors/departments`, {
+    headers: authHeaders(),
+  });
+  return parseResponse(response);
+}
+
+export async function fetchMyProfessor() {
+  const response = await fetch(`${API_URL}/professors/me`, {
+    headers: authHeaders(),
+  });
+  if (response.status === 403) return null;
   return parseResponse(response);
 }
 
 export async function fetchProfessor(id) {
-  const response = await fetch(`${API_URL}/professors/${id}`);
+  const response = await fetch(`${API_URL}/professors/${id}`, {
+    headers: authHeaders(),
+  });
 
   if (response.status === 404) {
     return null;

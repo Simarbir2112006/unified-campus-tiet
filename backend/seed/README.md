@@ -154,3 +154,28 @@ and the loader rejects any record whose `roll_number` doesn't start with
 - Rows already in the database that aren't part of this demo set (i.e. every
   real report, which will never have a `DEMO-...` roll number) are always
   left untouched — the script never deletes anything.
+
+## Booking Demo Data
+
+**⚠️ Fictional demo data.** Creates two demo accounts (a student and a
+faculty member) and links the faculty account to a real seeded professor
+(`Dr. Neeraj Kumar`) with a full week of availability windows, so the whole
+booking flow (book → confirm → admin overview) can be exercised manually
+without registering accounts or admin-linking a professor by hand first.
+
+```bash
+docker compose exec backend python -m seed.seed_booking_demo
+```
+
+Prints the demo credentials on success. Safe to run repeatedly — matched by
+email (users) and by `(professor_id, weekday)` (availability windows).
+
+**Delete before any real deployment:**
+
+```bash
+docker compose exec backend python -m seed.seed_booking_demo --delete
+```
+
+Removes the two demo accounts, their availability windows, and any
+appointments booked by the demo student. Never touches real accounts, or
+appointments other students made with the same real professor.

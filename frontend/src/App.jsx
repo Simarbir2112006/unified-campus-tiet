@@ -17,6 +17,10 @@ import ProfessorProfile from "./pages/ProfessorProfile";
 import Calendar from "./pages/Calendar";
 import CampusInfo from "./pages/CampusInfo";
 import Admin from "./pages/Admin";
+import Timetable from "./pages/Timetable";
+import MyAppointments from "./pages/MyAppointments";
+import FacultyRequests from "./pages/FacultyRequests";
+import AppointmentDetail from "./pages/AppointmentDetail";
 
 import "./App.css";
 
@@ -58,6 +62,11 @@ function AppContent() {
         <Route path="/professors/:id" element={<ProfessorProfile />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/campus-info" element={<CampusInfo />} />
+        <Route path="/schedule" element={<Timetable />} />
+        <Route path="/schedule/:group" element={<Timetable />} />
+        <Route path="/my-appointments" element={<MyAppointments />} />
+        <Route path="/appointments/:id" element={<AppointmentDetail />} />
+        <Route path="/requests" element={<FacultyRequests />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

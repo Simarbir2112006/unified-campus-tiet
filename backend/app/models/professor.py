@@ -18,3 +18,10 @@ class Professor(SQLModel, table=True):
     personal_website_url: str | None = None
     linkedin_url: str | None = None
     other_links: list[dict] | None = Field(default=None, sa_column=Column(JSON))
+
+    # Phase 3: admin links a professor record to an existing user account
+    # (keyed on user_id, not email - a verified-email auto-link can be added
+    # later without changing this column). Linking grants the faculty role;
+    # unlinking revokes it.
+    linked_user_id: int | None = Field(default=None, foreign_key="users.id", unique=True, index=True)
+    auto_confirm_bookings: bool = Field(default=False)

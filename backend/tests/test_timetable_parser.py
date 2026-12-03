@@ -1,0 +1,38 @@
+from pathlib import Path
+
+from app.services.timetable_parser import parse_workbook
+
+TIMETABLE_FILE = Path(__file__).resolve().parents[1] / "data" / "timetable" / "TIME TABLE JULYTODEC2026.xlsx"
+
+
+def test_parses_real_workbook_and_finds_reference_group():
+    result = parse_workbook(TIMETABLE_FILE)
+
+    assert len(result.groups) > 400
+    assert len(result.entries) > 10000
+
+    group_3x14 = [g for g in result.groups if g.code == "3X14"]
+    assert group_3x14
+    assert group_3x14[0].alt_code == "3X1D"
+    assert group_3x14[0].branch_name == "AI AND MACHINE LEARNING"
+
+    entries_3x14 = [e for e in result.entries if e.group_code == "3X14"]
+    assert entries_3x14
+    assert all(0 <= e.weekday <= 4 for e in entries_3x14)
+
+    # Only the PG sheet (confirmed in docs/TIMETABLE_STRUCTURE.md to use a
+    # different layout) should fail to parse.
+    assert len(result.warnings) == 1
+    assert "PG TIME TABLE" in result.warnings[0]
+
+
+def test_elective_slot_groups_parallel_choices_under_one_id():
+    result = parse_workbook(TIMETABLE_FILE)
+
+    electives = [e for e in result.entries if e.elective_slot_id]
+    assert electives
+
+    sample_slot_id = electives[0].elective_slot_id
+    same_slot = [e for e in electives if e.elective_slot_id == sample_slot_id]
+    assert len(same_slot) > 1
+    assert len({e.course_code for e in same_slot}) == len(same_slot)  # all distinct choices

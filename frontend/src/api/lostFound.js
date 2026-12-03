@@ -1,3 +1,5 @@
+import { authHeaders } from "./authHeaders";
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 async function parseResponse(response) {
@@ -16,11 +18,6 @@ async function parseResponse(response) {
     throw new Error(detail);
   }
   return response.json();
-}
-
-function authHeaders() {
-  const token = localStorage.getItem("ucms_token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 export async function fetchReports({ type, search, status } = {}) {

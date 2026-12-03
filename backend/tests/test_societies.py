@@ -1,5 +1,10 @@
-def test_list_societies_returns_created_rows(client, sample_societies):
-    response = client.get("/societies", params={"search": "Test "})
+def test_list_societies_requires_login(client):
+    response = client.get("/societies")
+    assert response.status_code == 401
+
+
+def test_list_societies_returns_created_rows(client, student_headers, sample_societies):
+    response = client.get("/societies", params={"search": "Test "}, headers=student_headers)
     assert response.status_code == 200
     body = response.json()
     names = {s["name"] for s in body["items"]}
@@ -7,16 +12,20 @@ def test_list_societies_returns_created_rows(client, sample_societies):
     assert body["total"] >= 2
 
 
-def test_search_matches_name(client, sample_societies):
-    response = client.get("/societies", params={"search": "Test Technical Society"})
+def test_search_matches_name(client, student_headers, sample_societies):
+    response = client.get(
+        "/societies", params={"search": "Test Technical Society"}, headers=student_headers
+    )
     assert response.status_code == 200
     names = [s["name"] for s in response.json()["items"]]
     assert names == ["Test Technical Society"]
 
 
-def test_category_filter(client, sample_societies):
+def test_category_filter(client, student_headers, sample_societies):
     response = client.get(
-        "/societies", params={"category": "Cultural", "search": "Test "}
+        "/societies",
+        params={"category": "Cultural", "search": "Test "},
+        headers=student_headers,
     )
     assert response.status_code == 200
     names = [s["name"] for s in response.json()["items"]]
@@ -24,21 +33,21 @@ def test_category_filter(client, sample_societies):
     assert "Test Technical Society" not in names
 
 
-def test_categories_endpoint_lists_distinct_values(client, sample_societies):
-    response = client.get("/societies/categories")
+def test_categories_endpoint_lists_distinct_values(client, student_headers, sample_societies):
+    response = client.get("/societies/categories", headers=student_headers)
     assert response.status_code == 200
     assert {"Technical", "Cultural"}.issubset(set(response.json()))
 
 
-def test_get_society_by_id(client, sample_societies):
+def test_get_society_by_id(client, student_headers, sample_societies):
     target = sample_societies[0]
-    response = client.get(f"/societies/{target.id}")
+    response = client.get(f"/societies/{target.id}", headers=student_headers)
     assert response.status_code == 200
     assert response.json()["name"] == target.name
 
 
-def test_get_society_not_found_returns_404(client):
-    response = client.get("/societies/999999999")
+def test_get_society_not_found_returns_404(client, student_headers):
+    response = client.get("/societies/999999999", headers=student_headers)
     assert response.status_code == 404
 
 
@@ -74,7 +83,7 @@ def test_admin_can_create_update_delete_society(client, admin_headers):
     delete_res = client.delete(f"/societies/{society_id}", headers=admin_headers)
     assert delete_res.status_code == 200
 
-    get_res = client.get(f"/societies/{society_id}")
+    get_res = client.get(f"/societies/{society_id}", headers=admin_headers)
     assert get_res.status_code == 404
 
 

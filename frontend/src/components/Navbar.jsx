@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import NotificationBell from "./NotificationBell";
 
 function roleLabel(role) {
   if (!role) return "Student";
@@ -85,6 +86,14 @@ function Navbar() {
           </NavLink>
 
           <NavLink
+            to="/schedule"
+            onClick={closeMenu}
+            className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+          >
+            Timetable
+          </NavLink>
+
+          <NavLink
             to="/calendar"
             onClick={closeMenu}
             className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
@@ -99,6 +108,26 @@ function Navbar() {
           >
             Campus Info
           </NavLink>
+
+          {user && (
+            <NavLink
+              to="/my-appointments"
+              onClick={closeMenu}
+              className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+            >
+              My Appointments
+            </NavLink>
+          )}
+
+          {user && user.role === "faculty" && (
+            <NavLink
+              to="/requests"
+              onClick={closeMenu}
+              className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+            >
+              Requests
+            </NavLink>
+          )}
 
           {user && user.role === "admin" && (
             <NavLink
@@ -142,6 +171,7 @@ function Navbar() {
         {/* AUTH USER PROFILE CHIP & LOGOUT */}
         {user ? (
           <div className="nav-auth-section">
+            <NotificationBell />
             <div className="nav-user-chip" title={`Logged in as ${user.email}`}>
               <div className="nav-avatar">
                 {user.full_name ? user.full_name.charAt(0).toUpperCase() : "U"}

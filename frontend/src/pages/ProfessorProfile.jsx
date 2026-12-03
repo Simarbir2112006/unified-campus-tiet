@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchProfessor } from "../api/professors";
+import BookingWidget from "../components/BookingWidget";
 
 const LINK_LABELS = {
   google_scholar_url: "Google Scholar",
@@ -216,6 +217,14 @@ function ProfessorProfile() {
                 ))}
               </div>
             )}
+
+            <div className="profile-links">
+              <BookingWidget
+                professorId={professor.id}
+                professorEmail={professor.official_email}
+                professorCabin={professor.cabin}
+              />
+            </div>
 
           </div>
 

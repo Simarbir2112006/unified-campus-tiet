@@ -6,7 +6,7 @@ from sqlmodel import Session, or_, select
 from app.db.session import get_session
 from app.models.society import Society
 from app.models.user import User
-from app.routers.auth import require_admin
+from app.routers.auth import get_current_user, require_admin
 from app.schemas.society import SocietyCreate, SocietyPage, SocietyRead, SocietyUpdate
 
 router = APIRouter(prefix="/societies", tags=["societies"])
@@ -19,6 +19,7 @@ def list_societies(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     session: Session = Depends(get_session),
+    _user: User = Depends(get_current_user),
 ):
     query = select(Society)
 
@@ -45,7 +46,10 @@ def list_societies(
 
 
 @router.get("/categories", response_model=list[str])
-def list_categories(session: Session = Depends(get_session)):
+def list_categories(
+    session: Session = Depends(get_session),
+    _user: User = Depends(get_current_user),
+):
     try:
         categories = session.exec(
             select(Society.category).distinct().order_by(Society.category)
@@ -57,7 +61,11 @@ def list_categories(session: Session = Depends(get_session)):
 
 
 @router.get("/{society_id}", response_model=SocietyRead)
-def get_society(society_id: int, session: Session = Depends(get_session)):
+def get_society(
+    society_id: int,
+    session: Session = Depends(get_session),
+    _user: User = Depends(get_current_user),
+):
     try:
         society = session.get(Society, society_id)
     except SQLAlchemyError:

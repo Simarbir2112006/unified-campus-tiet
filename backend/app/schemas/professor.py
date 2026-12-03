@@ -17,6 +17,13 @@ class ProfessorRead(SQLModel):
     linkedin_url: str | None = None
     other_links: list[dict] | None = None
 
+    linked_user_id: int | None = None
+    auto_confirm_bookings: bool = False
+
+
+class LinkUserRequest(SQLModel):
+    user_id: int
+
 
 class ProfessorPage(SQLModel):
     items: list[ProfessorRead]
