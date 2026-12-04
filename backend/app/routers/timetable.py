@@ -2,7 +2,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlmodel import Session, select
 
 from app.db.session import get_session
@@ -97,6 +97,7 @@ def publish(version_id: int, session: Session = Depends(get_session), _admin: Us
 @router.get("/groups", response_model=list[GroupSummary])
 def search_groups(
     search: str = "",
+    year: int | None = Query(default=None, ge=1, le=9),
     session: Session = Depends(get_session),
     _user: User = Depends(get_current_user),
 ):
@@ -107,13 +108,17 @@ def search_groups(
     query = select(TimetableGroup).where(TimetableGroup.version_id == published.id)
     groups = session.exec(query).all()
 
+    # A group code's first digit is its year: 3X14 is third year (checked on every sheet).
+    if year is not None:
+        groups = [g for g in groups if g.code.startswith(str(year))]
     if search:
         needle = _normalize_code(search)
         groups = [g for g in groups if needle in _normalize_code(g.code)]
 
+    # One year has at most ~140 groups, so a year's full list fits under the cap.
     return [
-        GroupSummary(code=g.code, alt_code=g.alt_code, branch_name=g.branch_name)
-        for g in sorted(groups, key=lambda g: g.code)[:30]
+        GroupSummary(code=g.code, alt_code=g.alt_code, branch_name=g.branch_name, sheet_name=g.sheet_name)
+        for g in sorted(groups, key=lambda g: g.code)[:200]
     ]
 
 

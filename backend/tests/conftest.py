@@ -11,7 +11,7 @@ from app.models.user import User
 
 ADMIN_FIXTURE_EMAIL = "fixture.admin@thapar.edu"
 ADMIN_FIXTURE_PASSWORD = "FixtureAdminPass123"
-STUDENT_FIXTURE_EMAIL = "fixture.student@thapar.edu"
+STUDENT_FIXTURE_EMAIL = "fstudent_be23@thapar.edu"
 STUDENT_FIXTURE_PASSWORD = "FixtureStudentPass123"
 
 

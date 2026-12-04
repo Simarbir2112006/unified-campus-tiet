@@ -922,6 +922,28 @@ footer a{display:block;margin:6px 0}.footer-bottom{border-top:1px solid #1e293b;
   max-width: 100%;
 }
 
+.admin-flag {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--danger);
+}
+
+.admin-user-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.admin-user-picker input {
+  border: 1px solid #e2e8f3;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+}
+
 .society-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1940,381 +1962,6 @@ footer a{display:block;margin:6px 0}.footer-bottom{border-top:1px solid #1e293b;
 
   .calendar-info-card {
     padding: 20px;
-  }
-
-}
-/* =========================================
-   CAMPUS INFO PAGE
-========================================= */
-
-.campus-info-section {
-  padding-top: 30px;
-}
-
-.campus-facilities-section {
-  padding-top: 10px;
-}
-
-
-/* =========================================
-   CAMPUS OVERVIEW
-========================================= */
-
-.campus-overview-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 32px;
-}
-
-.campus-overview-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-
-  min-height: 130px;
-  padding: 24px;
-
-  box-sizing: border-box;
-
-  background: #ffffff;
-  border: 1px solid #dfe5ef;
-  border-radius: 18px;
-
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.campus-overview-card:hover {
-  transform: translateY(-3px);
-
-  box-shadow:
-    0 14px 30px rgba(30, 50, 90, 0.07);
-}
-
-.campus-overview-label {
-  color: #3157f5;
-
-  font-size: 12px;
-  font-weight: 800;
-
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
-
-.campus-overview-card strong {
-  color: #111a30;
-
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-
-/* =========================================
-   FACILITIES
-========================================= */
-
-.facility-grid {
-  display: grid;
-
-  grid-template-columns:
-    repeat(3, minmax(0, 1fr));
-
-  gap: 24px;
-
-  margin-top: 32px;
-}
-
-.facility-card {
-  display: flex;
-  flex-direction: column;
-
-  min-height: 300px;
-
-  padding: 28px;
-
-  box-sizing: border-box;
-
-  background: #ffffff;
-
-  border: 1px solid #dfe5ef;
-  border-radius: 20px;
-
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.facility-card:hover {
-  transform: translateY(-4px);
-
-  border-color: #d3dcf0;
-
-  box-shadow:
-    0 18px 40px rgba(30, 50, 90, 0.09);
-}
-
-.facility-icon {
-  width: 52px;
-  height: 52px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  margin-bottom: 20px;
-
-  border-radius: 15px;
-
-  background: #edf2ff;
-  color: #3157f5;
-
-  font-size: 23px;
-  font-weight: 800;
-}
-
-.facility-tag {
-  width: fit-content;
-
-  margin-bottom: 9px;
-
-  color: #3157f5;
-
-  font-size: 11px;
-  font-weight: 800;
-
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
-
-.facility-card h3 {
-  margin: 0 0 10px;
-
-  color: #111a30;
-
-  font-size: 21px;
-}
-
-.facility-card p {
-  margin: 0;
-
-  color: #667892;
-
-  font-size: 14px;
-
-  line-height: 1.65;
-}
-
-.facility-link {
-  width: fit-content;
-
-  margin-top: auto;
-  padding: 0;
-
-  border: none;
-
-  background: transparent;
-
-  color: #3157f5;
-
-  font-family: inherit;
-
-  font-size: 14px;
-  font-weight: 800;
-
-  cursor: pointer;
-}
-
-.facility-link:hover {
-  text-decoration: underline;
-}
-
-
-/* =========================================
-   CAMPUS LIFE
-========================================= */
-
-.campus-life-section {
-  padding-top: 20px;
-  padding-bottom: 80px;
-}
-
-.campus-life-card {
-  display: grid;
-
-  grid-template-columns:
-    minmax(0, 1.7fr)
-    minmax(280px, 1fr);
-
-  gap: 50px;
-
-  padding: 44px;
-
-  box-sizing: border-box;
-
-  border-radius: 26px;
-
-  background: #111a30;
-
-  box-shadow:
-    0 20px 45px rgba(17, 26, 48, 0.12);
-}
-
-.campus-life-content h2 {
-  margin: 14px 0 14px;
-
-  color: #ffffff;
-
-  font-size: 36px;
-
-  line-height: 1.2;
-}
-
-.campus-life-content p {
-  max-width: 680px;
-
-  margin: 0;
-
-  color: #c4cede;
-
-  font-size: 16px;
-
-  line-height: 1.7;
-}
-
-.campus-life-content .badge {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-}
-
-.campus-life-actions {
-  display: flex;
-
-  gap: 12px;
-
-  margin-top: 28px;
-}
-
-.campus-life-actions .btn {
-  text-decoration: none;
-}
-
-.campus-life-actions .secondary {
-  background: #ffffff;
-  color: #111a30;
-  border-color: #ffffff;
-}
-
-
-/* =========================================
-   CAMPUS LIFE STATS
-========================================= */
-
-.campus-life-stats {
-  display: flex;
-  flex-direction: column;
-
-  justify-content: center;
-
-  gap: 18px;
-}
-
-.campus-life-stats > div {
-  display: flex;
-  align-items: center;
-
-  gap: 18px;
-
-  padding: 18px;
-
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.campus-life-stats strong {
-  color: #ffffff;
-
-  font-size: 25px;
-}
-
-.campus-life-stats span {
-  color: #c4cede;
-
-  font-size: 13px;
-  font-weight: 600;
-}
-
-
-/* =========================================
-   RESPONSIVE
-========================================= */
-
-@media (max-width: 1050px) {
-
-  .campus-overview-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .facility-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .campus-life-card {
-    grid-template-columns: 1fr;
-  }
-
-}
-
-
-@media (max-width: 700px) {
-
-  .campus-overview-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .facility-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .campus-life-card {
-    padding: 30px 24px;
-    border-radius: 20px;
-  }
-
-  .campus-life-content h2 {
-    font-size: 29px;
-  }
-
-  .campus-life-actions {
-    flex-direction: column;
-  }
-
-  .campus-life-actions .btn {
-    width: 100%;
-    box-sizing: border-box;
-    text-align: center;
-  }
-
-}
-
-
-@media (max-width: 500px) {
-
-  .facility-card {
-    min-height: 280px;
-    padding: 24px;
-  }
-
-  .campus-overview-card {
-    padding: 22px;
-  }
-
-  .campus-life-stats > div {
-    padding: 15px;
   }
 
 }
@@ -4496,6 +4143,13 @@ main {
   gap: 4px;
 }
 
+.field-hint-error {
+  color: var(--danger);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .hint-shield {
   font-size: 11px;
 }
@@ -4733,6 +4387,15 @@ main {
 .nav-user-chip:hover {
   background: #ffffff;
   border-color: #cbd5e1;
+}
+
+a.nav-user-chip {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.mobile-user-name {
+  text-decoration: none;
 }
 
 .nav-avatar {
@@ -5200,8 +4863,25 @@ main {
   max-width: 520px;
 }
 
+.tt-group-search select {
+  border: 1px solid var(--tt-hairline);
+  border-radius: var(--tt-radius);
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 15px;
+  background: #fff;
+}
+
+.tt-combobox {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
 .tt-group-search input {
   flex: 1;
+  min-width: 0;
   border: 1px solid var(--tt-hairline);
   border-radius: var(--tt-radius);
   padding: 12px 16px;
@@ -5227,24 +4907,54 @@ main {
   border-radius: var(--tt-radius);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   z-index: 20;
-  overflow: hidden;
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.tt-suggestions button {
+.tt-suggestions-heading {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  padding: 8px 16px 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--tt-muted);
+  border-bottom: 1px solid var(--tt-hairline);
+}
+
+.tt-suggestions [role="option"] {
   display: flex;
   gap: 8px;
   align-items: baseline;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  background: none;
   padding: 10px 16px;
+  min-height: 44px;
+  box-sizing: border-box;
   cursor: pointer;
-  font-family: inherit;
 }
 
-.tt-suggestions button:hover {
+.tt-suggestions [role="option"]:hover,
+.tt-suggestions [role="option"].active {
   background: var(--tt-primary-soft);
+}
+
+.tt-suggestions [role="option"].active {
+  box-shadow: inset 3px 0 0 var(--tt-primary);
+}
+
+.tt-suggestions mark {
+  background: none;
+  color: var(--tt-primary);
+  text-decoration: underline;
+}
+
+.tt-suggestions-empty {
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--tt-muted);
+  font-size: 14px;
 }
 
 .tt-header-row {
@@ -5257,6 +4967,20 @@ main {
 .tt-meta {
   color: var(--tt-muted);
   font-size: 13px;
+}
+
+.tt-time {
+  font-size: 12px;
+  color: var(--tt-muted);
+  font-weight: 600;
+}
+
+.tt-print-btn {
+  margin-left: auto;
+}
+
+.tt-print-only {
+  display: none;
 }
 
 .tt-error {
@@ -5326,6 +5050,7 @@ main {
 }
 
 .tt-grid-cell {
+  display: flex;
   min-height: 48px;
 }
 
@@ -5454,6 +5179,62 @@ main {
   .tt-day-tabs,
   .tt-mobile-day {
     display: flex;
+  }
+}
+
+@media (max-width: 520px) {
+  .tt-group-search {
+    flex-wrap: wrap;
+  }
+  .tt-group-search select {
+    flex-basis: 100%;
+    min-height: 44px;
+  }
+}
+
+/* Timetable "Save as PDF": print only the group header and the full week grid,
+   at any screen width (the mobile day view would print a single day). */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  body:has(.timetable-page) .site-header,
+  body:has(.timetable-page) .site-footer,
+  .timetable-page .page-hero,
+  .timetable-page .tt-group-search,
+  .timetable-page .tt-print-btn,
+  .timetable-page .tt-day-tabs,
+  .timetable-page .tt-mobile-day {
+    display: none !important;
+  }
+  .timetable-page .section {
+    padding: 0;
+  }
+  .timetable-page .tt-print-only {
+    display: block;
+    margin: 0 0 8px;
+  }
+  .timetable-page .tt-grid {
+    display: grid !important;
+    grid-template-columns: 64px repeat(5, 1fr);
+    grid-auto-rows: auto;
+    gap: 4px;
+    overflow: visible;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .timetable-page .tt-card {
+    padding: 4px 6px;
+    gap: 1px;
+    break-inside: avoid;
+  }
+  .timetable-page .tt-course-name {
+    white-space: normal;
+    font-size: 11px;
+  }
+  .timetable-page .tt-room-pill a {
+    text-decoration: none;
   }
 }
 

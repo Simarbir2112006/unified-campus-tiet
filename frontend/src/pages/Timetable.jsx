@@ -1,14 +1,21 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { fetchAllLocations } from "../api/campus";
+import { chooseElective, fetchElectiveChoices, fetchGroupSchedule } from "../api/timetable";
+import GroupCombobox from "../components/GroupCombobox";
+import { useAuth } from "../context/AuthContext";
+import { APP_NAME } from "../brand";
 import { findLocation } from "../utils/rooms";
-import {
-  chooseElective,
-  fetchElectiveChoices,
-  fetchGroupSchedule,
-  searchGroups,
-} from "../api/timetable";
-import { DAY_NAMES, STORAGE_KEY, buildDisplayEntries, fmtTime } from "../utils/timetable";
+import { DAY_NAMES, STORAGE_KEY, buildDisplayEntries, fmtTime, gridSlots, slotSpan } from "../utils/timetable";
+
+function TimeRange({ entry }) {
+  return (
+    <span className="tt-time">
+      {fmtTime(entry.start_time)} – {fmtTime(entry.end_time)}
+    </span>
+  );
+}
 
 function EntryCard({ entry, onChooseElective, locations = [] }) {
   const label = entry.course_name || entry.course_code;
@@ -24,6 +31,7 @@ function EntryCard({ entry, onChooseElective, locations = [] }) {
         <span className={`tt-badge tt-badge-elective`}>{badge}</span>
         <strong>Choose elective</strong>
         <span className="tt-meta">{entry.electiveOptions.length} choices</span>
+        <TimeRange entry={entry} />
       </button>
     );
   }
@@ -35,6 +43,7 @@ function EntryCard({ entry, onChooseElective, locations = [] }) {
         {label}
       </strong>
       <span className="tt-course-code">{entry.course_code}</span>
+      <TimeRange entry={entry} />
       {entry.rooms.length > 0 && (
         <span className="tt-room-pill" title={entry.rooms.join(", ")}>
           {entry.rooms.map((room, i) => {
@@ -104,9 +113,12 @@ function ElectiveModal({ entry, onClose, onSave }) {
 function Timetable() {
   const { group: groupParam } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [groupInput, setGroupInput] = useState(groupParam || localStorage.getItem(STORAGE_KEY) || "");
-  const [suggestions, setSuggestions] = useState([]);
+  // Pre-selected from the student's batch (derived from their email) when known.
+  const [year, setYear] = useState(user?.year_of_study ?? null);
+  const [printedAt, setPrintedAt] = useState(null);
   const [schedule, setSchedule] = useState(null);
   const [choices, setChoices] = useState({});
   const [loading, setLoading] = useState(false);
@@ -141,20 +153,15 @@ function Timetable() {
     return () => clearTimeout(timeout);
   }, [groupParam]);
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (!groupInput.trim()) {
-        setSuggestions([]);
-        return;
-      }
-      searchGroups(groupInput.trim()).then(setSuggestions).catch(() => {});
-    }, 250);
-    return () => clearTimeout(timeout);
-  }, [groupInput]);
-
   function goToGroup(code) {
-    setSuggestions([]);
+    setGroupInput(code);
     navigate(`/schedule/${encodeURIComponent(code)}`);
+  }
+
+  function handlePrint() {
+    // Stamp the generation time before the browser snapshots the page for printing.
+    flushSync(() => setPrintedAt(new Date()));
+    window.print();
   }
 
   async function handleSaveElective(slotId, courseCode) {
@@ -167,10 +174,7 @@ function Timetable() {
     [schedule, choices]
   );
 
-  const timeSlots = useMemo(() => {
-    const starts = new Set(schedule ? schedule.entries.map((e) => e.start_time) : []);
-    return Array.from(starts).sort();
-  }, [schedule]);
+  const timeSlots = useMemo(() => gridSlots(displayEntries), [displayEntries]);
 
   const entriesByDay = useMemo(() => {
     const map = [[], [], [], [], []];
@@ -192,33 +196,13 @@ function Timetable() {
 
       <section className="section">
         <div className="container">
-          <div className="tt-group-search">
-            <input
-              type="text"
-              placeholder="Enter group, e.g. 3X14"
-              value={groupInput}
-              onChange={(e) => setGroupInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && groupInput.trim()) goToGroup(groupInput.trim());
-              }}
-            />
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() => groupInput.trim() && goToGroup(groupInput.trim())}
-            >
-              View
-            </button>
-            {suggestions.length > 0 && (
-              <div className="tt-suggestions">
-                {suggestions.map((s) => (
-                  <button key={s.code} type="button" onClick={() => goToGroup(s.code)}>
-                    <strong>{s.code}</strong> <span className="tt-meta">{s.branch_name}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <GroupCombobox
+            value={groupInput}
+            onChange={setGroupInput}
+            onSelect={goToGroup}
+            year={year}
+            onYearChange={setYear}
+          />
 
           {loading && <p>Loading schedule…</p>}
           {error && <p className="tt-error">{error}</p>}
@@ -231,7 +215,14 @@ function Timetable() {
                   {schedule.group.alt_code && <span className="tt-meta"> ({schedule.group.alt_code})</span>}
                 </h2>
                 <span className="tt-meta">{schedule.group.branch_name}</span>
+                <button type="button" className="btn secondary tt-print-btn" onClick={handlePrint}>
+                  Save as PDF
+                </button>
               </div>
+              <p className="tt-print-only tt-meta">
+                {APP_NAME} timetable · generated{" "}
+                {(printedAt || new Date()).toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" })}
+              </p>
 
               {/* Mobile day tabs */}
               <div className="tt-day-tabs">
@@ -263,30 +254,38 @@ function Timetable() {
                 )}
               </div>
 
-              {/* Desktop grid */}
-              <div className="tt-grid">
-                <div className="tt-grid-corner" />
-                {DAY_NAMES.map((name) => (
-                  <div className="tt-grid-day-header" key={name}>
+              {/* Desktop grid: one equal-height row per 50-minute period; a 2-slot lab spans two rows. */}
+              <div
+                className="tt-grid"
+                style={{ gridTemplateRows: `auto repeat(${timeSlots.length}, minmax(64px, 1fr))` }}
+              >
+                <div className="tt-grid-corner" style={{ gridRow: 1, gridColumn: 1 }} />
+                {DAY_NAMES.map((name, dayIndex) => (
+                  <div className="tt-grid-day-header" key={name} style={{ gridRow: 1, gridColumn: dayIndex + 2 }}>
                     {name}
                   </div>
                 ))}
 
-                {timeSlots.map((slot) => (
-                  <Fragment key={slot}>
-                    <div className="tt-grid-time">{fmtTime(slot)}</div>
-                    {DAY_NAMES.map((_, dayIndex) => {
-                      const entry = entriesByDay[dayIndex].find((e) => e.start_time === slot);
-                      return (
-                        <div className="tt-grid-cell" key={`${slot}-${dayIndex}`}>
-                          {entry && (
-                            <EntryCard entry={entry} onChooseElective={setElectiveModal} locations={locations} />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </Fragment>
+                {timeSlots.map((slot, slotIndex) => (
+                  <div className="tt-grid-time" key={slot} style={{ gridRow: slotIndex + 2, gridColumn: 1 }}>
+                    {fmtTime(slot)}
+                  </div>
                 ))}
+
+                {entriesByDay.map((dayEntries, dayIndex) =>
+                  dayEntries.map((entry, i) => (
+                    <div
+                      className="tt-grid-cell"
+                      key={`${dayIndex}-${i}`}
+                      style={{
+                        gridRow: `${timeSlots.indexOf(entry.start_time) + 2} / span ${slotSpan(entry, timeSlots)}`,
+                        gridColumn: dayIndex + 2,
+                      }}
+                    >
+                      <EntryCard entry={entry} onChooseElective={setElectiveModal} locations={locations} />
+                    </div>
+                  ))
+                )}
               </div>
             </>
           )}

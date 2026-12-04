@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useAuth } from "../context/AuthContext";
 import { APP_NAME, DISCLAIMER, LOGO_SRC } from "../brand";
+import { PASSWORD_MIN, isFacultyFormatEmail, isValidFullName } from "../utils/authValidation";
 
 // Simple client-side sanitizer to prevent XSS / malicious injection before sending
 function sanitizeInput(str) {
@@ -110,13 +111,8 @@ function Login() {
       return;
     }
 
-    if (!nameClean || nameClean.length < 2) {
-      setError("Please enter your full name (at least 2 characters).");
-      return;
-    }
-
-    if (!/^[a-zA-Z\s.'-]+$/.test(nameClean)) {
-      setError("Name may only contain letters, spaces, dots, and hyphens.");
+    if (!isValidFullName(nameClean)) {
+      setError("Please enter your full name: letters, spaces, apostrophes, dots and hyphens (2-70 characters).");
       return;
     }
 
@@ -125,8 +121,13 @@ function Login() {
       return;
     }
 
-    if (!pass || pass.length < 6) {
-      setError("Password must be at least 6 characters long.");
+    if (isFacultyFormatEmail(emailClean)) {
+      setError("Faculty accounts are created by an admin.");
+      return;
+    }
+
+    if (pass.length < PASSWORD_MIN) {
+      setError(`Password must be at least ${PASSWORD_MIN} characters long.`);
       return;
     }
 
@@ -306,6 +307,7 @@ function Login() {
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
                   autoComplete="username"
+                  maxLength={100}
                   required
                 />
               </div>
@@ -408,6 +410,7 @@ function Login() {
                   placeholder=""
                   value={regFullName}
                   onChange={(e) => setRegFullName(e.target.value)}
+                  autoComplete="name"
                   maxLength={70}
                   required
                 />
@@ -437,6 +440,7 @@ function Login() {
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   autoComplete="email"
+                  maxLength={100}
                   required
                 />
                 {regEmail && (
@@ -488,9 +492,28 @@ function Login() {
                   onChange={(e) => setRegPassword(e.target.value)}
                   autoComplete="new-password"
                   maxLength={128}
+                  aria-describedby="reg-password-min"
                   required
                 />
               </div>
+
+              {/* Shown while typing, not only after submit */}
+              <small id="reg-password-min" className="field-hint" aria-live="polite">
+                {regPassword && regPassword.trim().length < PASSWORD_MIN ? (
+                  <span className="field-hint-error">
+                    <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" aria-hidden="true">
+                      <path
+                        fillRule="evenodd"
+                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    Too short: at least {PASSWORD_MIN} characters ({PASSWORD_MIN - regPassword.trim().length} more)
+                  </span>
+                ) : (
+                  `At least ${PASSWORD_MIN} characters.`
+                )}
+              </small>
 
               {/* LIVE PASSWORD STRENGTH METER */}
               {regPassword && (

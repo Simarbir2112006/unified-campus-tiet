@@ -15,8 +15,8 @@ import CampusMap from "./pages/CampusMap";
 import Professors from "./pages/Professors";
 import ProfessorProfile from "./pages/ProfessorProfile";
 import Calendar from "./pages/Calendar";
-import CampusInfo from "./pages/CampusInfo";
 import Admin from "./pages/Admin";
+import Profile from "./pages/Profile";
 import Timetable from "./pages/Timetable";
 import MyAppointments from "./pages/MyAppointments";
 import FacultyRequests from "./pages/FacultyRequests";
@@ -62,18 +62,19 @@ function AppContent() {
         <Route path="/faculty" element={<Professors />} />
         <Route path="/faculty/:id" element={<ProfessorProfile />} />
         <Route path="/calendar" element={<Calendar />} />
-        <Route path="/campus-info" element={<CampusInfo />} />
         <Route path="/schedule" element={<Timetable />} />
         <Route path="/schedule/:group" element={<Timetable />} />
         <Route path="/appointments" element={<MyAppointments />} />
         {/* Old paths from before the route freeze, kept so saved links still work. */}
         <Route path="/campus-map" element={<Navigate to="/map" replace />} />
+        <Route path="/campus-info" element={<Navigate to="/map" replace />} />
         <Route path="/professors" element={<Navigate to="/faculty" replace />} />
         <Route path="/professors/:id" element={<ProfessorProfile />} />
         <Route path="/my-appointments" element={<Navigate to="/appointments" replace />} />
         <Route path="/appointments/:id" element={<AppointmentDetail />} />
         <Route path="/requests" element={<FacultyRequests />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 

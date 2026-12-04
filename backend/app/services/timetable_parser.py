@@ -14,6 +14,13 @@ Layout summary (one sheet per year/section):
   integer sequence (period) and a column of datetime.time values (time).
 - Each period is 2 physical rows: course code, then room/faculty info.
 - A new day starts when the period-number column resets to 1.
+- Multi-period sessions (2-slot labs): the workbook marks the extra period
+  with a continuation cell in the course row, not with a merge in most
+  sheets: the literal "LAB" (faculty in the row below) or the faculty
+  initials alone ("UES102P" then "PKC"). Vertical merges and the same text
+  repeated in the next period also continue a session. A session ends 50
+  minutes after its last period starts; "(Upto 04:20 PM)" on one elective
+  option ends that option earlier.
 - Electives: multiple "/"-separated course codes in one cell, with
   "/"-separated rooms and faculty aligned positionally.
 """
@@ -30,6 +37,10 @@ GROUP_ALPHA_RE = re.compile(r"^\d[A-Za-z]\d[A-Za-z]$")  # e.g. 3C1A
 GROUP_NUMERIC_RE = re.compile(r"^\d[A-Za-z]\d\d$")  # e.g. 3C14
 LECTURE_GROUP_RE = re.compile(r"^\d[A-Za-z]\d$")  # e.g. 3C1
 COURSE_CODE_RE = re.compile(r"\b[A-Za-z]{2,4}\d{3}[LPT]\b")
+INITIALS_RE = re.compile(r"[A-Z]{1,5}(-[A-Z]{2})?")  # faculty initials, e.g. PKC, CSED, PRM-RA
+LAB_MARKER_RE = re.compile(r"LAB\b", re.IGNORECASE)  # LAB, LAB-2, LAB (CD119)
+UPTO_RE = re.compile(r"\(\s*up\s*to\s*(\d{1,2}[:.]\d{2}\s*[AP]M)\s*\)", re.IGNORECASE)
+PERIOD_MINUTES = 50
 
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 
@@ -70,9 +81,11 @@ class ParseResult:
 
 
 def _merged_value_map(ws):
-    """Returns a dict mapping every (row, col) in the sheet to the value of
-    its merge-range anchor cell, so reading any cell in a merged block gives
-    the block's actual value."""
+    """Returns (value_at, lookup, anchor_at): the sheet's own cell values,
+    a map from every merged (row, col) to its range's anchor value (so
+    reading any cell in a merged block gives the block's value), and a map
+    from every merged (row, col) to its range's anchor position (so a
+    vertical merge can be told apart from equal values in separate ranges)."""
     value_at = {}
     for row in ws.iter_rows():
         for cell in row:
@@ -80,13 +93,15 @@ def _merged_value_map(ws):
                 value_at[(cell.row, cell.column)] = cell.value
 
     lookup = {}
+    anchor_at = {}
     for merge_range in ws.merged_cells.ranges:
         min_col, min_row, max_col, max_row = range_boundaries(str(merge_range))
         anchor_value = value_at.get((min_row, min_col))
         for r in range(min_row, max_row + 1):
             for c in range(min_col, max_col + 1):
                 lookup[(r, c)] = anchor_value
-    return value_at, lookup
+                anchor_at[(r, c)] = (min_row, min_col)
+    return value_at, lookup, anchor_at
 
 
 def _cell(value_at, merge_lookup, row, col):
@@ -125,6 +140,21 @@ def _classify_detail_row(tokens: list[str]) -> tuple[list[str], list[str]]:
     rooms = [t for t in tokens if _looks_like_room(t)]
     faculty = [t for t in tokens if not _looks_like_room(t)]
     return rooms, faculty
+
+
+def _initials(value) -> list[str]:
+    """The tokens of a cell holding only faculty initials ("MAN/JHB/SAL/ROS"), else []."""
+    tokens = _split_multi(value) if value else []
+    return tokens if tokens and all(INITIALS_RE.fullmatch(t) for t in tokens) else []
+
+
+def _is_continuation(value) -> bool:
+    """True for a course-row cell that continues the previous period's session
+    instead of starting a new one: a LAB marker or faculty initials alone."""
+    text = str(value).strip()
+    if COURSE_CODE_RE.search(text):
+        return False
+    return bool(LAB_MARKER_RE.match(text)) or bool(_initials(text))
 
 
 def _find_header_blocks(ws, value_at, merge_lookup):
@@ -183,7 +213,7 @@ def parse_workbook(path: Path | str) -> ParseResult:
 
     for sheet_name in wb.sheetnames:
         ws = wb[sheet_name]
-        value_at, merge_lookup = _merged_value_map(ws)
+        value_at, merge_lookup, anchor_at = _merged_value_map(ws)
 
         header_blocks = list(_find_header_blocks(ws, value_at, merge_lookup))
         if not header_blocks:
@@ -221,6 +251,7 @@ def parse_workbook(path: Path | str) -> ParseResult:
                     )
                 )
 
+            periods = []  # (course row, weekday, start time) for each period of this block
             row = data_start_row
             weekday = 0
             last_period = None
@@ -237,22 +268,68 @@ def parse_workbook(path: Path | str) -> ParseResult:
                 if weekday > 4:
                     break  # only Monday-Friday are modeled
 
-                time_val = _cell(value_at, merge_lookup, row, time_col)
-                start_time = _coerce_time(time_val)
-
+                start_time = _coerce_time(_cell(value_at, merge_lookup, row, time_col))
                 if start_time is not None:
-                    for col, (numeric_code, _alpha) in group_cols.items():
-                        course_val = _cell(value_at, merge_lookup, row, col)
-                        if not course_val:
-                            continue
-                        detail_val = _cell(value_at, merge_lookup, row + 1, col)
-                        _emit_entries(
-                            result, numeric_code, weekday, start_time, str(course_val), detail_val
-                        )
-
+                    periods.append((row, weekday, start_time))
                 row += 2
 
+            sheet = Sheet(value_at, merge_lookup, anchor_at)
+            for col, (numeric_code, _alpha) in group_cols.items():
+                _emit_group_sessions(result, sheet, periods, col, numeric_code, sheet_name.strip())
+
     return result
+
+
+@dataclass
+class Sheet:
+    value_at: dict
+    merge_lookup: dict
+    anchor_at: dict
+
+    def cell(self, row, col):
+        return _cell(self.value_at, self.merge_lookup, row, col)
+
+
+def _emit_group_sessions(result: ParseResult, sheet: Sheet, periods, col: int, group_code: str, sheet_name: str):
+    """Walks one group's column for a block and emits one entry per session,
+    joining each session's continuation periods into its duration."""
+    i = 0
+    while i < len(periods):
+        row, weekday, start_time = periods[i]
+        course_val = sheet.cell(row, col)
+        if not course_val or not str(course_val).strip():
+            i += 1
+            continue
+        if _is_continuation(course_val):
+            result.warnings.append(f"{sheet_name}: continuation cell {course_val!r} with no session before it (row {row})")
+            i += 1
+            continue
+
+        anchor = sheet.anchor_at.get((row, col))
+        in_merge = lambda r: anchor is not None and sheet.anchor_at.get((r, col)) == anchor  # noqa: E731
+        detail_val = None if in_merge(row + 1) else sheet.cell(row + 1, col)
+
+        extra_faculty: list[str] = []
+        j = i + 1
+        while j < len(periods) and periods[j][1] == weekday:
+            next_row = periods[j][0]
+            next_val = sheet.cell(next_row, col)
+            if in_merge(next_row) or (next_val is not None and str(next_val).strip() == str(course_val).strip()):
+                j += 1
+                continue
+            if not next_val or not _is_continuation(next_val):
+                break
+            extra_faculty += [t for t in _initials(next_val) if t.upper() != "LAB"]
+            extra_faculty += _initials(sheet.cell(next_row + 1, col))  # LAB marker: faculty sits below it
+            j += 1
+
+        end_time = _add_minutes(periods[j - 1][2], PERIOD_MINUTES)
+        _emit_entries(result, group_code, weekday, start_time, end_time, str(course_val), detail_val, extra_faculty)
+        i = j
+
+
+def _add_minutes(t: time_type, minutes: int) -> time_type:
+    return (datetime.combine(datetime.min, t) + timedelta(minutes=minutes)).time()
 
 
 def _coerce_time(value) -> time_type | None:
@@ -261,7 +338,8 @@ def _coerce_time(value) -> time_type | None:
     if isinstance(value, time_type):
         return value
     if isinstance(value, str):
-        cleaned = value.strip().upper().replace(" ", "")
+        cleaned = value.strip().upper().replace(" ", "").replace(".", ":")
+        cleaned = re.sub(r":(AM|PM)$", r"\1", cleaned)  # "10:30: AM" seen in FIRST YEAR A
         for fmt in ("%I:%M%p", "%I:%M:%S%p", "%H:%M:%S", "%H:%M"):
             try:
                 return datetime.strptime(cleaned, fmt).time()
@@ -270,32 +348,48 @@ def _coerce_time(value) -> time_type | None:
     return None
 
 
-def _emit_entries(result: ParseResult, group_code: str, weekday: int, start_time: time_type, course_val: str, detail_val):
-    codes = _split_multi(course_val)
-    # Strip trailing free-text annotations like "(Upto 04:20 PM)" from a code.
-    codes = [re.sub(r"\(.*?\)", "", c).strip() for c in codes]
-    codes = [c for c in codes if c]
+def _emit_entries(
+    result: ParseResult,
+    group_code: str,
+    weekday: int,
+    start_time: time_type,
+    end_time: time_type,
+    course_val: str,
+    detail_val,
+    extra_faculty: list[str] = (),
+):
+    codes, code_ends = [], []
+    for raw in _split_multi(course_val):
+        # Strip free-text annotations like "(Upto 04:20 PM)", which end that one option early.
+        code = re.sub(r"\(.*?\)", "", raw).strip()
+        if not code:
+            continue
+        upto = UPTO_RE.search(raw)
+        upto_time = _coerce_time(upto.group(1)) if upto else None
+        codes.append(code)
+        code_ends.append(min(end_time, upto_time) if upto_time and upto_time > start_time else end_time)
 
     detail_tokens = _split_multi(detail_val) if detail_val else []
     rooms, faculty = _classify_detail_row(detail_tokens)
+    faculty = faculty + list(extra_faculty)
 
     is_elective = len(codes) > 1
     elective_slot_id = f"{group_code}-{weekday}-{start_time.isoformat()}" if is_elective else None
-    end_time = (datetime.combine(datetime.min, start_time) + timedelta(minutes=50)).time()
 
     for index, code in enumerate(codes):
         if code not in result.courses:
             result.courses[code] = ParsedCourse(code=code, name=None)
 
-        entry_rooms = [rooms[index]] if index < len(rooms) else (rooms if not is_elective else [])
-        entry_faculty = [faculty[index]] if index < len(faculty) else (faculty if not is_elective else [])
+        # Elective options line up positionally with the "/"-separated rooms and faculty.
+        entry_rooms = rooms[index : index + 1] if is_elective else rooms
+        entry_faculty = faculty[index : index + 1] if is_elective else faculty
 
         result.entries.append(
             ParsedEntry(
                 group_code=group_code,
                 weekday=weekday,
                 start_time=start_time,
-                end_time=end_time,
+                end_time=code_ends[index],
                 course_code=code,
                 kind=_infer_kind(code),
                 rooms=entry_rooms,

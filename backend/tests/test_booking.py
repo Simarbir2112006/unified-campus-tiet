@@ -17,7 +17,7 @@ from app.models.professor import Professor
 from app.models.user import User
 
 
-FIXTURE_STUDENT_EMAILS = ["fixture.student@thapar.edu", "second.student@thapar.edu"]
+FIXTURE_STUDENT_EMAILS = ["fstudent_be23@thapar.edu", "sstudent_be24@thapar.edu"]
 
 
 @pytest.fixture(autouse=True)
@@ -130,15 +130,15 @@ def bookable_professor(client, admin_headers):
 def second_student_headers(client):
     client.post(
         "/auth/register",
-        json={"full_name": "Second Student", "email": "second.student@thapar.edu", "password": "StudentPass123"},
+        json={"full_name": "Second Student", "email": "sstudent_be24@thapar.edu", "password": "StudentPass123"},
     )
     login_res = client.post(
-        "/auth/login", json={"email": "second.student@thapar.edu", "password": "StudentPass123"}
+        "/auth/login", json={"email": "sstudent_be24@thapar.edu", "password": "StudentPass123"}
     )
     token = login_res.json()["access_token"]
     yield {"Authorization": f"Bearer {token}"}
     with Session(engine) as session:
-        session.exec(delete(User).where(User.email == "second.student@thapar.edu"))
+        session.exec(delete(User).where(User.email == "sstudent_be24@thapar.edu"))
         session.commit()
 
 
@@ -587,7 +587,7 @@ def test_concurrent_double_booking_only_one_succeeds(client, bookable_professor)
 
     tokens = []
     for i in range(2):
-        email = f"race.student.{i}@thapar.edu"
+        email = f"race{i}_be23@thapar.edu"
         client.post("/auth/register", json={"full_name": "Race Student", "email": email, "password": "RacePass123"})
         login = client.post("/auth/login", json={"email": email, "password": "RacePass123"})
         tokens.append(login.json()["access_token"])
@@ -617,7 +617,7 @@ def test_concurrent_double_booking_only_one_succeeds(client, bookable_professor)
         session.exec(delete(AppointmentProposal).where(AppointmentProposal.appointment_id.in_(appt_ids)))
         session.exec(delete(Appointment).where(Appointment.professor_id == professor_id))
         for i in range(2):
-            session.exec(delete(User).where(User.email == f"race.student.{i}@thapar.edu"))
+            session.exec(delete(User).where(User.email == f"race{i}_be23@thapar.edu"))
         session.commit()
 
 

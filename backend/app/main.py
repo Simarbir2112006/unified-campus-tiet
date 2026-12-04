@@ -11,7 +11,7 @@ from sqlmodel import Session
 
 from app.core.config import get_settings
 from app.db.session import engine
-from app.routers import auth, booking, calendar, campus_map, lost_found, professors, societies, timetable
+from app.routers import auth, booking, calendar, campus_map, lost_found, professors, societies, timetable, users
 from app.services.booking import sweep_completions, sweep_expirations
 
 logger = logging.getLogger("app.booking_sweep")
@@ -93,6 +93,7 @@ app.include_router(timetable.router)
 app.include_router(booking.router)
 app.include_router(calendar.router)
 app.include_router(campus_map.router)
+app.include_router(users.router)
 
 if upload_path.exists():
     app.mount("/uploads", StaticFiles(directory=str(upload_path)), name="uploads")

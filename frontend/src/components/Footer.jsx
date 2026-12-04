@@ -29,7 +29,6 @@ function Footer() {
           <h3>Campus</h3>
 
           <Link to="/map">Campus Map</Link>
-          <Link to="/campus-info">Campus Info</Link>
           <Link to="/faculty">Professors</Link>
           <Link to="/calendar">Academic Calendar</Link>
         </div>
@@ -64,7 +63,7 @@ function Footer() {
       <div className="container footer-bottom">
 
         <span>
-          © {new Date().getFullYear()} {APP_NAME}
+          © {new Date().getFullYear()} {APP_NAME} · Patiala, Punjab, India
         </span>
 
         <span>{DISCLAIMER}</span>

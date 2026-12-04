@@ -89,3 +89,29 @@ export async function reimportSocieties(token) {
   });
   return parseResponse(response);
 }
+
+export async function fetchAdminUsers(token, search = "") {
+  const params = new URLSearchParams();
+  if (search) params.set("search", search);
+  const response = await fetch(`${API_URL}/admin/users?${params.toString()}`, {
+    headers: authHeaders(token),
+  });
+  return parseResponse(response);
+}
+
+export async function linkProfessorUser(token, professorId, userId) {
+  const response = await fetch(`${API_URL}/professors/${professorId}/link-user`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify({ user_id: userId }),
+  });
+  return parseResponse(response);
+}
+
+export async function unlinkProfessorUser(token, professorId) {
+  const response = await fetch(`${API_URL}/professors/${professorId}/link-user`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  return parseResponse(response);
+}

@@ -102,14 +102,6 @@ function Navbar() {
             Calendar
           </NavLink>
 
-          <NavLink
-            to="/campus-info"
-            onClick={closeMenu}
-            className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
-          >
-            Campus Info
-          </NavLink>
-
           {user && (
             <NavLink
               to="/appointments"
@@ -147,7 +139,9 @@ function Navbar() {
                 {user.full_name ? user.full_name.charAt(0).toUpperCase() : "U"}
               </div>
               <div className="mobile-user-details">
-                <span className="mobile-user-name">{user.full_name}</span>
+                <NavLink to="/profile" onClick={closeMenu} className="mobile-user-name">
+                  {user.full_name}
+                </NavLink>
                 <span className="mobile-user-role">
                   <span className={`mobile-role-tag ${user.role}`}>
                     {roleLabel(user.role)}
@@ -173,7 +167,7 @@ function Navbar() {
         {user ? (
           <div className="nav-auth-section">
             <NotificationBell />
-            <div className="nav-user-chip" title={`Logged in as ${user.email}`}>
+            <NavLink to="/profile" className="nav-user-chip" title={`Logged in as ${user.email}. Open your profile`}>
               <div className="nav-avatar">
                 {user.full_name ? user.full_name.charAt(0).toUpperCase() : "U"}
               </div>
@@ -183,7 +177,7 @@ function Navbar() {
                   {roleLabel(user.role)}
                 </span>
               </div>
-            </div>
+            </NavLink>
 
             <button
               type="button"

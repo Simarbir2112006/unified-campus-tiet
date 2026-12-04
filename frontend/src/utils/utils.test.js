@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildingCode, findLocation } from "./rooms.js";
 import { isoDate, parseIsoDate } from "./dates.js";
-import { computeToday } from "./timetable.js";
+import { buildDisplayEntries, computeToday, gridSlots, groupHeading, normalizeGroupCode, slotSpan } from "./timetable.js";
 
 test("buildingCode handles cabins, rooms and bracketed aliases", () => {
   assert.equal(buildingCode("322, Block C"), "C");
   assert.equal(buildingCode("Campus, Block DERABASSI"), "DERABASSI");
+  assert.equal(buildingCode("212, CSED"), "CSED");
   assert.equal(buildingCode("L102"), "L");
   assert.equal(buildingCode("LT101"), "LT");
   assert.equal(buildingCode("LP108"), "LP");
@@ -43,4 +44,34 @@ test("computeToday finds the current, later-today, or next-day class", () => {
   assert.equal(evening.when, "Wednesday");
   assert.equal(computeToday(entries, new Date(2026, 11, 8, 8, 0)).nextClass.when, "Tomorrow");
   assert.equal(computeToday([], monday(9, 0)).nextClass, null);
+});
+
+const entry = (start_time, end_time, extra = {}) => ({ weekday: 0, start_time, end_time, course_code: "UCS503P", kind: "practical", ...extra });
+
+test("gridSlots fills every period between the first start and the last end", () => {
+  const entries = [entry("08:00:00", "08:50:00"), entry("11:20:00", "13:00:00")];
+  const slots = gridSlots(entries);
+  assert.deepEqual(slots, ["08:00:00", "08:50:00", "09:40:00", "10:30:00", "11:20:00", "12:10:00"]);
+  assert.equal(slotSpan(entries[1], slots), 2); // 2-slot practical spans two rows
+  assert.equal(slotSpan(entries[0], slots), 1);
+  assert.deepEqual(gridSlots([]), []);
+});
+
+test("an unchosen elective placeholder spans its longest option", () => {
+  const options = [
+    entry("15:30:00", "17:10:00", { course_code: "UCS534P", elective_slot_id: "s1" }),
+    entry("15:30:00", "16:20:00", { course_code: "UCS539L", kind: "lecture", elective_slot_id: "s1" }),
+  ];
+  const [placeholder] = buildDisplayEntries(options, {});
+  assert.equal(placeholder.isElectivePlaceholder, true);
+  assert.equal(placeholder.end_time, "17:10:00");
+  const [chosen] = buildDisplayEntries(options, { s1: "UCS539L" });
+  assert.equal(chosen.end_time, "16:20:00");
+});
+
+test("group search helpers", () => {
+  assert.equal(normalizeGroupCode(" 3 x14 "), "3X14");
+  assert.equal(groupHeading({ code: "3X14", sheet_name: "3RD YEAR B" }), "3rd year · Section B");
+  assert.equal(groupHeading({ code: "2C11", sheet_name: "2ND YEARB B" }), "2nd year · Section B");
+  assert.equal(groupHeading({ code: "9Z99" }), "Other");
 });

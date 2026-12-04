@@ -7,6 +7,7 @@ class GroupSummary(SQLModel):
     code: str
     alt_code: str | None
     branch_name: str
+    sheet_name: str | None = None  # e.g. "3RD YEAR B": year and section, for grouping the picker
 
 
 class EntryRead(SQLModel):

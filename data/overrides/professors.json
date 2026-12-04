@@ -1,0 +1,17 @@
+{
+  "_about": "Team corrections to data/profs/snaplocate_faculty_directory.csv. backend/seed/import_profs.py applies them on every import (CLI and Admin re-import), so the source file stays untouched and a re-import keeps them. cabin_text: whole-word text replacement in the cabin field only. records: exact match on the imported value (case-insensitive), then set the listed fields.",
+  "cabin_text": [
+    {
+      "find": "Block L",
+      "replace": "CSED",
+      "reason": "The L block is the CSED building (team correction, 2026-12-04)."
+    }
+  ],
+  "records": [
+    {
+      "match": { "official_email": "komalbharti041@gmail.com" },
+      "set": { "designation": "Assistant Professor - I" },
+      "reason": "Ms. Komal Bharti: the source says \"Assistant Professor (C-II)\" (team correction, 2026-12-04)."
+    }
+  ]
+}

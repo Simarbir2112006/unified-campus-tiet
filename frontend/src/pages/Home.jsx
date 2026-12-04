@@ -291,28 +291,6 @@ function Home() {
             </Link>
 
 
-            <Link
-              to="/campus-info"
-              className="home-feature-card"
-            >
-              <span className="home-feature-icon">ℹ</span>
-
-              <span className="home-feature-tag">
-                CAMPUS
-              </span>
-
-              <h3>Campus Information</h3>
-
-              <p>
-                Learn about campus facilities, services,
-                student spaces and everyday campus life.
-              </p>
-
-              <span className="home-feature-link">
-                Explore campus →
-              </span>
-            </Link>
-
           </div>
 
         </div>
@@ -347,7 +325,7 @@ function Home() {
             </div>
 
             <Link
-              to="/campus-info"
+              to="/map"
               className="btn primary"
             >
               Explore Campus

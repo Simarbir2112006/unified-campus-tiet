@@ -1,6 +1,7 @@
 import html
 import re
 import time
+import unicodedata
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -27,8 +28,9 @@ ALGORITHM = "HS256"
 # Rejects quotes, slashes, comments, semicolons, brackets, spaces, etc.
 THAPAR_EMAIL_PATTERN = re.compile(r"^[a-zA-Z0-9_.+-]{1,64}@thapar\.edu$", re.IGNORECASE)
 
-# Full name pattern: only standard alphabetic characters, spaces, dots, hyphens
-FULL_NAME_PATTERN = re.compile(r"^[a-zA-Z\s.'-]{2,70}$")
+# Allowed in a full name besides letters and combining marks. U+2019 is the
+# curly apostrophe phone keyboards type in place of '.
+NAME_PUNCTUATION = frozenset(" .'-\u2019")
 
 # Signatures for SQL Injection attempts
 SQLI_PATTERNS = [
@@ -100,9 +102,10 @@ def is_valid_thapar_email(email: str) -> bool:
     email_clean = email.strip()
     if len(email_clean) > 100 or len(email_clean) < 12:
         return False
-    if contains_injection_payload(email_clean):
+    # ASCII only: with IGNORECASE, [a-z] would also accept look-alikes such as U+017F (long s).
+    if not email_clean.isascii() or contains_injection_payload(email_clean):
         return False
-    return bool(THAPAR_EMAIL_PATTERN.match(email_clean))
+    return bool(THAPAR_EMAIL_PATTERN.fullmatch(email_clean))
 
 
 def is_valid_full_name(name: str) -> bool:
@@ -110,9 +113,17 @@ def is_valid_full_name(name: str) -> bool:
     if not name:
         return False
     name_clean = name.strip()
-    if contains_injection_payload(name_clean):
+    # Length first, then one pass over the characters: letters from any script,
+    # combining marks (Devanagari/Gurmukhi vowel signs) and NAME_PUNCTUATION.
+    # Linear, and the quadratic signature scan below never sees long input.
+    if not 2 <= len(name_clean) <= 70:
         return False
-    return bool(FULL_NAME_PATTERN.match(name_clean))
+    categories = [unicodedata.category(ch)[0] for ch in name_clean]
+    if "L" not in categories:
+        return False
+    if not all(cat in ("L", "M") or ch in NAME_PUNCTUATION for ch, cat in zip(name_clean, categories)):
+        return False
+    return not contains_injection_payload(name_clean)
 
 
 # ============================================================================

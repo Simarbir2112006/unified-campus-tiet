@@ -16,9 +16,10 @@ async function parseResponse(response) {
   return response.json();
 }
 
-export async function searchGroups(search) {
+export async function searchGroups(search, year) {
   const params = new URLSearchParams();
   if (search) params.set("search", search);
+  if (year) params.set("year", String(year));
   const response = await fetch(`${API_URL}/timetable/groups?${params.toString()}`, {
     headers: authHeaders(),
   });

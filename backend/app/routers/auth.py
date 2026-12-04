@@ -1,11 +1,15 @@
+import unicodedata
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, select
 
 from datetime import datetime, timezone
 
 from app.core.config import get_settings
+from app.core.email_rules import email_format, parse_student_email
 from app.core.security import (
     auth_limiter,
     write_limiter,
@@ -15,10 +19,10 @@ from app.core.security import (
     get_password_hash,
     is_valid_full_name,
     is_valid_thapar_email,
-    sanitize_text,
     verify_password,
 )
 from app.db.session import get_session
+from app.models.professor import Professor
 from app.models.user import User
 from app.schemas.user import TokenResponse, UserCreate, UserLogin, UserRead
 
@@ -132,14 +136,27 @@ def register(
             detail="Registration is only allowed with official @thapar.edu email addresses.",
         )
 
-    if not is_valid_full_name(user_in.full_name):
+    # Faculty accounts are created by an admin. The lookup always runs and both
+    # reasons share one response, so it never says whether a professor record
+    # exists for this address.
+    is_professor_email = (
+        session.exec(select(Professor.id).where(func.lower(Professor.official_email) == email_clean)).first()
+        is not None
+    )
+    category = email_format(email_clean)
+    if is_professor_email or category == "faculty":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Full name may only contain standard letters, spaces, dots, and hyphens (2-70 characters).",
+            detail="Faculty accounts are created by an admin.",
         )
 
-    # Sanitize inputs to prevent stored XSS
-    full_name_clean = sanitize_text(user_in.full_name)
+    # NFC so the same name typed or pasted is stored the same way.
+    full_name_clean = unicodedata.normalize("NFC", user_in.full_name).strip()
+    if not is_valid_full_name(full_name_clean):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Full name may only contain letters, spaces, apostrophes, dots and hyphens (2-70 characters).",
+        )
 
     # Password safety limits (prevent bcrypt CPU exhaustion DoS)
     if len(user_in.password) < 8:
@@ -167,11 +184,14 @@ def register(
                 detail="An account with this @thapar.edu email already exists.",
             )
 
+        program_code, admission_year = parse_student_email(email_clean) or (None, None)
         new_user = User(
             email=email_clean,
             full_name=full_name_clean,
             hashed_password=get_password_hash(user_in.password),
             role=role_clean,
+            program_code=program_code,
+            admission_year=admission_year,
         )
         session.add(new_user)
         session.commit()

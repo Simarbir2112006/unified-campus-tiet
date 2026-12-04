@@ -21,11 +21,15 @@ and the decisions this script encodes:
 - `teacher_code`, `bio`, `accepting_students`, `citations`, `is_verified`,
   `is_legacy` and the dataset's own `id` have no model column and are
   dropped (see docs/PROFESSOR_DATA_MAPPING.md for why).
+- Team corrections live in data/overrides/professors.json and are applied to
+  every row after transform (see apply_overrides), so they survive a re-import
+  without touching the source file or the database by hand.
 - Never deletes existing rows.
 """
 
 import argparse
 import csv
+import json
 import re
 from pathlib import Path
 
@@ -37,6 +41,7 @@ from app.models.professor import Professor
 DATASET_FILE = Path(__file__).resolve().parents[1] / "data" / "profs" / "snaplocate_faculty_directory.csv"
 CURATED_FILE = Path(__file__).parent / "professors.json"
 REJECTED_FILE = Path(__file__).parent / "import_profs_rejected.csv"
+OVERRIDES_FILE = DATASET_FILE.parents[1] / "overrides" / "professors.json"
 
 DEPT_MAP = {
     "CSED": "Computer Science and Engineering",
@@ -77,8 +82,6 @@ def combine_cabin(room: str, building: str) -> str | None:
 
 
 def load_curated_emails() -> set[str]:
-    import json
-
     if not CURATED_FILE.exists():
         return set()
     records = json.loads(CURATED_FILE.read_text())
@@ -115,7 +118,32 @@ def transform_row(row: dict) -> dict:
     }
 
 
-def import_professors(session: Session, rows: list[dict], curated_emails: set[str], dry_run: bool) -> dict:
+def load_overrides(path: Path = OVERRIDES_FILE) -> dict:
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def apply_overrides(data: dict, overrides: dict) -> set[str]:
+    """Applies the corrections to one transformed row in place. Returns the
+    fields a record override set, so they win even on curator-owned rows."""
+    for rule in overrides.get("cabin_text", []):
+        if data["cabin"]:
+            data["cabin"] = re.sub(rf"\b{re.escape(rule['find'])}\b", rule["replace"], data["cabin"])
+
+    forced: set[str] = set()
+    for record in overrides.get("records", []):
+        if all(str(data.get(k) or "").lower() == str(v).lower() for k, v in record["match"].items()):
+            data.update(record["set"])
+            forced.update(record["set"])
+    return forced
+
+
+def import_professors(
+    session: Session, rows: list[dict], curated_emails: set[str], dry_run: bool, overrides: dict | None = None
+) -> dict:
+    if overrides is None:
+        overrides = load_overrides()
     stats = {"created": 0, "updated": 0, "unchanged": 0, "rejected": 0}
     rejected: list[dict] = []
     seen_keys: dict[tuple[str, str], dict] = {}
@@ -134,6 +162,7 @@ def import_professors(session: Session, rows: list[dict], curated_emails: set[st
         seen_keys[key] = row
 
         data = transform_row(row)
+        forced_fields = apply_overrides(data, overrides)
         kind, value = key
 
         if kind == "email":
@@ -161,7 +190,7 @@ def import_professors(session: Session, rows: list[dict], curated_emails: set[st
         fields_to_update = ("name", "department", "designation", "subjects", "official_email", "cabin")
         if is_curated:
             # Curator-owned fields stay as-is; only refresh name/cabin from the dataset.
-            fields_to_update = ("name", "cabin")
+            fields_to_update = ("name", "cabin", *forced_fields)
 
         for field in fields_to_update:
             if getattr(existing, field) != data[field] and data[field] is not None:

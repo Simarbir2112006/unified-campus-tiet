@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import AdminResourcePanel from "../components/AdminResourcePanel";
 import TimetableAdminPanel from "../components/TimetableAdminPanel";
 import AdminAppointmentsPanel from "../components/AdminAppointmentsPanel";
+import AdminUsersPanel from "../components/AdminUsersPanel";
 import { fetchProfessors } from "../api/professors";
 import { fetchSocieties } from "../api/societies";
 import {
@@ -74,6 +75,7 @@ const TABS = [
   ["map", "Map"],
   ["timetable", "Timetable"],
   ["appointments", "Appointments"],
+  ["users", "Users"],
 ];
 
 function Admin() {
@@ -105,7 +107,7 @@ function Admin() {
         <div className="container">
           <span className="badge">ADMIN</span>
           <h1>Admin panel</h1>
-          <p>Manage directory data, the academic calendar, campus locations, timetables and appointments.</p>
+          <p>Manage directory data, the academic calendar, campus locations, timetables, appointments and user accounts.</p>
         </div>
       </section>
 
@@ -151,6 +153,8 @@ function Admin() {
               onUpdate={updateLocation}
               onDelete={deleteLocation}
             />
+          ) : tab === "users" ? (
+            <AdminUsersPanel key="users" token={token} />
           ) : tab === "appointments" ? (
             <AdminAppointmentsPanel key="appointments" token={token} />
           ) : tab === "timetable" ? (

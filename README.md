@@ -25,14 +25,15 @@ Every page requires sign-in (`@thapar.edu` accounts only). Routes are stable:
 | Module | Route | Notes |
 |---|---|---|
 | Dashboard | `/` | Today card (your saved timetable group, next class, holiday/break notices), upcoming events, active appointments, notifications |
-| Timetable | `/schedule/:group` | Parsed from the official Excel workbook; admin uploads and publishes versions |
+| Timetable | `/schedule/:group` | Parsed from the official Excel workbook (2-slot labs as one block, durations read from the sheet); group search by year and section; Save as PDF; admin uploads and publishes versions |
 | Faculty directory | `/faculty` | 413 professors, search/filter, profile pages, cabin links to the campus map, appointment booking |
 | Appointments | `/appointments`, `/requests` | Request, confirm/decline, propose new times, auto-confirm (off by default), blackout dates, notifications |
 | Societies | `/societies` | 59 societies from the dataset |
 | Lost & Found | `/lost-found` | Reports with photo upload (type sniffed from file content, size-capped), Open/Claimed/Resolved status, search and filters, admin moderation |
 | Academic Calendar | `/calendar` | Month and upcoming-list views, category filter, `.ics` export, official calendar image |
 | Campus Map | `/map` | Searchable buildings, classrooms, labs, hostels and facilities with pins on the campus map image |
-| Admin | `/admin` | CRUD for professors, societies, calendar events and map locations; timetable upload; all appointments |
+| Profile | `/profile` | Your account; students also see batch (e.g. BE 2024) and year of study, derived from the email |
+| Admin | `/admin` | CRUD for professors, societies, calendar events and map locations; timetable upload; all appointments; users (email-format flags, link a user to a professor record) |
 
 Security: JWT bearer tokens (24 h, refreshed while the app is open, sessions capped
 at 7 days), every non-auth route requires a token (enforced by
@@ -40,6 +41,14 @@ at 7 days), every non-auth route requires a token (enforced by
 `tests/test_admin_route_protection.py`), rate limits on sign-in/registration and on
 report/booking creation, CORS limited to `CORS_ORIGINS`, and the backend refuses to
 start in production with the default `SECRET_KEY`.
+
+Sign-up (`backend/app/core/email_rules.py`, mirrored in `frontend/src/utils/authValidation.js`):
+student-format addresses (`name_be23@thapar.edu`) are accepted, and the program and
+admission year are stored from them. Faculty-format addresses (`firstname.lastname@thapar.edu`)
+and any professor's listed email get "Faculty accounts are created by an admin". Other
+`@thapar.edu` addresses are accepted and flagged in the admin user list. Everything else
+is rejected. **Email ownership is not verified**: anyone can register an unused address
+they do not own. This stays true until Google sign-in (or another verified sign-in) is added.
 
 ---
 

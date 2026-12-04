@@ -1,6 +1,95 @@
 # UCMS — Status
 
-_Last updated: 2026-12-03. This document reflects what was actually run and observed, not assumptions._
+_Last updated: 2026-12-04. This document reflects what was actually run and observed, not assumptions._
+
+## Session handoff (2026-12-04): Backlog batch 1 (A to F)
+
+Everything below is uncommitted on `simar`. Nothing is staged.
+
+### Done
+- **A1 cabin "Block L" → "CSED"**: `data/overrides/professors.json` is applied by `backend/seed/import_profs.py` as a whole-word replace in the cabin text; the source CSV is untouched. The literal "L block" appears 0 times. The source has 179 rows with `cabin_building = L`, shown as "…, Block L" (by department: CSED 144, ECED 12, DEIE 11, Mathematics 10, Physics 2). Example: "212, Block L" → "212, CSED". No other field contains it. Re-import: 0 "Block L" left, 179 cabins end ", CSED", and a second run changes 0 rows. `buildingCode` now reads a trailing word ("212, CSED" → CSED), so the cabins link to the CSED map pin.
+- **A2**: Ms. Komal Bharti (id 240) is now "Assistant Professor - I" through the same overrides file (matched on her email). Not changed: "Assistant Professor (C-II)" ×6 other professors and "Assistant Professor (C-II) (Research)" ×2. No "(C-I)" designations exist. The "(Contractual-I/II)" family is separate and untouched.
+- **B3 durations from the workbook** (`backend/app/services/timetable_parser.py`):
+  - A session continues into the next period on any of these: a `LAB` marker in the next course row (faculty in the detail row below it), faculty initials alone, a vertical merge, or the same text repeated. `(Upto HH:MM)` ends one option early.
+  - Entries by duration: 50 min 9,513; 100 min 5,500; 200 min 1.
+    - Practicals: 3,722 at 100 min, 97 at 50 min (mostly UHU005P ×42 and UME751P ×24, single-slot in the sheet) and 1 at 200 min (2C21 Wednesday 08:00–11:20 UCS301P, LAB+repeat+LAB).
+    - Lectures: 8,119 at 50 min, 1,646 at 100 min (1,512 of them are elective options repeated across two periods).
+    - Tutorials: 702 at 50 min, 95 at 100 min. Unknown: 595 at 50 min, 37 at 100 min.
+  - Entries no longer include fake "LAB" courses or initials-only "courses" (only 2 odd cells are left: `LAB12`, `LAB2`).
+  - Also fixed: `"10:30: AM"` failed to parse, and non-elective cells kept only the first room/faculty.
+  - Published as timetable version 37 (498 groups, 15,014 entries); version 1 is kept, unpublished.
+  - Grid: one equal-height row per 50 minutes, so a 2-slot block is twice as tall, with the full time range on every card (desktop and mobile).
+  - The clash check uses `end_time`, so it now sees the second slot (`tests/test_timetable_clash.py`).
+- **B4 Save as PDF**: a button calls `window.print()` (0 new dependencies). Print CSS shows only the group header, a "generated <date>" line and the full week grid (A4 landscape) at any screen width, including mobile.
+- **B5 group combobox** (`frontend/src/components/GroupCombobox.jsx`):
+  - An ARIA combobox: listbox with `role="group"` per year and section, `aria-activedescendant`, arrow keys, Enter and Escape, `<mark>` highlights, max-height 280px with scrolling, empty, loading and error states, 44px rows.
+  - A year filter, pre-selected from the student's batch. `/timetable/groups` takes `year` and returns `sheet_name` (cap 200).
+- **C6**: the Campus Info page, its nav and footer links and its CSS are deleted. The Home card is removed, the CTA points to `/map`, `/campus-info` redirects to `/map`, and "Patiala, Punjab, India" is in the footer.
+- **C7**: `docker compose -p ucmsfresh down -v` removed 3 containers, 2 named volumes plus 1 anonymous volume, and 1 network, all ucmsfresh. The dev stack's containers and volumes were checked before and after and are intact.
+- **E8 names**: letters in any script plus combining marks, space and `. ' ’ -`; at least one letter; 2–70 characters; NFC-normalised; checked in linear time (`unicodedata` on the backend, `\p{L}\p{M}` on the client). Digits (any script), symbols, emoji and tabs are rejected.
+- **E9**: client password minimum is 8, with a live "Too short (N more)" hint. **E10**: `autocomplete` is `name` / `email` / `new-password` on sign-up and `username` / `current-password` on login.
+- **E11**: the 8 `nameflow.*@thapar.edu` accounts were deleted (ids 2675–2678 and 2872–2875; no references in other tables). `browsertest.student` and `browsertest.faculty` are kept.
+- **F13 professor emails vs `firstname.lastname`** (413 professors):
+  - 211 match, and 33 have that shape but a different name (`seema@`-style forms, initials, short forms).
+  - 117 use other formats, including 3 with student-like formats (`sbawa_phd18`, `parora_phd20`, `rkaur1_phd19`).
+  - 17 are non-thapar or malformed, including `vikram.chopra@thapar,edu` (id 215) and `amit.kumar2@ thapar.edu` (id 316). 35 have no email.
+  - The rules therefore never assume a professor's email is `firstname.lastname`.
+- **F14 sign-up email rules**: `backend/app/core/email_rules.py`, mirrored in `frontend/src/utils/authValidation.js`; see the README.
+  - A professor's exact email (case-insensitive) or a `firstname.lastname` address gets the same 400 "Faculty accounts are created by an admin." The response for a real professor email and for an invented one is the same.
+  - Look-alikes are rejected: `thapar.edu.evil.com`, `thapar-edu`, `.in`, subdomains, Cyrillic and fullwidth characters, U+017F.
+- **F15**: `users.program_code` and `users.admission_year` (migration `a7c2e5d91f30`) are stored at sign-up. `year_of_study` is computed: the academic year starts in July, and the year is capped at the program length. `/profile` shows batch and year, and the year pre-selects the timetable picker.
+- **F16**: a new Admin "Users" tab (`GET /admin/users`) shows the email-format flag, the batch, and the professor whose email matches as a suggestion only. Linking always takes the admin's click and a confirm, through the existing `POST /professors/{id}/link-user`. A manual professor search and Unlink are also included.
+- **Tests**:
+  - Backend: fast suite 241 passed (was 184); slow suite (run once, at the end) 10 passed in 179 s.
+  - Frontend: `npm test` 11/11, eslint 0 errors (2 old warnings), build OK.
+  - Browser: 57/57 checks at 1280 and 375; screenshots and two sample PDFs are in `docs/screenshots/batch1/`.
+  - The browser run created `uiverify_be24@thapar.edu` and removed it afterwards.
+
+### In progress
+- Nothing. **E12** (Brave crashes after 3 characters in the name field) was left alone as instructed.
+
+### Decisions to review
+1. A lecture followed by faculty initials alone is treated as 2 slots (81 sessions), the same as a practical. Initials under a lecture could also just be the next period's faculty note.
+2. The 200-minute UCS301P session (2C21 Wednesday) is joined because the same code repeats. It could be two separate labs.
+3. In an elective cell continued by `LAB`, every option runs the full 100 minutes unless it carries `(Upto …)`.
+4. "CAPSTONE PROJECT" is labelled "tutorial" because its last letter is T (old behaviour, unchanged).
+5. Rejecting a professor's exact email still shows that the address is reserved, even though the message is uniform. Alternative: accept it silently and flag it for the admin.
+6. There is no "admin creates faculty account" flow yet, so faculty can only be linked to an account they made with a non-faculty-format address.
+7. `PROGRAM_YEARS` only knows `be` = 4 years; other program codes store but show no year.
+8. Names allow the curly apostrophe; only U+0020 counts as a space.
+9. Save as PDF uses the browser's print dialog (0 dependencies). A one-click PNG would need `html-to-image` (1 dependency).
+10. The Home feature grid now has 5 cards (3 + 2 at desktop).
+
+### Open questions
+- Should the Brave crash (E12) be investigated now that the other browsers are clean?
+- Who creates faculty accounts (see decision 6)?
+- Earlier open questions that are now resolved: non-ASCII names (now allowed), the 6–7 character client password gap (fixed), the nameflow test accounts (deleted), Campus Info (deleted).
+
+### Exact next step
+Review the decisions above and approve how to commit this batch (suggested split: data overrides, timetable durations + PDF + combobox, auth/email rules + profile + admin users, Campus Info removal). Then E12, then Phase 5 (navbar regroup).
+
+## Session handoff (2026-12-04): "typing a full name on Create Account crashes the browser"
+
+### Done
+- **Crash not reproduced.** Typed slowly, pasted, several spaces, 200 chars (field caps at 70), non-ASCII, apostrophe, at 1280 and 375, in: Playwright Chromium (headless and headed on WSLg), Windows Chrome 158.0.8127.89 and Windows Edge 158.0.4370.45 (fresh temp profiles, driven over CDP, with an autofill name profile loaded). No renderer or browser crash, no console/page errors, 0 network requests while typing, about 10 ms CPU per keystroke, flat heap, no work when idle. Firefox is not installed (WSL or Windows), so it was not tested.
+- **Ruled out in code**: the name `onChange` is a plain setter; no effect depends on the name; no request per keystroke; validation regexes run only on submit, and the name is capped at 70 chars (worst case about 3 µs); base `.btn` uses `:where` and does not touch auth inputs; session refresh only runs with a token.
+- **Fixed: backend regex DoS (real, separate from the crash).** `contains_injection_payload` (e.g. `select\s+.*from`, `<[^>]*>`) is quadratic and ran on `full_name`/`email`/`password` (login: `email`/`password`/`role`) before any length check: about 1 s at 20k chars, about 6 s at 50k. Fix: `max_length` on `UserCreate`/`UserLogin` (`backend/app/schemas/user.py`), and `is_valid_full_name` runs its linear anchored pattern first (`backend/app/core/security.py`).
+- **Fixed: apostrophes in names were stored HTML-escaped** ("Sean O'Brien" showed as "Sean O&#x27;Brien" in the navbar). `register` now stores the validated name as typed (`backend/app/routers/auth.py`).
+- **Client**: `maxLength={100}` on both email inputs (`frontend/src/pages/Login.jsx`), matching the backend; the submit-time sanitizer is quadratic on long pastes.
+- **Tests**: 21 new cases in `backend/tests/test_auth.py` (validator time limit on adversarial strings, 422 for oversized register/login fields within 1 s, name length/characters with round-trip). They fail on the old code (10 fail, 74 s) and pass on the new code. Backend fast suite 184 passed; frontend lint 0 errors (2 old warnings), `npm test` 4/4.
+- **Browser check**: register via typed and pasted names at 1280 and 375. Each got 201, a stored token, the app shell replacing the form, no errors and no horizontal overflow.
+
+### Decisions to review
+- Over-long auth fields now return 422 (Pydantic message) instead of 400. The UI caps every field, so users never see it.
+- Login password cap is 1024, not 128, because `seed_admin` puts no cap on `ADMIN_PASSWORD`.
+
+### Open questions
+- Non-ASCII names (e.g. "José") are rejected by both client and server. Keep that rule?
+- The client allows 6-7 character passwords, but the backend requires 8, so those fail only after submit.
+- Test accounts `nameflow.*@thapar.edu` (8) were created in the dev DB by the browser check.
+
+### Exact next step
+Get browser and OS details from the reporter (see the bug report reply) and retest on that setup. Everything here is uncommitted on `simar`.
 
 ## Session handoff (end of Phase 4, 2026-12-03)
 

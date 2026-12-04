@@ -1,6 +1,44 @@
 // Shared by the Timetable page and the dashboard.
 export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 export const STORAGE_KEY = "ucms_timetable_group";
+const PERIOD_MINUTES = 50;
+const ORDINAL = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th" };
+
+const toMinutes = (t) => {
+  const [h, m] = t.split(":");
+  return Number(h) * 60 + Number(m);
+};
+const pad = (n) => String(n).padStart(2, "0");
+const toTime = (minutes) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}:00`;
+
+/** Same normalisation as the backend's group lookup: "3 x14" -> "3X14". */
+export function normalizeGroupCode(text) {
+  return text.toUpperCase().replace(/\s+/g, "");
+}
+
+/** Listbox heading for a group: its year (first digit of the code) and section
+ * (last word of the sheet name, e.g. "3RD YEAR B"). */
+export function groupHeading(group) {
+  const year = ORDINAL[group.code[0]] ? `${ORDINAL[group.code[0]]} year` : "Other";
+  const section = group.sheet_name ? group.sheet_name.trim().split(/\s+/).pop() : "";
+  return section ? `${year} · Section ${section}` : year;
+}
+
+/** Grid rows: every 50-minute period from the earliest start to the latest
+ * end (plus any start off that grid), so a 2-slot lab spans two real rows. */
+export function gridSlots(entries) {
+  if (entries.length === 0) return [];
+  const starts = entries.map((e) => toMinutes(e.start_time));
+  const lastEnd = Math.max(...entries.map((e) => toMinutes(e.end_time)));
+  const slots = new Set(starts);
+  for (let m = Math.min(...starts); m < lastEnd; m += PERIOD_MINUTES) slots.add(m);
+  return [...slots].sort((a, b) => a - b).map(toTime);
+}
+
+/** Number of grid rows an entry covers. */
+export function slotSpan(entry, slots) {
+  return Math.max(1, slots.filter((slot) => slot >= entry.start_time && slot < entry.end_time).length);
+}
 
 export function fmtTime(t) {
   const [h, m] = t.split(":");
@@ -32,7 +70,9 @@ export function buildDisplayEntries(entries, choices) {
     if (chosen) {
       resolved.push(chosen);
     } else {
-      resolved.push({ ...options[0], isElectivePlaceholder: true, electiveOptions: options });
+      // The placeholder covers the longest option (a 2-slot lab next to a 1-slot lecture).
+      const end_time = options.reduce((end, o) => (o.end_time > end ? o.end_time : end), options[0].end_time);
+      resolved.push({ ...options[0], end_time, isElectivePlaceholder: true, electiveOptions: options });
     }
   }
 

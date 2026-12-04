@@ -12,18 +12,18 @@ def linkable_user(client):
         "/auth/register",
         json={
             "full_name": "Future Faculty",
-            "email": "future.faculty@thapar.edu",
+            "email": "futurefaculty@thapar.edu",
             "password": "FacultyPass123",
         },
     )
     login = client.post(
-        "/auth/login", json={"email": "future.faculty@thapar.edu", "password": "FacultyPass123"}
+        "/auth/login", json={"email": "futurefaculty@thapar.edu", "password": "FacultyPass123"}
     )
 
     yield login.json()["user"]["id"], login.json()["access_token"]
 
     with Session(engine) as session:
-        session.exec(delete(User).where(User.email == "future.faculty@thapar.edu"))
+        session.exec(delete(User).where(User.email == "futurefaculty@thapar.edu"))
         session.commit()
 
 
