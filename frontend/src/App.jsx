@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
+import ErrorBoundary from "./components/account/ErrorBoundary";
 
 import Login from "./pages/Login";
 import Home from "./pages/Home";
@@ -25,6 +26,7 @@ const Timetable = lazy(() => import("./pages/Timetable"));
 const MyAppointments = lazy(() => import("./pages/MyAppointments"));
 const FacultyRequests = lazy(() => import("./pages/FacultyRequests"));
 const AppointmentDetail = lazy(() => import("./pages/AppointmentDetail"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 import { APP_NAME, LOGO_SRC } from "./brand";
 import { Toaster } from "@/components/ui/sonner";
@@ -93,6 +95,7 @@ function AppContent() {
       <Navbar />
 
       <div id="main" ref={mainRef} tabIndex={-1} className="outline-none">
+      <ErrorBoundary resetKey={pathname}>
       <Suspense fallback={<PageFallback />}>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -117,11 +120,12 @@ function AppContent() {
         <Route path="/requests" element={<FacultyRequests />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/profile" element={<Profile />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       {/* Inside Suspense so the footer arrives with the page and nothing shifts. */}
       <Footer />
       </Suspense>
+      </ErrorBoundary>
       </div>
     </div>
   );

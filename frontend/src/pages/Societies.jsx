@@ -1,16 +1,50 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { SearchX, Users } from "lucide-react";
 import { fetchCategories, fetchSocieties, SOCIETIES_PAGE_SIZE } from "../api/societies";
-import Pagination from "../components/Pagination";
+import { CategoryBadge } from "../components/societies/CategoryBadge";
+import {
+  EmptyState,
+  ErrorState,
+  FilterBar,
+  FilterChips,
+  PageBody,
+  PageHeader,
+  PageShell,
+  Pager,
+  ResultsGrid,
+  ResultsGridSkeleton,
+} from "@/components/patterns";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardTitle } from "@/components/ui/card";
 
-const CATEGORY_ICONS = {
-  Technical: "⌘",
-  Cultural: "♫",
-  Academic: "▣",
-};
-
-function iconFor(category) {
-  return CATEGORY_ICONS[category] || "●";
+function SocietyCard({ society }) {
+  return (
+    <li>
+      <Card as="article" className="relative flex h-full flex-col gap-4 p-6 transition-[box-shadow,border-color] hover:border-primary/40 hover:shadow-2">
+        <div className="flex items-center gap-4">
+          {/* Decorative: the name sits right next to it. */}
+          <Avatar name={society.name.replace(/[^\p{L}\p{N}\s]/gu, "")} src={society.logo_url} className="size-14" />
+          <CardTitle className="min-w-0 text-lead break-words">
+            <Link to={`/societies/${society.id}`} className="focus-ring rounded-chip after:absolute after:inset-0 hover:text-primary">
+              {society.name}
+            </Link>
+          </CardTitle>
+        </div>
+        {society.description && <p className="line-clamp-3 text-small text-ink-600">{society.description}</p>}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+          <CategoryBadge category={society.category} />
+          {society.member_count != null && (
+            <span className="inline-flex items-center gap-1.5 text-small text-ink-600 tabular-nums">
+              <Users aria-hidden="true" className="size-4" />
+              {society.member_count} {society.member_count === 1 ? "member" : "members"}
+            </span>
+          )}
+        </div>
+      </Card>
+    </li>
+  );
 }
 
 function Societies() {
@@ -22,6 +56,7 @@ function Societies() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     fetchCategories()
@@ -41,123 +76,83 @@ function Societies() {
           setSocieties(data.items);
           setTotal(data.total);
         })
-        .catch(() => setError("Could not load societies. Please try again."))
+        .catch(() => setError("Couldn't load societies. Check your connection and try again."))
         .finally(() => setLoading(false));
     }, 300);
 
     return () => clearTimeout(timeout);
-  }, [search, category, page]);
+  }, [search, category, page, retryKey]);
 
   const pageCount = Math.max(1, Math.ceil(total / SOCIETIES_PAGE_SIZE));
+  const hasFilters = Boolean(search) || category !== "All";
+  const clearFilters = () => {
+    setSearch("");
+    setCategory("All");
+    setPage(1);
+  };
 
   return (
-    <main>
-      {/* PAGE HERO */}
-      <section className="page-hero">
-        <div className="container">
-          <span className="badge">CAMPUS COMMUNITIES</span>
+    <PageShell>
+      <PageHeader
+        eyebrow="Campus communities"
+        title="Find your community"
+        description="Explore the technical, cultural and academic societies around campus."
+      />
 
-          <h1>Find your community.</h1>
+      <PageBody>
+        <section aria-labelledby="societies-heading" className="flex flex-col gap-6">
+          <h2 id="societies-heading" className="sr-only">Societies</h2>
 
-          <p>
-            Explore technical, cultural, academic and sports societies around
-            campus.
-          </p>
-        </div>
-      </section>
+          <FilterBar
+            search={{
+              value: search,
+              onChange: (value) => {
+                setSearch(value);
+                setPage(1);
+              },
+              placeholder: "Search societies",
+              label: "Search societies",
+            }}
+            count={loading || error ? undefined : `${total} ${total === 1 ? "society" : "societies"}`}
+          >
+            <FilterChips
+              label="Filter by category"
+              options={categories.map((c) => ({ value: c, label: c }))}
+              value={category}
+              onChange={(value) => {
+                setCategory(value);
+                setPage(1);
+              }}
+            />
+          </FilterBar>
 
-      {/* SOCIETIES */}
-      <section className="section">
-        <div className="container">
-
-          {/* SEARCH + FILTER */}
-          <div className="society-controls">
-            <div className="society-search">
-              <input
-                type="text"
-                placeholder="Search societies..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-
-            <div className="society-filters">
-              {categories.map((item) => (
-                <button
-                  key={item}
-                  className={`filter-btn ${
-                    category === item ? "active" : ""
-                  }`}
-                  onClick={() => {
-                    setCategory(item);
-                    setPage(1);
-                  }}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* RESULTS */}
           {loading ? (
-            <div className="empty-state">
-              <h2>Loading societies…</h2>
-            </div>
+            <ResultsGridSkeleton label="Loading societies" />
           ) : error ? (
-            <div className="empty-state">
-              <h2>Something went wrong</h2>
-              <p>{error}</p>
-            </div>
+            <ErrorState title="Couldn't load societies" onRetry={() => setRetryKey((k) => k + 1)}>
+              {error}
+            </ErrorState>
           ) : societies.length > 0 ? (
-            <div className="society-grid">
-              {societies.map((society) => (
-                <Link
-                  to={`/societies/${society.id}`}
-                  className="society-card"
-                  key={society.id}
-                >
-
-                  <div className="society-icon">
-                    {iconFor(society.category)}
-                  </div>
-
-                  <div className="society-content">
-                    <span className="society-category">
-                      {society.category}
-                    </span>
-
-                    <h2>{society.name}</h2>
-
-                    <p>{society.description}</p>
-
-                    <span className="society-link">
-                      Explore Society →
-                    </span>
-                  </div>
-
-                </Link>
-              ))}
-            </div>
+            <>
+              <ResultsGrid label="Societies">
+                {societies.map((society) => (
+                  <SocietyCard key={society.id} society={society} />
+                ))}
+              </ResultsGrid>
+              <Pager page={page} pageCount={pageCount} onPageChange={setPage} />
+            </>
           ) : (
-            <div className="empty-state">
-              <h2>No societies found</h2>
-              <p>
-                Try searching for something else or choose another category.
-              </p>
-            </div>
+            <EmptyState
+              icon={SearchX}
+              title={hasFilters ? "No societies match these filters" : "No societies yet"}
+              action={hasFilters && <Button variant="secondary" onClick={clearFilters}>Clear filters</Button>}
+            >
+              {hasFilters ? "Try another search or category, or clear the filters to see every society." : "Societies will show up here once they're added."}
+            </EmptyState>
           )}
-
-          {!loading && !error && societies.length > 0 && (
-            <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
-          )}
-
-        </div>
-      </section>
-    </main>
+        </section>
+      </PageBody>
+    </PageShell>
   );
 }
 

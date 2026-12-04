@@ -1,246 +1,95 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { CalendarDays, Handshake, MapPin, PackageCheck, PackageSearch, Plus, SearchX, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import {
   closeMatchedCase,
-  createReport,
   deleteReport,
   fetchReports,
   photoUrl,
 } from "../api/lostFound";
 import { useAuth } from "../context/AuthContext";
+import { ReportDialog } from "../components/lost-found/ReportDialog";
+import { formatReportDate } from "../components/lost-found/report";
+import { useReturnFocus } from "../components/lost-found/useReturnFocus";
+import {
+  EmptyState,
+  ErrorState,
+  FilterBar,
+  FilterChips,
+  FormDialog,
+  InlineAlert,
+  PageBody,
+  PageHeader,
+  PageShell,
+  ResultsGrid,
+  ResultsGridSkeleton,
+  StatusBadge,
+} from "@/components/patterns";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-function today() {
-  return new Date().toISOString().split("T")[0];
-}
+const TYPE_OPTIONS = [
+  { value: "All", label: "All" },
+  { value: "Lost", label: "Lost" },
+  { value: "Found", label: "Found" },
+];
 
-function emptyFormState() {
-  return {
-    name: "",
-    roll: "",
-    contact: "",
-    item: "",
-    location: "",
-    date: today(),
-    description: "",
-  };
-}
+const STATUS_OPTIONS = [
+  { value: "", label: "Any status" },
+  { value: "OPEN", label: "Open" },
+  { value: "CLAIMED", label: "Claimed" },
+  { value: "RESOLVED", label: "Resolved" },
+];
 
-function ReportForm({
-  reportType,
-  icon,
-  title,
-  subtitle,
-  itemLabel,
-  itemPlaceholder,
-  locationLabel,
-  locationPlaceholder,
-  descriptionPlaceholder,
-  submitLabel,
-  onSubmitted,
-}) {
-  const [form, setForm] = useState(emptyFormState());
-  const [photoFile, setPhotoFile] = useState(null);
-  const [photoPreview, setPhotoPreview] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState(null);
+const caseLabel = (item) => `#${item.id} · ${item.item_name} (${item.location}), ${item.status.toLowerCase()}`;
 
-  const idPrefix = reportType.toLowerCase();
-
-  const updateField = (field) => (event) => {
-    setForm((prev) => ({ ...prev, [field]: event.target.value }));
-  };
-
-  const handlePhotoChange = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      setPhotoFile(file);
-      setPhotoPreview(URL.createObjectURL(file));
-    }
-  };
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setSubmitting(true);
-    setError(null);
-
-    const formData = new FormData();
-    formData.append("type", reportType);
-    formData.append("item_name", form.item);
-    formData.append("description", form.description);
-    formData.append("location", form.location);
-    formData.append("date", form.date);
-    formData.append("reporter_name", form.name);
-    formData.append("roll_number", form.roll);
-    formData.append("contact_number", form.contact);
-    if (photoFile) formData.append("photo", photoFile);
-
-    try {
-      await createReport(formData);
-      setSubmitted(true);
-      setForm(emptyFormState());
-      setPhotoFile(null);
-      setPhotoPreview(null);
-      onSubmitted();
-      setTimeout(() => setSubmitted(false), 4000);
-    } catch (err) {
-      setError(err.message || "Could not submit report. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
+function ItemCard({ report, onDelete }) {
+  const PlaceholderIcon = report.type === "LOST" ? PackageSearch : PackageCheck;
   return (
-    <div className="form-card">
-
-      <div className="form-heading">
-        <span className="form-icon">{icon}</span>
-
-        <div>
-          <h2>{title}</h2>
-          <p>{subtitle}</p>
-        </div>
-      </div>
-
-      <form onSubmit={handleSubmit}>
-
-        <div className="form-row">
-
-          <div className="form-group">
-            <label htmlFor={`${idPrefix}-name`}>Your Name</label>
-            <input
-              id={`${idPrefix}-name`}
-              type="text"
-              placeholder="Enter your name"
-              required
-              value={form.name}
-              onChange={updateField("name")}
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor={`${idPrefix}-roll`}>Roll Number</label>
-            <input
-              id={`${idPrefix}-roll`}
-              type="text"
-              placeholder="Enter your roll number"
-              required
-              value={form.roll}
-              onChange={updateField("roll")}
-            />
-          </div>
-
-        </div>
-
-        <div className="form-group">
-          <label htmlFor={`${idPrefix}-contact`}>Contact Number</label>
-          <input
-            id={`${idPrefix}-contact`}
-            type="tel"
-            placeholder="Enter your contact number"
-            pattern="[0-9]{10}"
-            title="Please enter a valid 10-digit contact number"
-            required
-            value={form.contact}
-            onChange={updateField("contact")}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor={`${idPrefix}-item`}>{itemLabel}</label>
-          <input
-            id={`${idPrefix}-item`}
-            type="text"
-            placeholder={itemPlaceholder}
-            required
-            value={form.item}
-            onChange={updateField("item")}
-          />
-        </div>
-
-        <div className="form-row">
-
-          <div className="form-group">
-            <label htmlFor={`${idPrefix}-location`}>{locationLabel}</label>
-            <input
-              id={`${idPrefix}-location`}
-              type="text"
-              placeholder={locationPlaceholder}
-              required
-              value={form.location}
-              onChange={updateField("location")}
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor={`${idPrefix}-date`}>Date</label>
-            <input
-              id={`${idPrefix}-date`}
-              type="date"
-              required
-              max={today()}
-              value={form.date}
-              onChange={updateField("date")}
-            />
-          </div>
-
-        </div>
-
-        <div className="form-group">
-          <label htmlFor={`${idPrefix}-description`}>Description</label>
-          <textarea
-            id={`${idPrefix}-description`}
-            rows="4"
-            placeholder={descriptionPlaceholder}
-            required
-            value={form.description}
-            onChange={updateField("description")}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor={`${idPrefix}-photo`}>Upload a Photo</label>
-
-          <input
-            id={`${idPrefix}-photo`}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            aria-describedby={`${idPrefix}-photo-hint`}
-            onChange={handlePhotoChange}
-          />
-
-          <small id={`${idPrefix}-photo-hint`} className="tt-meta">
-            JPEG, PNG, WEBP or GIF, up to 5 MB.
-          </small>
-
-          {photoPreview && (
-            <div className="image-preview">
-              <img src={photoPreview} alt={`${itemLabel} preview`} />
+    <li>
+      <Card as="article" className="relative flex h-full flex-col overflow-hidden transition-[box-shadow,border-color] hover:border-primary/40 hover:shadow-2">
+        <div className="relative aspect-[4/3] overflow-hidden bg-blush-100">
+          {report.photo ? (
+            <img src={photoUrl(report.photo)} alt={`Photo of ${report.item_name}`} loading="lazy" className="absolute inset-0 size-full object-cover" />
+          ) : (
+            <div className="grid size-full place-items-center text-primary">
+              <PlaceholderIcon aria-hidden="true" className="size-10" strokeWidth={1.5} />
             </div>
           )}
         </div>
-
-        <button
-          type="submit"
-          className="btn primary form-submit"
-          disabled={submitting}
-        >
-          {submitting ? "Submitting…" : submitLabel}
-        </button>
-
-        {submitted && (
-          <div className="success-message">
-            ✓ {title} submitted successfully!
+        <div className="flex flex-1 flex-col gap-3 p-5">
+          <CardTitle className="break-words">
+            <Link to={`/lost-found/${report.id}`} className="focus-ring rounded-chip after:absolute after:inset-0 hover:text-primary">
+              {report.item_name}
+            </Link>
+          </CardTitle>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-ink-600">
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <MapPin aria-hidden="true" className="size-4 shrink-0" />
+              <span className="break-words">{report.location}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
+              <time dateTime={report.date}>{formatReportDate(report.date)}</time>
+            </span>
+          </p>
+          {report.description && <p className="line-clamp-2 text-small text-ink-600">{report.description}</p>}
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+            <StatusBadge status={report.type} />
+            <StatusBadge status={report.status} />
+            {onDelete && (
+              <Button variant="ghost" size="sm" className="relative z-10 ml-auto text-danger" onClick={() => onDelete(report)}>
+                <Trash2 aria-hidden="true" />
+                Delete<span className="sr-only"> {report.item_name}</span>
+              </Button>
+            )}
           </div>
-        )}
-
-        {error && (
-          <div className="error-message">{error}</div>
-        )}
-
-      </form>
-
-    </div>
+        </div>
+      </Card>
+    </li>
   );
 }
 
@@ -255,6 +104,7 @@ function LostFound() {
   const [typeFilter, setTypeFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [reportOpen, setReportOpen] = useState(false);
 
   // Admin case-closing state
   const [allReports, setAllReports] = useState([]);
@@ -262,7 +112,14 @@ function LostFound() {
   const [selectedFoundId, setSelectedFoundId] = useState("");
   const [caseActionLoading, setCaseActionLoading] = useState(false);
   const [caseFeedback, setCaseFeedback] = useState(null);
+  const [confirmCloseDelete, setConfirmCloseDelete] = useState(false);
 
+  // Admin single-item delete
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState(null);
+
+  const focus = useReturnFocus();
   const reload = () => setRefreshKey((key) => key + 1);
 
   useEffect(() => {
@@ -277,19 +134,7 @@ function LostFound() {
 
   const handleCloseCase = async (deleteItems) => {
     if (!selectedLostId || !selectedFoundId) {
-      setCaseFeedback({
-        type: "error",
-        text: "Please select both a Lost item and a Found item to close the case.",
-      });
-      return;
-    }
-
-    if (
-      deleteItems &&
-      !window.confirm(
-        "Are you sure you want to close this case and permanently delete both items' information?"
-      )
-    ) {
+      setCaseFeedback("Select both a lost item and a found item to close the case.");
       return;
     }
 
@@ -301,46 +146,34 @@ function LostFound() {
         foundReportId: selectedFoundId,
         deleteItems,
       });
-      setCaseFeedback({ type: "success", text: res.message });
+      toast.success(res.message);
       if (deleteItems) {
         setSelectedLostId("");
         setSelectedFoundId("");
       }
+      setConfirmCloseDelete(false);
       reload();
     } catch (err) {
-      setCaseFeedback({
-        type: "error",
-        text: err.message || "Could not close the case.",
-      });
+      setConfirmCloseDelete(false);
+      setCaseFeedback(err.message || "Couldn't close the case. Try again.");
     } finally {
       setCaseActionLoading(false);
     }
   };
 
-  const handleDeleteCard = async (e, report) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (
-      !window.confirm(
-        `Delete "${report.item_name}" (${report.type}) permanently?`
-      )
-    ) {
-      return;
-    }
-
+  const handleDeleteCard = async () => {
+    const report = pendingDelete;
+    setDeleteBusy(true);
+    setDeleteError(null);
     try {
       await deleteReport(report.id);
-      setCaseFeedback({
-        type: "success",
-        text: `Deleted "${report.item_name}" from Lost & Found.`,
-      });
+      toast.success(`Deleted "${report.item_name}" from lost and found.`);
+      setPendingDelete(null);
       reload();
     } catch (err) {
-      setCaseFeedback({
-        type: "error",
-        text: err.message || "Could not delete item.",
-      });
+      setDeleteError(err.message || "Couldn't delete this item. Try again.");
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -351,296 +184,201 @@ function LostFound() {
 
       fetchReports({ type: typeFilter, search, status: statusFilter })
         .then(setReports)
-        .catch((err) => setError(err.message || "Could not load reports."))
+        .catch((err) => setError(err.message || "Couldn't load reports."))
         .finally(() => setLoading(false));
     }, 300);
 
     return () => clearTimeout(timeout);
   }, [search, typeFilter, statusFilter, refreshKey]);
 
+  const hasFilters = Boolean(search) || typeFilter !== "All" || Boolean(statusFilter);
+  const clearFilters = () => {
+    setSearch("");
+    setTypeFilter("All");
+    setStatusFilter("");
+  };
+  const reportButton = (variant = "primary") => (
+    <Button
+      variant={variant}
+      onClick={() => {
+        focus.remember();
+        setReportOpen(true);
+      }}
+    >
+      <Plus aria-hidden="true" />
+      Report an item
+    </Button>
+  );
+
   return (
-    <main>
+    <PageShell>
+      <PageHeader
+        eyebrow="Campus lost and found"
+        title="Lost something? Found something?"
+        description="Report lost and found items and help reunite them with their owners."
+        actions={reportButton()}
+      />
 
-      {/* PAGE HERO */}
-      <section className="page-hero">
-        <div className="container">
-
-          <span className="badge">
-            CAMPUS LOST & FOUND
-          </span>
-
-          <h1>
-            Lost something? Found something?
-          </h1>
-
-          <p>
-            Report lost and found items and help reunite them with their owners.
-          </p>
-
-        </div>
-      </section>
-
-
-      {/* FORMS */}
-      <section className="section">
-        <div className="container">
-
-          <div className="lost-found-grid">
-
-            <ReportForm
-              reportType="LOST"
-              icon="⌕"
-              title="Report a Lost Item"
-              subtitle="Tell us about something you've lost on campus."
-              itemLabel="Lost Item"
-              itemPlaceholder="e.g. Black Wallet, AirPods, ID Card"
-              locationLabel="Where was it lost?"
-              locationPlaceholder="e.g. Library, C Block, Student Centre"
-              descriptionPlaceholder="Describe the item and any identifying details..."
-              submitLabel="Report Lost Item"
-              onSubmitted={reload}
-            />
-
-            <ReportForm
-              reportType="FOUND"
-              icon="✦"
-              title="Report a Found Item"
-              subtitle="Help someone find what they have lost."
-              itemLabel="Found Item"
-              itemPlaceholder="e.g. Black Wallet, AirPods, ID Card"
-              locationLabel="Where was it found?"
-              locationPlaceholder="e.g. Library, C Block, Student Centre"
-              descriptionPlaceholder="Describe the item and where you found it..."
-              submitLabel="Report Found Item"
-              onSubmitted={reload}
-            />
-
-          </div>
-
-        </div>
-      </section>
-
-
-      {/* INVENTORY */}
-      <section className="section">
-        <div className="container">
-
-          <div className="section-heading">
-            <span className="badge">CAMPUS BOARD</span>
-            <h2>Browse reports</h2>
-            <p>Search existing lost and found reports from across campus.</p>
-          </div>
-
-          {isAdmin && (
-            <div className="dev-case-panel">
-              <div className="dev-case-header">
-                <div>
-                  <span className="dev-badge"> Admin Case Management</span>
-                  <h3>Match &amp; Close Lost/Found Case</h3>
-                  <p>
-                    Pair a matching Lost item and Found item to close the case, and delete
-                    their records once found and claimed.
-                  </p>
-                </div>
+      <PageBody>
+        {isAdmin && (
+          <Card as="section" aria-labelledby="case-heading">
+            <CardHeader>
+              <p className="eyebrow-text text-burgundy-700">Admin</p>
+              <CardTitle as="h2" id="case-heading">Match and close a case</CardTitle>
+              <CardDescription>
+                Pair a matching lost item and found item to close the case, and delete their records once the item is back with its owner.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-5">
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field label="Lost item">
+                  <Select value={selectedLostId} onValueChange={setSelectedLostId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a lost item" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {lostItemsForDev.map((item) => (
+                        <SelectItem key={item.id} value={String(item.id)}>{caseLabel(item)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field label="Found item">
+                  <Select value={selectedFoundId} onValueChange={setSelectedFoundId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a found item" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {foundItemsForDev.map((item) => (
+                        <SelectItem key={item.id} value={String(item.id)}>{caseLabel(item)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
               </div>
-
-              <div className="dev-case-grid">
-                <div className="form-group">
-                  <label htmlFor="dev-lost-select">Lost Item</label>
-                  <select
-                    id="dev-lost-select"
-                    value={selectedLostId}
-                    onChange={(e) => setSelectedLostId(e.target.value)}
-                  >
-                    <option value="">-- Select a Lost item --</option>
-                    {lostItemsForDev.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        #{item.id} · {item.item_name} ({item.location}) [{item.status}]
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="dev-found-select">Found Item</label>
-                  <select
-                    id="dev-found-select"
-                    value={selectedFoundId}
-                    onChange={(e) => setSelectedFoundId(e.target.value)}
-                  >
-                    <option value="">-- Select a Found item --</option>
-                    {foundItemsForDev.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        #{item.id} · {item.item_name} ({item.location}) [{item.status}]
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="dev-case-actions">
-                <button
-                  type="button"
-                  className="btn primary"
+              <div className="flex flex-wrap gap-3">
+                <Button
                   disabled={caseActionLoading || !selectedLostId || !selectedFoundId}
+                  loading={caseActionLoading && !confirmCloseDelete}
                   onClick={() => handleCloseCase(false)}
                 >
-                  Close Case (Mark Both Resolved)
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-danger"
+                  <Handshake aria-hidden="true" />
+                  Close case and mark both resolved
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="border-danger text-danger hover:bg-danger/8"
                   disabled={caseActionLoading || !selectedLostId || !selectedFoundId}
-                  onClick={() => handleCloseCase(true)}
+                  onClick={() => {
+                    focus.remember();
+                    setConfirmCloseDelete(true);
+                  }}
                 >
-                  Close Case &amp; Delete Both Items
-                </button>
+                  <Trash2 aria-hidden="true" />
+                  Close case and delete both items
+                </Button>
               </div>
+              {caseFeedback && <InlineAlert>{caseFeedback}</InlineAlert>}
+            </CardContent>
+          </Card>
+        )}
 
-              {caseFeedback && (
-                <div
-                  className={
-                    caseFeedback.type === "success"
-                      ? "success-message"
-                      : "error-message"
-                  }
-                >
-                  {caseFeedback.text}
-                </div>
-              )}
-            </div>
-          )}
+        <section aria-labelledby="reports-heading" className="flex flex-col gap-6">
+          <h2 id="reports-heading" className="font-display text-h3 font-semibold text-wine-900">Browse reports</h2>
 
-          <div className="lf-controls">
-
-            <div className="lf-search">
-              <label htmlFor="lf-search-input" className="visually-hidden">Search reports</label>
-              <input
-                id="lf-search-input"
-                type="search"
-                placeholder="Search item, description or location…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            <div className="lf-filters">
-              {["All", "Lost", "Found"].map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={`filter-btn ${typeFilter === item ? "active" : ""}`}
-                  aria-pressed={typeFilter === item}
-                  onClick={() => setTypeFilter(item)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-
-            <div className="lf-filters" aria-label="Filter by status">
-              {[
-                ["", "Any status"],
-                ["OPEN", "Open"],
-                ["CLAIMED", "Claimed"],
-                ["RESOLVED", "Resolved"],
-              ].map(([value, label]) => (
-                <button
-                  key={label}
-                  type="button"
-                  className={`filter-btn ${statusFilter === value ? "active" : ""}`}
-                  aria-pressed={statusFilter === value}
-                  onClick={() => setStatusFilter(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-          </div>
+          <FilterBar
+            search={{ value: search, onChange: setSearch, placeholder: "Search item, description or location", label: "Search reports" }}
+            count={loading || error ? undefined : reports.length}
+            countLabel="reports"
+            className="md:flex-col md:items-stretch lg:flex-row lg:items-center"
+          >
+            <FilterChips label="Filter by type" options={TYPE_OPTIONS} value={typeFilter} onChange={setTypeFilter} />
+            <FilterChips label="Filter by status" options={STATUS_OPTIONS} value={statusFilter} onChange={setStatusFilter} />
+          </FilterBar>
 
           {loading ? (
-
-            <div className="empty-state">
-              <h2>Loading reports…</h2>
-            </div>
-
+            <ResultsGridSkeleton label="Loading reports" />
           ) : error ? (
-
-            <div className="empty-state">
-              <h2>Something went wrong</h2>
+            <ErrorState title="Couldn't load reports" onRetry={reload}>
               <p>{error}</p>
-            </div>
-
+              <p>Check your connection and try again.</p>
+            </ErrorState>
           ) : reports.length > 0 ? (
-
-            <div className="lf-grid">
-
+            <ResultsGrid label="Lost and found reports">
               {reports.map((report) => (
-                <Link
-                  to={`/lost-found/${report.id}`}
-                  className="lf-card"
+                <ItemCard
                   key={report.id}
-                >
-
-                  {report.photo && (
-                    <div className="lf-card-photo">
-                      <img src={photoUrl(report.photo)} alt={report.item_name} />
-                    </div>
-                  )}
-
-                  <div className="lf-card-body">
-
-                    <div className="lf-card-top">
-                      <span className={`lf-badge lf-badge-${report.type.toLowerCase()}`}>
-                        {report.type}
-                      </span>
-
-                      <span className={`lf-status lf-status-${report.status.toLowerCase()}`}>
-                        {report.status}
-                      </span>
-                    </div>
-
-                    <h3>{report.item_name}</h3>
-                    <p>{report.description}</p>
-
-                    <div className="lf-card-meta">
-                      <span>📍 {report.location}</span>
-                      <span>📅 {report.date}</span>
-                    </div>
-
-                    {isAdmin && (
-                      <div className="lf-card-dev-actions">
-                        <button
-                          type="button"
-                          className="btn-danger-outline"
-                          onClick={(e) => handleDeleteCard(e, report)}
-                        >
-                          Delete Item
-                        </button>
-                      </div>
-                    )}
-
-                  </div>
-
-                </Link>
+                  report={report}
+                  onDelete={isAdmin ? (r) => {
+                    focus.remember();
+                    setDeleteError(null);
+                    setPendingDelete(r);
+                  } : undefined}
+                />
               ))}
-
-            </div>
-
+            </ResultsGrid>
+          ) : hasFilters ? (
+            <EmptyState
+              icon={SearchX}
+              headingLevel="h3"
+              title="No items match these filters"
+              action={
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Button variant="secondary" onClick={clearFilters}>Clear filters</Button>
+                  {reportButton("ghost")}
+                </div>
+              }
+            >
+              Clear the filters or report an item.
+            </EmptyState>
           ) : (
-
-            <div className="empty-state">
-              <h2>No reports found</h2>
-              <p>Try a different search or filter, or be the first to report something.</p>
-            </div>
-
+            <EmptyState icon={PackageSearch} headingLevel="h3" title="Nothing has been reported yet" action={reportButton("secondary")}>
+              Lost or found something on campus? Report it here so it can find its way back.
+            </EmptyState>
           )}
+        </section>
+      </PageBody>
 
-        </div>
-      </section>
+      <ReportDialog
+        open={reportOpen}
+        onOpenChange={(open) => {
+          setReportOpen(open);
+          if (!open) focus.restore();
+        }}
+        onSubmitted={reload}
+      />
 
-    </main>
+      <FormDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => {
+          if (open || deleteBusy) return;
+          setPendingDelete(null);
+          focus.restore();
+        }}
+        title={pendingDelete ? `Delete "${pendingDelete.item_name}"?` : "Delete item"}
+        description="This permanently removes the report and its photo. It can't be undone."
+        submitLabel="Delete item"
+        destructive
+        submitting={deleteBusy}
+        error={deleteError}
+        onSubmit={handleDeleteCard}
+      />
+
+      <FormDialog
+        open={confirmCloseDelete}
+        onOpenChange={(open) => {
+          if (open || caseActionLoading) return;
+          setConfirmCloseDelete(false);
+          focus.restore();
+        }}
+        title="Close the case and delete both items?"
+        description="Both reports and their photos are deleted permanently. It can't be undone."
+        submitLabel="Close case and delete"
+        destructive
+        submitting={caseActionLoading}
+        onSubmit={() => handleCloseCase(true)}
+      />
+    </PageShell>
   );
 }
 

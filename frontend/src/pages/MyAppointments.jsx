@@ -1,40 +1,38 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { cancelAppointment, fetchMyAppointments, withdrawAppointment } from "../api/booking";
+import { CalendarPlus, CalendarX2, CircleCheck, History } from "lucide-react";
+import { fetchMyAppointments } from "../api/booking";
+import { EmptyState, ErrorState, PageBody, PageHeader, PageShell } from "@/components/patterns";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AppointmentCard, AppointmentListSkeleton } from "@/components/appointments/AppointmentCard";
+import { ActionDialog } from "@/components/appointments/AppointmentDialogs";
+import { TABS, appointmentTab } from "@/components/appointments/appointments";
 
-function fmt(iso) {
-  return new Date(iso).toLocaleString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
+const bookLink = (
+  <Button asChild>
+    <Link to="/faculty">
+      <CalendarPlus aria-hidden="true" />
+      Book a meeting
+    </Link>
+  </Button>
+);
 
-const STATUS_LABELS = {
-  pending: "Pending",
-  reschedule_proposed: "Professor proposed a new time",
-  confirmed: "Confirmed",
-  declined: "Declined",
-  cancelled: "Cancelled",
-  expired: "Expired",
-  completed: "Completed",
-  no_show: "No-show",
-};
-
-const TABS = {
-  "action-needed": (a) => a.status === "reschedule_proposed",
-  upcoming: (a) => a.status === "pending" || a.status === "confirmed",
-  history: (a) => ["declined", "cancelled", "expired", "completed", "no_show"].includes(a.status),
+const EMPTY = {
+  "action-needed": { icon: CircleCheck, title: "You’re all caught up", body: "When a professor proposes a new time, it shows up here for you to answer." },
+  upcoming: { icon: CalendarX2, title: "No upcoming appointments", body: "Find a professor and pick a time that suits you.", action: bookLink },
+  history: { icon: History, title: "No past appointments yet", body: "Finished, cancelled and declined appointments appear here." },
 };
 
 function MyAppointments() {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [tab, setTab] = useState("action-needed");
+  const [chosenTab, setTab] = useState(null);
 
   function load() {
     setLoading(true);
+    setError(null);
     fetchMyAppointments()
       .then(setAppointments)
       .catch((err) => setError(err.message))
@@ -46,102 +44,84 @@ function MyAppointments() {
     return () => clearTimeout(timer);
   }, []);
 
-  async function handleWithdraw(id) {
-    try {
-      await withdrawAppointment(id);
-      load();
-    } catch (err) {
-      setError(err.message || "Could not withdraw.");
-    }
-  }
+  // Until the user picks a tab, open "Action needed" only when something needs an answer.
+  const tab = chosenTab ?? (appointments.some((a) => appointmentTab(a.status) === "action-needed") ? "action-needed" : "upcoming");
 
-  async function handleCancel(id) {
-    try {
-      await cancelAppointment(id);
-      load();
-    } catch (err) {
-      setError(err.message || "Could not cancel.");
+  function actionsFor(a) {
+    if (a.status === "reschedule_proposed") {
+      return (
+        <Button asChild size="sm">
+          <Link to={`/appointments/${a.id}`}>Respond</Link>
+        </Button>
+      );
     }
+    if (a.status === "pending") {
+      return <ActionDialog action="withdraw" appointment={a} onDone={load} trigger={<Button size="sm" variant="secondary">Withdraw</Button>} />;
+    }
+    if (a.status === "confirmed") {
+      return <ActionDialog action="cancel" appointment={a} onDone={load} trigger={<Button size="sm" variant="secondary">Cancel appointment</Button>} />;
+    }
+    return null;
   }
-
-  const filtered = appointments.filter(TABS[tab]);
 
   return (
-    <main>
-      <section className="page-hero">
-        <div className="container">
-          <span className="badge">MY APPOINTMENTS</span>
-          <h1>Your booked appointments.</h1>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="appointment-tabs" role="tablist">
-            <button
-              role="tab"
-              aria-selected={tab === "action-needed"}
-              className={`filter-btn ${tab === "action-needed" ? "active" : ""}`}
-              onClick={() => setTab("action-needed")}
-            >
-              Action needed
-            </button>
-            <button
-              role="tab"
-              aria-selected={tab === "upcoming"}
-              className={`filter-btn ${tab === "upcoming" ? "active" : ""}`}
-              onClick={() => setTab("upcoming")}
-            >
-              Upcoming
-            </button>
-            <button
-              role="tab"
-              aria-selected={tab === "history"}
-              className={`filter-btn ${tab === "history" ? "active" : ""}`}
-              onClick={() => setTab("history")}
-            >
-              History
-            </button>
-          </div>
-
-          {loading && <p>Loading…</p>}
-          {error && <p className="admin-error" role="alert">{error}</p>}
-          {!loading && filtered.length === 0 && <p>Nothing here.</p>}
-
-          <div className="admin-list">
-            {filtered.map((a) => (
-              <div className="admin-list-row" key={a.id}>
-                <div>
-                  <strong>
-                    <Link to={`/appointments/${a.id}`}>{a.professor_name || `Professor #${a.professor_id}`}</Link>
-                  </strong>
-                  <span> — {fmt(a.start_at)}</span>
-                  <div className="tt-meta">{a.purpose}</div>
-                  <span className={`lf-status lf-status-${a.status}`}>{STATUS_LABELS[a.status] || a.status}</span>
-                </div>
-                <div className="admin-list-row-actions">
-                  {a.status === "reschedule_proposed" && (
-                    <Link to={`/appointments/${a.id}`} className="btn primary">
-                      Respond
-                    </Link>
+    <PageShell>
+      <PageHeader
+        title="My appointments"
+        description="Follow your requests to professors, answer proposed times and look back at past meetings."
+        actions={bookLink}
+      />
+      <PageBody>
+        {error ? (
+          <ErrorState title="Couldn’t load your appointments" onRetry={load}>
+            Check your connection and try again.
+          </ErrorState>
+        ) : (
+          <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-6">
+            <div className="-mx-1 overflow-x-auto px-1 py-1">
+              <TabsList aria-label="Appointments">
+                {TABS.map((t) => {
+                  const count = appointments.filter((a) => appointmentTab(a.status) === t.value).length;
+                  return (
+                    <TabsTrigger key={t.value} value={t.value}>
+                      {t.label}
+                      {!loading && <span className="tabular-nums text-ink-600">{count}</span>}
+                    </TabsTrigger>
+                  );
+                })}
+              </TabsList>
+            </div>
+            {TABS.map((t) => {
+              const items = appointments.filter((a) => appointmentTab(a.status) === t.value);
+              const empty = EMPTY[t.value];
+              return (
+                <TabsContent key={t.value} value={t.value}>
+                  {loading ? (
+                    <AppointmentListSkeleton />
+                  ) : items.length === 0 ? (
+                    <EmptyState icon={empty.icon} title={empty.title} action={empty.action} headingLevel="h2" className="border border-border bg-white">
+                      {empty.body}
+                    </EmptyState>
+                  ) : (
+                    <ul aria-label={t.label} className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
+                      {items.map((a) => (
+                        <AppointmentCard
+                          key={a.id}
+                          appointment={a}
+                          person={a.professor_name || `Professor #${a.professor_id}`}
+                          statusLabel={a.status === "reschedule_proposed" ? "New time proposed" : undefined}
+                          actions={actionsFor(a)}
+                        />
+                      ))}
+                    </ul>
                   )}
-                  {a.status === "pending" && (
-                    <button type="button" className="btn secondary" onClick={() => handleWithdraw(a.id)}>
-                      Withdraw
-                    </button>
-                  )}
-                  {a.status === "confirmed" && (
-                    <button type="button" className="btn secondary" onClick={() => handleCancel(a.id)}>
-                      Cancel
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </main>
+                </TabsContent>
+              );
+            })}
+          </Tabs>
+        )}
+      </PageBody>
+    </PageShell>
   );
 }
 

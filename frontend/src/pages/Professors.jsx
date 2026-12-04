@@ -1,27 +1,30 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { Building2, MapPin, SearchX } from "lucide-react";
 import { fetchDepartments, fetchProfessors, PROFESSORS_PAGE_SIZE } from "../api/professors";
-import Pagination from "../components/Pagination";
-
-function initialsFor(name) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
+import { fetchAllLocations } from "../api/campus";
+import { findLocation } from "../utils/rooms";
+import { DESIGNATIONS, designationGroup } from "../components/faculty/designation";
+import { EmptyState, ErrorState, FilterBar, PageBody, PageHeader, PageShell, Pager, ResultsGrid, ResultsGridSkeleton } from "@/components/patterns";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 function Professors() {
-  const [search, setSearch] = useState("");
+  // ?search= prefills the box (timetable cards link here with the faculty name).
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(() => params.get("search") || "");
   const [department, setDepartment] = useState("All");
+  const [designation, setDesignation] = useState("all");
   const [departments, setDepartments] = useState(["All"]);
+  const [locations, setLocations] = useState([]);
   const [professors, setProfessors] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     fetchDepartments()
@@ -29,6 +32,7 @@ function Professors() {
       .catch(() => {
         // Department list is a secondary enhancement; keep default "All" only.
       });
+    fetchAllLocations().then(setLocations).catch(() => {}); // map links are a bonus
   }, []);
 
   useEffect(() => {
@@ -41,217 +45,147 @@ function Professors() {
           setProfessors(data.items);
           setTotal(data.total);
         })
-        .catch(() => setError("Could not load professors. Please try again."))
+        .catch(() => setError("Couldn't load professors. Check your connection and try again."))
         .finally(() => setLoading(false));
     }, 300);
 
     return () => clearTimeout(timeout);
-  }, [search, department, page]);
+  }, [search, department, page, reload]);
 
   const pageCount = Math.max(1, Math.ceil(total / PROFESSORS_PAGE_SIZE));
+  // shortcut: the API has no designation filter, so this narrows the loaded page only; add a server param if users need it across pages.
+  const visible = designation === "all" ? professors : professors.filter((p) => designationGroup(p.designation) === designation);
+  const filtered = search || department !== "All" || designation !== "all";
+
+  function clearFilters() {
+    setSearch("");
+    setDepartment("All");
+    setDesignation("all");
+    setPage(1);
+  }
+
+  let count = "";
+  if (!loading && !error) count = designation === "all" ? total : `${visible.length} of ${professors.length} on this page`;
 
   return (
-    <main>
-
-      {/* PAGE HERO */}
-      <section className="page-hero">
-        <div className="container">
-          <span className="badge">FACULTY DIRECTORY</span>
-
-          <h1>Find your professor.</h1>
-
-          <p>
-            Search faculty members, departments, subjects and
-            cabin locations across campus.
-          </p>
-        </div>
-      </section>
-
-      {/* SEARCH & FILTER */}
-      <section className="section professors-section">
-        <div className="container">
-
-          <div className="professor-controls">
-
-            <div className="professor-search">
-              <span className="search-icon">⌕</span>
-
-              <input
-                type="text"
-                placeholder="Search professors, departments or subjects..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-
-            <div className="professor-filter">
-              <select
-                value={department}
-                onChange={(e) => {
-                  setDepartment(e.target.value);
-                  setPage(1);
-                }}
-              >
+    <PageShell>
+      <PageHeader title="Faculty directory" description="Find a professor, see their cabin and book a meeting." />
+      <PageBody>
+        <div className="flex flex-col gap-2">
+          <FilterBar
+            search={{
+              value: search,
+              onChange: (value) => {
+                setSearch(value);
+                setPage(1);
+              },
+              placeholder: "Name, department or subject",
+              label: "Search faculty",
+            }}
+            count={count}
+            countLabel="professors"
+          >
+            <Select
+              value={department}
+              onValueChange={(value) => {
+                setDepartment(value);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger aria-label="Department" className="md:w-56">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
                 {departments.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
+                  <SelectItem key={item} value={item}>
+                    {item === "All" ? "All departments" : item}
+                  </SelectItem>
                 ))}
-              </select>
-            </div>
-
-          </div>
-
-          {/* RESULTS COUNT */}
-          {!loading && !error && (
-            <div className="professor-results">
-              <span>
-                {total} professor
-                {total !== 1 ? "s" : ""} found
-              </span>
-            </div>
-          )}
-
-          {/* PROFESSOR CARDS */}
-          {loading ? (
-
-            <div className="professor-empty">
-              <h2>Loading professors…</h2>
-            </div>
-
-          ) : error ? (
-
-            <div className="professor-empty">
-              <div className="empty-icon">⌕</div>
-              <h2>Something went wrong</h2>
-              <p>{error}</p>
-            </div>
-
-          ) : professors.length > 0 ? (
-
-            <div className="professor-grid">
-
-              {professors.map((professor) => (
-
-                <Link
-                  to={`/faculty/${professor.id}`}
-                  className="professor-card"
-                  key={professor.id}
-                >
-
-                  <div className="professor-top">
-
-                    <div className="professor-avatar">
-                      {initialsFor(professor.name)}
-                    </div>
-
-                    <div className="professor-title">
-
-                      <h2>{professor.name}</h2>
-
-                      <span>
-                        {professor.designation}
-                      </span>
-
-                    </div>
-
-                  </div>
-
-                  <div className="professor-department">
-                    {professor.department}
-                  </div>
-
-                  <div className="professor-details">
-
-                    {professor.official_email && (
-                      <div className="professor-detail">
-                        <span className="detail-icon">
-                          ✉
-                        </span>
-
-                        <div>
-                          <small>Email</small>
-                          <strong>
-                            {professor.official_email}
-                          </strong>
-                        </div>
-                      </div>
-                    )}
-
-                    {professor.cabin && (
-                      <div className="professor-detail">
-                        <span className="detail-icon">
-                          +
-                        </span>
-
-                        <div>
-                          <small>Cabin</small>
-                          <strong>
-                            {professor.cabin}
-                          </strong>
-                        </div>
-                      </div>
-                    )}
-
-                    {professor.subjects && (
-                      <div className="professor-detail">
-                        <span className="detail-icon">
-                          ◈
-                        </span>
-
-                        <div>
-                          <small>Subjects</small>
-                          <strong>
-                            {professor.subjects}
-                          </strong>
-                        </div>
-                      </div>
-                    )}
-
-                  </div>
-
-                  <div className="professor-direction-btn">
-                    View Profile →
-                  </div>
-
-                </Link>
-
-              ))}
-
-            </div>
-
-          ) : null}
-
-          {!loading && !error && professors.length > 0 && (
-            <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
-          )}
-
-          {!loading && !error && professors.length === 0 && (
-
-            <div className="professor-empty">
-
-              <div className="empty-icon">
-                ⌕
-              </div>
-
-              <h2>No professors found</h2>
-
-              <p>
-                Try a different professor name,
-                department or subject.
-              </p>
-
-            </div>
-
-          )}
-
+              </SelectContent>
+            </Select>
+            <Select value={designation} onValueChange={setDesignation}>
+              <SelectTrigger aria-label="Designation" className="md:w-52">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DESIGNATIONS.map((d) => (
+                  <SelectItem key={d.value} value={d.value}>
+                    {d.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FilterBar>
+          {designation !== "all" && <p className="px-1 text-small text-ink-600">Designation narrows the professors on this page only.</p>}
         </div>
-      </section>
 
-    </main>
+        {loading ? (
+          <ResultsGridSkeleton label="Loading professors" />
+        ) : error ? (
+          <ErrorState title="Couldn't load professors" onRetry={() => setReload((r) => r + 1)}>
+            Check your connection and try again.
+          </ErrorState>
+        ) : visible.length === 0 ? (
+          <EmptyState
+            icon={SearchX}
+            headingLevel="h2"
+            title="No professors found"
+            className="rounded-card border border-border bg-white"
+            action={filtered && <Button variant="secondary" onClick={clearFilters}>Clear filters</Button>}
+          >
+            {filtered ? "No one matches these filters. Try another name or clear the filters." : "The directory is empty for now."}
+          </EmptyState>
+        ) : (
+          <ResultsGrid label="Professors">
+            {visible.map((professor) => {
+              const cabinLocation = findLocation(locations, professor.cabin);
+              return (
+                <li key={professor.id}>
+                  <Card className="relative flex h-full flex-col gap-4 p-6 transition-[box-shadow,border-color] hover:border-primary/40 hover:shadow-2">
+                    <div className="flex items-start gap-4">
+                      <Avatar name={professor.name} className="size-12" />
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <h2 className="font-display text-lead font-semibold break-words text-wine-900">
+                          <Link
+                            to={`/faculty/${professor.id}`}
+                            className="focus-ring rounded-chip underline-offset-4 after:absolute after:inset-0 after:rounded-card hover:text-primary hover:underline"
+                          >
+                            {professor.name}
+                          </Link>
+                        </h2>
+                        <p className="text-small break-words text-ink-600">{professor.designation}</p>
+                      </div>
+                    </div>
+                    <p className="flex items-start gap-2 text-small text-ink-600">
+                      <Building2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+                      <span className="min-w-0 break-words">{professor.department}</span>
+                    </p>
+                    {professor.cabin &&
+                      (cabinLocation ? (
+                        <Link
+                          to={`/map?code=${cabinLocation.code}`}
+                          className="focus-ring relative z-10 -my-2 inline-flex min-h-11 items-center gap-2 self-start rounded-chip text-small font-medium text-primary underline-offset-4 hover:underline"
+                        >
+                          <MapPin aria-hidden="true" className="size-4 shrink-0" />
+                          Cabin {professor.cabin}
+                          <span className="sr-only">, view on campus map</span>
+                        </Link>
+                      ) : (
+                        <p className="flex items-center gap-2 text-small text-ink-600">
+                          <MapPin aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                          Cabin {professor.cabin}
+                        </p>
+                      ))}
+                  </Card>
+                </li>
+              );
+            })}
+          </ResultsGrid>
+        )}
+
+        {!loading && !error && <Pager page={page} pageCount={pageCount} onPageChange={setPage} />}
+      </PageBody>
+    </PageShell>
   );
 }
 

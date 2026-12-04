@@ -2,6 +2,30 @@
 
 _Last updated: 2026-12-04. This document reflects what was actually run and observed, not assumptions._
 
+## Session handoff (2026-12-04): Phase 5 blitz, every page on the new design system
+
+Uncommitted on `simar` (the `demo-safe` tag is the fallback). The backend is unchanged.
+
+### Done
+- **Booking:** `components/booking/` holds `SlotPicker` (next available, 14-day strip, Morning/Afternoon/Evening chips, clash markers, radio and multi-select modes) and `BookingCard` (summary step; sticky on desktop, bottom sheet on mobile; a not-bookable card). Tests: `slots.test.js`.
+- **Shared patterns:** `components/patterns/` (PageShell, PageHeader, FilterBar, ResultsGrid, ErrorState, InlineAlert, DetailLayout, DataTable and Pager, FormDialog, StatusBadge, Timeline, StatTile). The contract is in `docs/UI_PAGE_PATTERNS.md`; ownership is in `docs/UI_BLITZ_OWNERSHIP.md`.
+- **Migrated:** every page: Timetable, Faculty directory and profile, My appointments, appointment detail, Requests and Availability, Calendar, Map, Societies and detail, Lost & Found and detail, Admin (all tabs), Profile, Set password, plus a new 404 page and an error boundary.
+- **Retired:** GroupCombobox, BookingWidget, SlotPickerModal and Pagination were deleted. `App.css` went from 5,503 to about 30 lines (element base rules only). A full-page pixel compare on 22 routes × 2 widths was identical apart from measured noise.
+- **Checks:**
+  - Frontend: 36 tests pass, lint has 0 errors, the build passes and the collision check is OK.
+  - Backend: fast suite 256 passed and 1 failed. The failure, `test_admin_user_list_is_admin_only`, is flaky: it passes alone, and no backend code changed.
+  - E2E in a real browser, with a throwaway student that was deleted afterwards: book, faculty proposes 2 times, student accepts, then cancels.
+  - axe is 0 on every page as checked by each agent at 375/768/1280. Screenshots are in `docs/screenshots/blitz/`.
+
+### Open questions and known issues
+- Availability windows are read as UTC by the backend (`services/booking.py`: `tzinfo=timezone.utc`). Students see the window "18:00-19:00" as 11:30 PM IST. Fixing it is a backend change.
+- No "Bookable online" badge in the directory: the list API has no field for it.
+- Designation filter is client-side, within the loaded page only.
+- Lighthouse and a final full-route axe sweep were not run (skipped for time).
+
+### Exact next step
+Review and commit. Then fix the UTC availability bug in the backend.
+
 ## Session handoff (2026-12-04): Phase 5 stage 1, UI audit and foundation
 
 Phase 5 stage 1 is uncommitted on `simar`, with nothing staged; the user commits. The backend is untouched. Stage 1 is the foundation plus three rebuilt surfaces: login and register, Home, and the navbar and footer. Every other page is still on the old CSS, now inside the new shell.

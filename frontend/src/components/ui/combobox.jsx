@@ -32,6 +32,7 @@ function Combobox({
   errorText = "Could not load results.",
   listLabel = "Results",
   allowFreeText = true,
+  openOnEmpty = false,
   disabled,
   className,
   ...inputProps
@@ -54,7 +55,8 @@ function Combobox({
     if (active >= 0) document.getElementById(optionId(active))?.scrollIntoView({ block: "nearest" });
   });
 
-  const wanted = open && value.trim() !== "";
+  // `openOnEmpty`: show the list with no text typed (e.g. a year filter alone narrows the options).
+  const wanted = open && (openOnEmpty || value.trim() !== "");
   const showPopup = wanted && status !== "idle";
   const showList = showPopup && options.length > 0;
 

@@ -1,12 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { SearchX } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DetailLayout, EmptyState, ErrorState, FilterBar, PageHeader, PageShell } from "@/components/patterns";
+import {
+  LOCATION_META,
+  LocationDetail,
+  LocationDetailSkeleton,
+  LocationList,
+  LocationListSkeleton,
+  MapCanvas,
+  hasPin,
+} from "@/components/map/locations";
 import campusMapImage from "../assets/campus-map.png";
 import { LOCATION_CATEGORIES, fetchAllLocations } from "../api/campus";
 
 function matches(location, text) {
   const needle = text.trim().toLowerCase();
   if (!needle) return true;
-  return [location.name, location.code, location.description].some((v) => v && v.toLowerCase().includes(needle));
+  return [location.name, location.code, location.category, location.description].some((v) => v && v.toLowerCase().includes(needle));
 }
 
 function CampusMap() {
@@ -19,14 +33,23 @@ function CampusMap() {
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reload, setReload] = useState(0);
   const pinRef = useRef(null);
 
   useEffect(() => {
     fetchAllLocations()
-      .then(setLocations)
+      .then((items) => {
+        setLocations(items);
+        setError(null);
+      })
       .catch((err) => setError(err.message || "Could not load locations."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [reload]);
+
+  function retry() {
+    setLoading(true);
+    setReload((n) => n + 1);
+  }
 
   function update(changes) {
     const next = new URLSearchParams(params);
@@ -41,120 +64,84 @@ function CampusMap() {
   const selected =
     locations.find((l) => l.id === selectedId) || (code && locations.find((l) => l.code === code.toUpperCase())) || null;
   const visible = locations.filter((l) => (category === "All" || l.category === category) && matches(l, search));
-  const hasPin = selected && selected.map_x !== null && selected.map_y !== null;
+  // The selected pin stays on the map even when the filters hide it from the list.
+  const pins = visible.filter(hasPin);
+  if (selected && hasPin(selected) && !pins.includes(selected)) pins.push(selected);
+  const select = (id) => update({ id, code: null });
 
-  // On phones the map scrolls sideways; bring the pin into view when the selection changes.
+  // On phones the map sits above the list; bring the pin into view when the selection changes.
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     pinRef.current?.scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" });
   }, [selected?.id]);
 
   return (
-    <main>
-      <section className="page-hero">
-        <div className="container">
-          <span className="badge">CAMPUS NAVIGATION</span>
-          <h1>Explore your campus.</h1>
-          <p>Find buildings, classrooms, labs, hostels and facilities.</p>
-        </div>
-      </section>
+    <PageShell>
+      <PageHeader title="Campus map" description="Find buildings, classrooms, labs, hostels and facilities across campus." />
 
-      <section className="section campus-map-section">
-        <div className="container">
-          <div className="lf-controls">
-            <div className="lf-search">
-              <label htmlFor="map-search" className="visually-hidden">Search locations</label>
-              <input
-                id="map-search"
-                type="search"
-                placeholder="Search a building, room code or hostel…"
-                value={search}
-                onChange={(e) => update({ q: e.target.value })}
-              />
-            </div>
-            <div className="lf-filters">
-              {["All", ...LOCATION_CATEGORIES].map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className={`filter-btn ${category === c ? "active" : ""}`}
-                  aria-pressed={category === c}
-                  onClick={() => update({ category: c })}
-                >
-                  {c === "All" ? "All" : c.charAt(0).toUpperCase() + c.slice(1)}
-                </button>
+      <div className="page-container mb-8">
+        <FilterBar
+          search={{ value: search, onChange: (v) => update({ q: v }), placeholder: "Search a building, code or type", label: "Search locations" }}
+          count={loading || error ? undefined : visible.length}
+          countLabel="locations"
+        >
+          <Select value={category} onValueChange={(v) => update({ category: v })}>
+            <SelectTrigger aria-label="Category" className="md:w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="All">All categories</SelectItem>
+              {LOCATION_CATEGORIES.map((c) => (
+                <SelectItem key={c} value={c}>{LOCATION_META[c]?.label || c}</SelectItem>
               ))}
-            </div>
-          </div>
+            </SelectContent>
+          </Select>
+        </FilterBar>
+      </div>
 
-          <div className="map-layout">
-            <div className="real-campus-map map-image-wrap">
-              {/* Pin percentages resolve against this inner box, which is exactly the image size. */}
-              <div className="map-image-inner">
-                <img src={campusMapImage} alt="Campus map of Thapar Institute" width="4655" height="2246" />
-                {hasPin && (
-                  <span
-                    ref={pinRef}
-                    className="map-pin"
-                    style={{ left: `${selected.map_x}%`, top: `${selected.map_y}%` }}
-                    aria-hidden="true"
-                  />
-                )}
-              </div>
-            </div>
-
-            <div className="location-panel campus-location-panel" aria-live="polite">
-              {selected ? (
-                <>
-                  <span className="society-category">{selected.category}</span>
-                  <h2>{selected.name}</h2>
-                  {selected.code && (
-                    <p className="location-type">
-                      Rooms and cabins with code <strong>{selected.code}</strong> are in this building.
-                    </p>
-                  )}
-                  {selected.description && <p>{selected.description}</p>}
-                  <p className="tt-meta">{hasPin ? "Marked with a pin on the map." : "Not marked on the map image yet."}</p>
-                </>
-              ) : (
-                <p>Select a location to see it on the map.</p>
-              )}
-            </div>
-          </div>
-
-          {error && <p className="admin-error" role="alert">{error}</p>}
-          {loading ? (
-            <p>Loading locations…</p>
-          ) : visible.length === 0 ? (
-            <div className="empty-state">
-              <h2>No locations found</h2>
-              <p>Try another search or category.</p>
-            </div>
+      <DetailLayout
+        main={
+          <Card as="section" aria-label="Map" className="p-2 md:p-3">
+            <MapCanvas image={campusMapImage} pins={pins} selectedId={selected?.id} onSelect={select} selectedRef={pinRef} />
+          </Card>
+        }
+        side={
+          error ? (
+            <ErrorState title="Couldn't load locations" onRetry={retry}>
+              Check your connection and try again.
+            </ErrorState>
           ) : (
-            <div className="location-grid">
-              {visible.map((location) => (
-                <button
-                  type="button"
-                  key={location.id}
-                  className={`location-card ${selected?.id === location.id ? "selected" : ""}`}
-                  aria-pressed={selected?.id === location.id}
-                  onClick={() => update({ id: location.id, code: null })}
-                >
-                  <span className="location-card-icon" aria-hidden="true">+</span>
-                  <span>
-                    <strong>{location.name}</strong>
-                    <small>
-                      {location.category}
-                      {location.code ? ` · ${location.code}` : ""}
-                    </small>
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-    </main>
+            <>
+              {loading ? <LocationDetailSkeleton /> : <LocationDetail location={selected} />}
+              <Card as="section" aria-labelledby="map-results">
+                <CardHeader className="pb-3">
+                  <CardTitle as="h2" id="map-results" className="text-lead">Locations</CardTitle>
+                </CardHeader>
+                <CardContent className="max-h-[26rem] overflow-y-auto px-3 pt-0 pb-3">
+                  {loading ? (
+                    <LocationListSkeleton />
+                  ) : visible.length === 0 ? (
+                    <EmptyState
+                      icon={SearchX}
+                      title="No locations found"
+                      action={
+                        <Button variant="secondary" size="sm" onClick={() => update({ q: null, category: null })}>
+                          Clear filters
+                        </Button>
+                      }
+                    >
+                      Nothing matches this search. Try a building name, a room code such as LT or a category.
+                    </EmptyState>
+                  ) : (
+                    <LocationList locations={visible} selectedId={selected?.id} onSelect={select} />
+                  )}
+                </CardContent>
+              </Card>
+            </>
+          )
+        }
+      />
+    </PageShell>
   );
 }
 

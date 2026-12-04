@@ -5,7 +5,7 @@ import { Toaster as Sonner } from "sonner";
 function Toaster(props) {
   return (
     <Sonner
-      className="ui"
+      className="ui print:hidden"
       position="bottom-right"
       closeButton
       icons={{

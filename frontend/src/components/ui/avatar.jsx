@@ -2,7 +2,8 @@ import { Avatar as AvatarPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 function initials(name = "") {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+  // Words only: "(ASHRAE)" or "Dr." must not contribute punctuation or titles.
+  const parts = name.replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/^\s*(dr|prof|mr|ms|mrs)\s+/i, "").trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] || "") + (parts.length > 1 ? parts.at(-1)[0] : "")).toUpperCase() || "?";
 }
 

@@ -24,10 +24,27 @@
 @source "../components/Footer.jsx";
 @source "../components/NotificationBell.jsx";
 @source "../components/Dashboard.jsx";
-@source "../pages/Login.jsx";
-@source "../pages/Home.jsx";
 @source "../dev";
 @source "../App.jsx";
+@source "../components/booking";
+/* Phase 5 blitz: every remaining page and component (see docs/UI_BLITZ_OWNERSHIP.md). */
+@source "../components/patterns";
+@source "../pages";
+@source "../components/faculty";
+@source "../components/timetable";
+@source "../components/appointments";
+@source "../components/calendar";
+@source "../components/map";
+@source "../components/societies";
+@source "../components/lost-found";
+@source "../components/admin";
+@source "../components/account";
+@source "../components/AvailabilityManager.jsx";
+@source "../components/AdminAppointmentsPanel.jsx";
+@source "../components/AdminResourcePanel.jsx";
+@source "../components/AdminUsersPanel.jsx";
+@source "../components/FacultyAccountForms.jsx";
+@source "../components/TimetableAdminPanel.jsx";
 /* Never generate utilities that share a name with a legacy class (checked by
    scripts/check-css-collisions.mjs). */
 @source not inline("container");

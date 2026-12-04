@@ -1,63 +1,44 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { CalendarDays, CalendarX2, ChevronLeft, ChevronRight, Download, Image, List } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { EmptyState, ErrorState, FilterChips, PageBody, PageHeader, PageShell } from "@/components/patterns";
 import academicCalendar from "../assets/academic-calendar.jpg";
 import { EVENT_CATEGORIES, downloadIcs, fetchEvents } from "../api/campus";
-import { formatDateRange, isoDate, parseIsoDate } from "../utils/dates";
+import { isoDate, parseIsoDate } from "../utils/dates";
+import { CATEGORY_META } from "@/components/calendar/categories";
+import { MonthGrid, MonthGridSkeleton } from "@/components/calendar/MonthGrid";
+import { EventList, EventListSkeleton, GroupedEventList } from "@/components/calendar/EventList";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const monthLabel = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
+
+const VIEWS = [
+  ["month", "Month", CalendarDays],
+  ["list", "List", List],
+  ["image", "Official image", Image],
+];
+
+const CATEGORY_OPTIONS = [
+  { value: "All", label: "All" },
+  ...EVENT_CATEGORIES.map((c) => {
+    const { label, Icon } = CATEGORY_META[c];
+    return {
+      value: c,
+      label: (
+        <span className="inline-flex items-center gap-2">
+          <Icon aria-hidden="true" className="size-4" />
+          {label}
+        </span>
+      ),
+    };
+  }),
+];
 
 function shiftMonth(ym, delta) {
   const [y, m] = ym.split("-").map(Number);
   return isoDate(new Date(y, m - 1 + delta, 1)).slice(0, 7);
-}
-
-function EventList({ events, emptyText }) {
-  if (events.length === 0) return <div className="empty-state"><p>{emptyText}</p></div>;
-  return (
-    <ul className="cal-list">
-      {events.map((e) => (
-        <li key={e.id} className="cal-list-item">
-          <span className={`cal-cat cal-cat-${e.category}`}>{e.category}</span>
-          <div>
-            <strong>{e.title}</strong>
-            <span className="tt-meta">{formatDateRange(e.start_date, e.end_date)}</span>
-            {e.description && <p className="tt-meta">{e.description}</p>}
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function MonthGrid({ month, events }) {
-  const [y, m] = month.split("-").map(Number);
-  const daysInMonth = new Date(y, m, 0).getDate();
-  const leadingBlanks = (new Date(y, m - 1, 1).getDay() + 6) % 7; // Monday-first
-  const today = isoDate(new Date());
-
-  return (
-    <div className="cal-grid" role="grid" aria-label={monthLabel.format(new Date(y, m - 1, 1))}>
-      {WEEKDAYS.map((d) => (
-        <div key={d} className="cal-grid-head" role="columnheader">{d}</div>
-      ))}
-      {Array.from({ length: leadingBlanks }, (_, i) => <div key={`b${i}`} className="cal-day cal-day-blank" />)}
-      {Array.from({ length: daysInMonth }, (_, i) => {
-        const day = isoDate(new Date(y, m - 1, i + 1));
-        const dayEvents = events.filter((e) => e.start_date <= day && e.end_date >= day);
-        return (
-          <div key={day} className={`cal-day ${day === today ? "cal-day-today" : ""}`} role="gridcell">
-            <span className="cal-day-num">{i + 1}</span>
-            {dayEvents.map((e) => (
-              <span key={e.id} className={`cal-chip cal-cat-${e.category}`} title={`${e.title} (${e.category})`}>
-                {e.title}
-              </span>
-            ))}
-          </div>
-        );
-      })}
-    </div>
-  );
 }
 
 function Calendar() {
@@ -69,6 +50,7 @@ function Calendar() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reload, setReload] = useState(0);
 
   function update(changes) {
     const next = new URLSearchParams(params);
@@ -100,106 +82,119 @@ function Calendar() {
     };
     // range is derived from view + month
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, month, category]);
+  }, [view, month, category, reload]);
 
+  // The backend export stays the source of truth (same range and category as the view).
   async function handleExport() {
     try {
       await downloadIcs({ ...range, category });
+      toast.success("Calendar downloaded");
     } catch (err) {
-      setError(err.message);
+      toast.error(err.message || "Couldn’t download the calendar. Try again.");
     }
   }
 
-  return (
-    <main>
-      <section className="page-hero">
-        <div className="container">
-          <span className="badge">ACADEMIC CALENDAR</span>
-          <h1>Stay on schedule.</h1>
-          <p>Exams, holidays, breaks and key academic dates for the semester.</p>
-        </div>
-      </section>
+  const currentMonthLabel = monthLabel.format(parseIsoDate(`${month}-01`));
 
-      <section className="section academic-calendar-section">
-        <div className="container">
-          <div className="calendar-page-header">
-            <div>
-              <span className="badge">ODD SEMESTER 2026-27</span>
-              <h2>Academic Calendar</h2>
-            </div>
-            <div className="calendar-actions">
-              {[
-                ["month", "Month"],
-                ["list", "Upcoming"],
-                ["image", "Official image"],
-              ].map(([key, label]) => (
-                <button
+  return (
+    <PageShell>
+      <PageHeader
+        eyebrow="Odd semester 2026-27"
+        title="Academic calendar"
+        description="Exams, holidays, breaks and key academic dates for the semester."
+        actions={
+          <>
+            <div role="group" aria-label="Calendar view" className="flex flex-wrap gap-2">
+              {VIEWS.map(([key, label, Icon]) => (
+                <Button
                   key={key}
-                  type="button"
-                  className={`calendar-view-btn ${view === key ? "active" : ""}`}
+                  size="sm"
+                  variant={view === key ? "primary" : "secondary"}
                   aria-pressed={view === key}
                   onClick={() => update({ view: key })}
                 >
+                  <Icon aria-hidden="true" />
                   {label}
-                </button>
+                </Button>
               ))}
-              {view !== "image" && (
-                <button type="button" className="btn secondary" onClick={handleExport}>
-                  Export .ics
-                </button>
-              )}
             </div>
-          </div>
+            {view !== "image" && (
+              <Button size="sm" variant="secondary" onClick={handleExport} disabled={loading || !!error || events.length === 0}>
+                <Download aria-hidden="true" />
+                Download .ics
+              </Button>
+            )}
+          </>
+        }
+      />
 
-          {view === "image" ? (
-            <div className="academic-calendar-card full-view">
-              <img src={academicCalendar} alt="Official academic calendar, odd semester 2026-27" />
-            </div>
-          ) : (
-            <>
-              <div className="lf-filters cal-filters">
-                {["All", ...EVENT_CATEGORIES].map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    className={`filter-btn ${category === c ? "active" : ""}`}
-                    aria-pressed={category === c}
-                    onClick={() => update({ category: c })}
-                  >
-                    {c === "All" ? "All" : c.charAt(0).toUpperCase() + c.slice(1)}
-                  </button>
-                ))}
-              </div>
+      <PageBody>
+        {view === "image" ? (
+          <Card className="overflow-hidden p-2 md:p-4">
+            <img src={academicCalendar} alt="Official academic calendar, odd semester 2026-27" className="h-auto w-full rounded-chip" />
+          </Card>
+        ) : (
+          <>
+            <FilterChips label="Category" options={CATEGORY_OPTIONS} value={category} onChange={(c) => update({ category: c })} />
 
-              {view === "month" && (
-                <div className="cal-month-nav">
-                  <button type="button" className="btn secondary" onClick={() => update({ month: shiftMonth(month, -1) })}>
-                    ‹ Previous
-                  </button>
-                  <h3 aria-live="polite">{monthLabel.format(parseIsoDate(`${month}-01`))}</h3>
-                  <button type="button" className="btn secondary" onClick={() => update({ month: shiftMonth(month, 1) })}>
-                    Next ›
-                  </button>
+            {view === "month" && (
+              <section aria-labelledby="cal-month" className="flex flex-col gap-4">
+                <div className="flex items-center justify-between gap-3">
+                  <Button variant="secondary" size="sm" aria-label="Previous month" onClick={() => update({ month: shiftMonth(month, -1) })}>
+                    <ChevronLeft aria-hidden="true" />
+                    <span className="max-sm:sr-only" aria-hidden="true">Previous</span>
+                  </Button>
+                  <h2 id="cal-month" aria-live="polite" className="text-center font-display text-h3 font-semibold text-wine-900">
+                    {currentMonthLabel}
+                  </h2>
+                  <Button variant="secondary" size="sm" aria-label="Next month" onClick={() => update({ month: shiftMonth(month, 1) })}>
+                    <span className="max-sm:sr-only" aria-hidden="true">Next</span>
+                    <ChevronRight aria-hidden="true" />
+                  </Button>
                 </div>
-              )}
+                {!error && (
+                  <Card className="overflow-hidden" aria-busy={loading}>
+                    {loading ? <MonthGridSkeleton /> : <MonthGrid month={month} label={currentMonthLabel} events={events} />}
+                  </Card>
+                )}
+              </section>
+            )}
 
-              {error && <p className="admin-error" role="alert">{error}</p>}
-              {loading ? (
-                <p>Loading events…</p>
-              ) : view === "month" ? (
-                <>
-                  <MonthGrid month={month} events={events} />
-                  <h3 className="cal-subheading">This month</h3>
-                  <EventList events={events} emptyText="No events this month." />
-                </>
-              ) : (
-                <EventList events={events} emptyText="No upcoming events." />
-              )}
-            </>
-          )}
-        </div>
-      </section>
-    </main>
+            {error ? (
+              <ErrorState title="Couldn't load the calendar" onRetry={() => setReload((n) => n + 1)}>
+                Check your connection and try again.
+              </ErrorState>
+            ) : loading ? (
+              <div aria-busy="true" className="flex flex-col gap-3">
+                <span role="status" className="sr-only">Loading events…</span>
+                <EventListSkeleton />
+              </div>
+            ) : view === "month" ? (
+              <section aria-labelledby="cal-this-month" className="flex flex-col gap-3">
+                <h2 id="cal-this-month" className="font-display text-h3 font-semibold text-wine-900">This month</h2>
+                {events.length ? (
+                  <EventList events={events} label={`Events in ${currentMonthLabel}`} />
+                ) : (
+                  <Card>
+                    <EmptyState icon={CalendarX2} title="No events in this month" headingLevel="h3">
+                      {category === "All" ? "Try the next month, or switch to the list of upcoming dates." : "Try another category, or show all events."}
+                    </EmptyState>
+                  </Card>
+                )}
+              </section>
+            ) : events.length ? (
+              <GroupedEventList events={events} />
+            ) : (
+              <Card>
+                <EmptyState icon={CalendarX2} title="No upcoming events" headingLevel="h2">
+                  {category === "All" ? "Nothing else is scheduled this semester." : "Try another category, or show all events."}
+                </EmptyState>
+              </Card>
+            )}
+          </>
+        )}
+      </PageBody>
+    </PageShell>
   );
 }
 

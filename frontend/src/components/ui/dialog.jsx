@@ -26,7 +26,7 @@ function DialogContent({ className, children, hideClose = false, ...props }) {
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "ui fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-modal bg-cream-50 p-6 shadow-3 outline-none sm:p-8",
+          "ui fixed top-1/2 left-1/2 z-50 grid grid-cols-[minmax(0,1fr)] overflow-x-hidden max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-modal bg-cream-50 p-6 shadow-3 outline-none sm:p-8",
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
           className
         )}
