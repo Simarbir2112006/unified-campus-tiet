@@ -1,6 +1,5 @@
 import { authHeaders } from "./authHeaders";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "./base";
 
 async function parseResponse(response) {
   if (!response.ok) {
@@ -95,5 +94,5 @@ export async function deleteReport(id) {
 
 export function photoUrl(path) {
   if (!path) return null;
-  return `${API_URL}${path}`;
+  return new URL(path, `${API_URL}/`).toString();
 }

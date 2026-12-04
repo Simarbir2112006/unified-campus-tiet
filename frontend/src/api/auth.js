@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "./base";
 
 async function parseResponse(response) {
   if (!response.ok) {

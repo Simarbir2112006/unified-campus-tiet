@@ -14,12 +14,15 @@ this script can never match, update, or delete a real report.
 
 import json
 from datetime import date as date_
+import mimetypes
 from pathlib import Path
 
+from fastapi import HTTPException
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
 from app.db.session import engine
+from app.core.storage import save_photo_bytes
 from app.models.lost_found import LostFoundReport, ReportStatus, ReportType
 
 SEED_FILE = Path(__file__).parent / "lost_found_reports.json"
@@ -96,6 +99,8 @@ def _validate(record: dict, index: int) -> dict:
     photo = record.get("photo")
     if photo is not None and not isinstance(photo, str):
         raise SeedDataError(f"Record '{demo_key}': photo must be a string filename or null")
+    if photo is not None and (Path(photo).name != photo or "/" in photo or "\\" in photo):
+        raise SeedDataError(f"Record '{demo_key}': photo must be a filename, not a path")
 
     return {
         "demo_key": demo_key,
@@ -145,11 +150,11 @@ def _seed_photo(filename: str, photos_dir: Path = DEMO_PHOTOS_DIR) -> str:
     if not source.is_file():
         raise SeedDataError(f"Demo photo not found: {source}")
 
-    upload_dir = Path(get_settings().upload_dir)
-    upload_dir.mkdir(parents=True, exist_ok=True)
-    (upload_dir / filename).write_bytes(source.read_bytes())
-
-    return f"/uploads/{filename}"
+    content_type = mimetypes.guess_type(filename)[0]
+    try:
+        return save_photo_bytes(source.read_bytes(), content_type, filename)
+    except HTTPException as exc:
+        raise SeedDataError(f"Demo photo is invalid: {filename}") from exc
 
 
 def seed_lost_found(
@@ -193,6 +198,9 @@ def seed_lost_found(
 
 
 def main() -> None:
+    if get_settings().environment != "development":
+        raise SystemExit("Refusing to seed fictional demo reports outside development.")
+
     records = load_seed_records()
 
     if not records:

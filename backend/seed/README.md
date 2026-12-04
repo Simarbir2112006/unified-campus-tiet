@@ -4,18 +4,19 @@ Development-only, version-controlled seed data for this project's modules.
 
 ## Admin Account
 
-`seed_admin.py` creates or updates the real admin user from the `ADMIN_EMAIL` /
-`ADMIN_PASSWORD` environment variables (see `backend/.env.example`). Unlike the
-built-in developer backdoor account (which is auto-seeded on every backend
-startup, see `app/routers/auth.py`), the admin account is only created when
-this script is run explicitly, and refuses to run with the known dev-default
-credentials when `ENVIRONMENT=production`.
+`seed_admin.py` creates an admin from the `ADMIN_EMAIL` / `ADMIN_PASSWORD`
+environment variables (see `backend/.env.example`). Startup does not create
+schemas or seed accounts. Existing accounts are left entirely unchanged when
+the script is run again. The built-in development credentials are rejected
+outside development. For production, use unique credentials and run this
+command manually from a trusted environment after migrations; never put
+production credentials in source control.
 
 ```bash
 docker compose exec backend python -m seed.seed_admin
 ```
 
-Safe to run repeatedly - matched and upserted by email.
+Safe to run repeatedly - an existing account returns `already exists; unchanged`.
 
 ## Professor Directory
 
@@ -133,12 +134,12 @@ docker compose exec backend python -m seed.seed_lost_found
 
 ### Photo handling
 
-A referenced photo is copied from `demo_photos/<filename>` on the host into
-the running backend's upload volume at `/data/uploads/<filename>` (the same
-`uploads_data` Docker volume the app already serves uploads from), and the
-database row's `photo` field is set to `/uploads/<filename>` — identical in
-shape to a photo path produced by a real multipart upload, so it renders
-through the existing `/uploads` static route with no API or model changes.
+A referenced photo is copied through the storage abstraction. Development
+stores files in the configured local upload directory and writes a legacy
+`/uploads/<filename>` path; the API continues serving these paths. When
+S3-compatible storage is configured, the seed stores the resulting object key
+and the API streams the image from the private bucket. The script is development-only and refuses to
+run in production.
 
 ### Idempotency
 
@@ -166,6 +167,8 @@ without registering accounts or admin-linking a professor by hand first.
 ```bash
 docker compose exec backend python -m seed.seed_booking_demo
 ```
+
+This demo seed is for local development only; do not run it in production.
 
 Prints the demo credentials on success. Safe to run repeatedly — matched by
 email (users) and by `(professor_id, weekday)` (availability windows).

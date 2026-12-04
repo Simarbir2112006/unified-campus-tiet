@@ -1,6 +1,7 @@
 from datetime import date as date_type
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, or_, select
 
@@ -56,6 +57,8 @@ async def create_report(
         session.refresh(report)
     except SQLAlchemyError:
         session.rollback()
+        if photo_path:
+            await run_in_threadpool(delete_photo, photo_path)
         raise HTTPException(status_code=500, detail="Could not save report")
 
     return report
@@ -87,11 +90,12 @@ def close_matched_case(
 
     try:
         if payload.delete_items:
-            delete_photo(lost_report.photo)
-            delete_photo(found_report.photo)
+            photo_paths = (lost_report.photo, found_report.photo)
             session.delete(lost_report)
             session.delete(found_report)
             session.commit()
+            for photo_path in photo_paths:
+                delete_photo(photo_path)
             return CloseCaseResponse(
                 message="Case closed and both item records deleted.",
                 lost_report_id=payload.lost_report_id,
@@ -207,12 +211,13 @@ def delete_report(
     if report is None:
         raise HTTPException(status_code=404, detail="Report not found")
 
+    photo_path = report.photo
     try:
-        delete_photo(report.photo)
         session.delete(report)
         session.commit()
     except SQLAlchemyError:
         session.rollback()
         raise HTTPException(status_code=500, detail="Could not delete report")
 
+    delete_photo(photo_path)
     return {"message": "Report deleted successfully", "id": report_id}
