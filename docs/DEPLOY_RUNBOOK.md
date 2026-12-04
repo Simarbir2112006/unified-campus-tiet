@@ -15,13 +15,17 @@ export S3_ENDPOINT_URL=...  S3_REGION=...  S3_BUCKET=...  S3_ACCESS_KEY_ID=...  
 export ADMIN_EMAIL=...  ADMIN_PASSWORD=...  ADMIN_NAME=...   # only for step b-A
 ```
 
-Setup once (the scripts read `backend/data`, which Docker normally mounts):
+Setup once. The seed scripts run from `backend/` and read `backend/data`, but the dataset lives in
+`data/` at the repository root. Docker Compose mounts it for you; here you link it by hand:
 
 ```bash
 cd ~/ucms-deploy/backend
 python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-ln -sfn ../data data
+ln -s ../data data      # a symlink only: never commit it
 ```
+
+If an empty `backend/data` folder already exists (Docker creates one as a mount point), remove it
+first, or the link is created inside it. Remove the link with `rm data` once seeding is done (step b).
 
 ## a. Apply migrations to Neon
 
@@ -32,7 +36,7 @@ alembic upgrade head
 alembic current        # expect: b4e1d7a2c9f0 (head)
 ```
 
-The migrations also create the 21 calendar events and 49 map locations.
+The migrations create tables only. Calendar events and map locations come from `seed.seed_campus` in step b.
 
 ## b. Data: pick ONE option
 
@@ -44,7 +48,9 @@ python -m seed.import_profs --dry-run              # expect 413 rows, 0 rejected
 python -m seed.import_profs                        # 413 professors; data/overrides/professors.json is applied automatically
 python -m seed.import_societies                    # 59 societies
 python -m seed.seed_timetable                      # imports and publishes the workbook once
+python -m seed.seed_campus                         # 21 calendar events and 49 campus map locations
 unset ADMIN_PASSWORD
+rm data                                            # removes the symlink, not the dataset
 # Check counts (psql runs inside the local db container, so no client install; the URL is passed through, not printed):
 docker exec -e NEON_DIRECT_URL campus_db sh -c 'psql "$NEON_DIRECT_URL" -Atc "select (select count(*) from professor), (select count(*) from society), (select count(*) from calendar_events), (select count(*) from campus_locations), (select count(*) from timetable_versions where is_published), (select count(*) from users)"'
 # expect: 413 | 59 | 21 | 49 | 1 | 1
@@ -99,11 +105,21 @@ availability windows or reports you must keep; it is faster to a populated demo 
 
 ## Push and deploy
 
+Work happens on `simar`; `dev` is the deployment branch that Render and Vercel build from. Release by
+fast-forwarding `dev` to `simar` from your `simar` checkout. Never check out `dev` for this (it may be
+checked out in another worktree) and never force-push it.
+
 ```bash
-cd ~/ucms-deploy
-git status && git log --oneline dev..deploy-fixes     # review what goes out
-git checkout dev && git merge --no-ff deploy-fixes && git push origin dev
+git checkout simar && git status                   # clean working tree
+git fetch origin
+git log --oneline origin/dev..simar                # review what goes out
+git merge-base --is-ancestor origin/dev simar && echo "fast-forward OK"
+git push origin simar                              # update the development branch
+git push origin simar:dev                          # fast-forward only; rejected if dev has diverged
 ```
+
+If the last push is rejected as non-fast-forward, `dev` has commits that `simar` lacks: merge
+`origin/dev` into `simar`, re-run the checks, and push again. Do not use `--force`.
 
 1. Render: web service from branch `dev`, root `backend`, build `pip install -r requirements.txt`,
    start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health path `/health`. Set the variables below,

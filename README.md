@@ -1,491 +1,359 @@
-# Unified Campus Management System — TIET
+# Unified Campus Management System (UCMS)
 
-A single web platform for Thapar students covering Lost & Found, Professor Cabin Info,
-Academic Calendar, Subgroup Schedules, Societies, and Campus Map.
+One web app for Thapar Institute (TIET) students, faculty and admins: timetables, the faculty
+directory and appointment booking, the academic calendar, the campus map, societies and Lost & Found.
 
----
+UCMS is a student project. It is not an official Thapar Institute product and is not endorsed by the
+institute.
 
-## Tech Stack
+## Live demo
 
-| Layer    | Technology                                  |
-|----------|---------------------------------------------|
-| Frontend | React + Vite, Fetch API, plain CSS          |
-| Backend  | Python, FastAPI, SQLModel, Alembic, Uvicorn |
-| Database | PostgreSQL 16                               |
-| Auth     | JWT (Bearer), Passlib, @thapar.edu domain   |
-| DevOps   | Docker, Docker Compose                      |
-| VCS      | Git + GitHub                                |
+| | URL |
+|---|---|
+| Frontend | https://ucms-tiet.vercel.app |
+| API | https://unified-campus-tiet-api.onrender.com (health check: `/health`) |
 
----
+The API runs on Render's free tier, which sleeps after about 15 minutes without traffic. The first
+request after that can take 30 to 60 seconds while the service wakes up; the app shows errors until
+it answers. Opening `/health` first wakes it.
 
-## Implemented Features
+Every page needs a signed-in `@thapar.edu` account. Whether students can create their own account
+depends on the `ALLOW_SELF_REGISTRATION` environment variable on the API, so sign-up may be closed.
+Faculty accounts are always created by an admin.
 
-Every page requires sign-in (`@thapar.edu` accounts only). Routes are stable:
+## Features
 
-| Module | Route | Notes |
-|---|---|---|
-| Dashboard | `/` | Today card (your saved timetable group, next class, holiday/break notices), upcoming events, active appointments, notifications |
-| Timetable | `/schedule/:group` | Parsed from the official Excel workbook (2-slot labs as one block, durations read from the sheet); group search by year and section; Download PNG and Save as PDF; admin uploads and publishes versions |
-| Faculty directory | `/faculty` | 413 professors, search/filter, profile pages, cabin links to the campus map, appointment booking |
-| Appointments | `/appointments`, `/requests` | Request, confirm/decline, propose new times, auto-confirm (off by default), blackout dates, notifications |
-| Societies | `/societies` | 59 societies from the dataset |
-| Lost & Found | `/lost-found` | Reports with photo upload (type sniffed from file content, size-capped), Open/Claimed/Resolved status, search and filters, admin moderation |
-| Academic Calendar | `/calendar` | Month and upcoming-list views, category filter, `.ics` export, official calendar image |
-| Campus Map | `/map` | Searchable buildings, classrooms, labs, hostels and facilities with pins on the campus map image |
-| Profile | `/profile` | Your account; students also see batch (e.g. BE 2024) and year of study, derived from the email |
-| Admin | `/admin` | CRUD for professors, societies, calendar events and map locations; timetable upload; all appointments; users (email-format flags, link a user to a professor record, create faculty accounts, reset passwords) |
+**Find a professor**
+- Directory of 413 professors with search and filters, a profile page per professor, and cabin
+  locations linked to the campus map.
 
-Security: JWT bearer tokens (24 h, refreshed while the app is open, sessions capped
-at 7 days), every non-auth route requires a token (enforced by
-`tests/test_route_allowlist.py`), admin routes require the `admin` role (enforced by
-`tests/test_admin_route_protection.py`), rate limits on sign-in/registration and on
-report/booking creation, CORS limited to `CORS_ORIGINS`, and the backend refuses to
-start in production with the default `SECRET_KEY`.
+**Book an appointment**
+- Students pick a slot from the professor's availability (weekly windows and blackout dates, read in
+  India time) and send a request.
+- The request moves through a negotiation flow: pending, confirmed, declined, reschedule proposed
+  (the professor offers up to 3 other times), cancelled, expired and completed. Faculty can also mark
+  a completed appointment as a no-show within 48 hours.
+- Professors can turn on auto-confirm (off by default).
+- In-app notifications for every change, with mark-as-read and mark-all-read.
 
-Sign-up (`backend/app/core/email_rules.py`, mirrored in `frontend/src/utils/authValidation.js`):
-student-format addresses (`name_be23@thapar.edu`) are accepted, and the program and
-admission year are stored from them. Faculty-format addresses (`firstname.lastname@thapar.edu`)
-and any professor's listed email get "Faculty accounts are created by an admin". Other
-`@thapar.edu` addresses are accepted and flagged in the admin user list. Everything else
-is rejected. **Email ownership is not verified**: anyone can register an unused address
-they do not own. This stays true until Google sign-in (or another verified sign-in) is added.
+**Check the timetable**
+- Weekly timetable for every group, parsed from the official Excel workbook. Only the published
+  version is shown; an admin uploads a new workbook, reviews the diff and publishes it.
+- Group search and deep links such as `/schedule/3X14`.
+- Export as a PNG image, a calendar file (`.ics`) or the browser's print-to-PDF.
 
-Faculty accounts are created by an admin (Admin → Users, or a professor's page). The admin
-never picks a password: the server returns a single-use set-password link (`/set-password#…`,
-valid 72 hours, stored only as a SHA-256 hash) that the admin copies once and sends. The same
-link is used for admin-triggered password resets. Account actions are recorded in `account_events`.
+**Know what is happening on campus**
+- Academic calendar with month and list views, category filters and `.ics` export.
+- Campus map with searchable buildings, classrooms, labs, hostels and facilities, pinned on a map
+  image.
+- 59 student societies with a page each.
 
----
+**Lost & Found**
+- Report lost or found items with a photo. The file type is checked from its content and the size
+  is capped. Reports can be Open, Claimed or Resolved, and can be searched and filtered.
 
-## Production Deployment Preparation
+**Administer**
+- Create, edit and delete professors, societies, calendar events and map locations.
+- Upload and publish timetables, and view all appointments.
+- Manage users: email-format flags, link a user to a professor record, and create faculty accounts.
+  The admin never sets a password. The server returns a single-use set-password link (valid 72 hours,
+  stored only as a SHA-256 hash) that the admin sends to the professor. The same kind of link is used
+  for password resets, and account actions are recorded in an audit table.
 
-This repository includes configuration for Vercel (frontend), Render
-(FastAPI), Neon (PostgreSQL), and private Supabase Storage (images via its S3 API).
-Verify the live service settings and complete the deployment checks below before
-treating the rollout as finished. Render Free suspends idle
-services, can take about a minute to wake, and uses ephemeral local storage. It is
-intended for testing and hobby use; it does not provide high availability or guaranteed
-uptime.
+## Tech stack
 
-### Deployment sequence
+Versions are the pinned or locked versions in `frontend/package-lock.json` and
+`backend/requirements.txt`.
 
-1. Create a Neon PostgreSQL database and use its pooled connection URL as `DATABASE_URL`.
-   Preserve URL-encoded credentials. Alembic handles encoded percent signs.
-2. In Supabase Storage, create a **private** bucket and enable its S3 protocol in
-   Storage settings. Generate server-side S3 credentials and copy the endpoint and
-   actual project region shown on the S3 configuration page. The endpoint should be
-   `https://<project-ref>.storage.supabase.co/storage/v1/s3`. Set
-   `IMAGE_STORAGE_BACKEND=s3`, `S3_ENDPOINT_URL`, `S3_REGION`, `S3_BUCKET`,
-   `S3_ACCESS_KEY_ID`, and `S3_SECRET_ACCESS_KEY` on Render. The backend signs requests
-   with Signature Version 4 and path-style addressing. FastAPI proxies images, so no
-   public bucket access, browser credentials, bucket CORS, or public image domain is
-   required. The bucket remains private, but `/uploads/<filename>` remains publicly readable
-   to preserve the Lost & Found image workflow; do not upload sensitive images. Supabase
-   S3 keys are server-side credentials with broad storage access: keep them only in
-   Render's environment and never expose them to the frontend.
-3. Configure Render with root directory `backend`, Python 3 runtime, build command
-   `pip install -r requirements.txt`, start command
-   `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, and health path `/health`. The
-   `.python-version` file pins the runtime to Python 3.12. Set `ENVIRONMENT=production`,
-   `SECRET_KEY` (random, 32+ characters), `DATABASE_URL` (Neon pooled PostgreSQL URL),
-   `CORS_ORIGINS=https://<vercel-domain>`, `ALLOW_SELF_REGISTRATION=false`,
-   `ACCESS_TOKEN_EXPIRE_MINUTES=1440`, `IMAGE_STORAGE_BACKEND=s3`, `S3_ENDPOINT_URL`,
-   `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and
-   `MAX_UPLOAD_SIZE_MB=5`. `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` are only
-   needed for the one-off trusted admin seed command.
-4. Before exposing the API, run `alembic upgrade head` from `backend` on your own machine
-   against Neon's **direct (non-pooled)** URL (see "Migrations" below). Review migrations and
-   back up data first. Production startup never creates or alters the schema; Alembic is the
-   authority. Render Free has no shell or pre-deploy command.
-5. Provision the first admin from the same trusted environment by setting `ADMIN_EMAIL`,
-   `ADMIN_PASSWORD`, and `ADMIN_NAME`, then running `python -m seed.seed_admin`. This is
-   create-only: existing account data and password hashes are not overwritten. Remove
-   the one-off password value afterward.
-6. Import branch `dev` into Vercel with root directory `frontend`, framework preset
-   Vite, build command `npm run build`, and output directory `dist`. Select Node.js
-   22.x in the Vercel project settings and set `VITE_API_URL` to
-   `https://unified-campus-tiet-api.onrender.com`. `frontend/vercel.json` rewrites app routes to
-   `index.html` and applies the security headers/CSP. Its CSP allows the configured
-   Render API origin for API requests and proxied images; if your Render service uses
-   a different hostname, update that origin in `frontend/vercel.json` and set the same
-   value for `VITE_API_URL`.
-7. Set Render `CORS_ORIGINS` to the exact production Vercel origin (including any
-   custom domain). Credentialed CORS is disabled;
-   the API uses bearer tokens.
+| Layer | Technology |
+|---|---|
+| Frontend | React 19.2.8, Vite 8.2.2, React Router 7.18.7 |
+| UI | Tailwind CSS 4.3.5, shadcn/ui components on Radix (`radix-ui` 1.8.1), lucide-react 1.87.0, sonner 2.0.8 (toasts), html-to-image 1.11.13 (PNG export) |
+| Backend | Python 3.12, FastAPI 0.111.0, Uvicorn 0.29.0, SQLModel 0.0.18, SQLAlchemy 2.0.30, Pydantic 2.7.1 |
+| Database | PostgreSQL 16, Alembic 1.13.1, psycopg2-binary 2.9.9 |
+| Auth | JWT (python-jose 3.3.0, HS256), passlib 1.7.4 with bcrypt pinned to 4.0.1 |
+| Uploads | boto3 1.44.18 (S3 API) |
+| Tests | pytest 8.2.0, Node's built-in test runner, ESLint 10 |
+| Local development | Docker Compose |
+| Production | Vercel (frontend), Render (API), Neon (PostgreSQL), Supabase Storage through its S3 API |
 
-### Render free tier realities
+## Architecture
 
-- A free service sleeps after about 15 minutes idle; the next request cold-starts for roughly a
-  minute. Open `/health` before a demo to wake it. The frontend shows errors until it is up.
-- There is no Shell and no pre-deploy command, so migrations and seeding run from your machine.
-- The 5-minute booking-expiry sweep (`_booking_sweep_loop`) only runs while the service is awake.
-  Expiry also happens lazily whenever a booking is read, so a sleeping service never shows stale
-  state; the sweep only tidies threads nobody has opened.
-- The filesystem is ephemeral: images must live in Supabase (`IMAGE_STORAGE_BACKEND=s3`).
-- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`; health check path: `/health`
-  (returns 503 when the database is unreachable).
-
-### Migrations: run from your machine, not in the start command
-
-Do not put `alembic upgrade head` in the start command. It would run on every cold start
-(slower wake-ups), could run twice on a restart, and needs Neon's direct URL, while the app should
-use the pooled one. Run it once per release from `backend`, with Neon's **direct** URL:
-
-```bash
-DATABASE_URL="$NEON_DIRECT_URL" alembic upgrade head && DATABASE_URL="$NEON_DIRECT_URL" alembic current
+```mermaid
+flowchart LR
+    B[Browser] -->|static app| V[Vercel<br/>React build]
+    B -->|HTTPS + bearer token| R[Render<br/>FastAPI]
+    R -->|SQL| N[(Neon<br/>PostgreSQL)]
+    R -->|S3 API, private bucket| S[(Supabase Storage)]
 ```
 
-The full step-by-step order is in `docs/DEPLOY_RUNBOOK.md`.
+The browser loads the static app from Vercel, then calls the API on Render directly. Only the API
+talks to the database and to storage.
 
-### Content Security Policy (`frontend/vercel.json`)
+**Authentication.** Sign-in (`POST /auth/login`) returns a JWT that the frontend sends as a bearer
+header; no cookies are used, so CORS runs without credentials. Tokens last 24 hours. The frontend
+refreshes them through `POST /auth/refresh` while the app is open; the refresh re-reads the user's
+role from the database and stops working 7 days after the original sign-in. Every route except the
+auth endpoints, `/health` and `/uploads/` needs a token, and admin routes need the `admin` role. Tests
+enforce both (`test_route_allowlist.py`, `test_admin_route_protection.py`).
 
-Verified against the production build with these headers applied: every route and action produced
-zero CSP violations in the browser console.
+**Booking state machine** (`backend/app/services/booking.py`).
 
-| Directive | Value | Why |
-|---|---|---|
-| `default-src` | `'self'` | Everything not listed below is same-origin only. |
-| `script-src` | `'self'` | Vite emits only external module scripts; no inline scripts, no `eval`, no wildcard. |
-| `style-src` | `'self' 'unsafe-inline'` | Radix positions popovers and menus with inline `style` attributes, and the toast library (sonner) injects a `<style>` element at runtime. |
-| `font-src` | `'self'` | Fraunces and DM Sans are self-hosted (`@fontsource-variable`). |
-| `img-src` | `'self' data: blob: <API origin>` | `data:` for inline SVG and the PNG timetable export, `blob:` for photo previews, the API origin for `/uploads/` images. |
-| `connect-src` | `'self' <API origin>` | `fetch` calls to the Render API; the PNG export reads same-origin font files. |
-| `object-src` | `'none'` | No plugins. |
-| `base-uri` | `'self'` | Stops injected `<base>` tags from redirecting relative URLs. |
-| `frame-ancestors` | `'none'` | The app cannot be framed (clickjacking). |
-| `form-action` | `'self'` | Forms can only post to the app itself. |
+```
+request ──> pending ──confirm──> confirmed ──(end time passes)──> completed ──> no_show
+  │           │  └──decline──> declined          └──cancel──> cancelled
+  │           ├──propose 1-3 times──> reschedule_proposed ──accept──> confirmed
+  │           │                         └──ask for another day──> pending (max 3 rounds)
+  │           └──withdraw──> cancelled   (reschedule_proposed can also be withdrawn)
+  └──(professor has auto-confirm on)──> confirmed
+pending and reschedule_proposed ──(no answer in time)──> expired
+```
 
-The API origin is `https://unified-campus-tiet-api.onrender.com`; change it in `vercel.json` and
-`VITE_API_URL` together if the Render hostname changes. The same file keeps the SPA rewrite
-(`/(.*)` to `/`).
+A pending request expires after 72 hours. A proposal expires after 48 hours or at the earliest
+proposed time, whichever comes first. Confirming a slot declines other pending requests for the same
+professor and time. A student can have at most 3 active requests.
 
-### Existing image migration and verification
+**Expiry.** Expiry is applied lazily: whenever an appointment is read or acted on, it is expired
+first if it is overdue, so users never see a stale state. A background task also sweeps every 5
+minutes to expire overdue requests and mark past confirmed appointments as completed. On Render's
+free tier that sweep only runs while the service is awake; the lazy check covers the rest.
 
-Rows retain `/uploads/<filename>`. The API checks Supabase Storage first and falls back to same-named
-local files during migration. Export the Docker upload volume to a trusted workstation,
-configure the full production environment and local `UPLOAD_DIR`, then run
-`python -m seed.migrate_uploads_to_s3` from `backend` for a dry run and
-`python -m seed.migrate_uploads_to_s3 --apply` to upload. Existing objects are skipped
-and database rows are unchanged. Keep the export until you verify uploads, image reads,
-and deletion. Do not rely on Render's ephemeral filesystem.
+**Uploads.** Photos go to a private Supabase Storage bucket through its S3 API. The bucket is never
+exposed. The browser loads images from the API's `/uploads/<filename>` route, which reads the object
+from storage and returns it. In local development (`IMAGE_STORAGE_BACKEND=local`) files are stored on
+disk under `UPLOAD_DIR` instead.
 
-Before calling deployment complete, verify `/health`, migrations, admin login and role
-permissions, registration policy, cross-domain API requests, Vercel refresh/deep links,
-and upload/retrieve/delete against Supabase Storage. Email ownership is not verified; see the security
-notes above. No external service configuration is implied by this documentation.
+## Quick start (local)
 
----
-
-## Prerequisites
-
-Install these before anything else:
-
-- [Git](https://git-scm.com/)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-
-That's it. Docker handles Python, Node, and PostgreSQL — you don't need to install them separately.
-
----
-
-## Getting Started
-
-### 1. Clone the repo
+You need Git and Docker with Docker Compose. Docker supplies Python, Node and PostgreSQL.
 
 ```bash
 git clone https://github.com/Simarbir2112006/unified-campus-tiet.git
 cd unified-campus-tiet
-```
-
-### 2. Create your environment files
-
-```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-`.env.example` ships with empty values, so fill in the local development values
-below (these are plain Docker Compose defaults, not secrets):
-
-**backend/.env**
-```
-ENVIRONMENT=development
-DATABASE_URL=postgresql://postgres:postgres@db:5432/campus_db
-CORS_ORIGINS=http://localhost:5173
-UPLOAD_DIR=/data/uploads
-MAX_UPLOAD_SIZE_MB=5
-ADMIN_EMAIL=admin@thapar.edu
-ADMIN_PASSWORD=Admin@123
-```
-
-**frontend/.env**
-```
-VITE_API_URL=http://localhost:8000
-```
-
-### 3. Start everything
+Fill in `backend/.env` for local development: `ENVIRONMENT=development`, `DATABASE_URL` pointing at
+the Compose database (host `db`, database `campus_db`, user and password as set in
+`docker-compose.yml`), `CORS_ORIGINS=http://localhost:5173`, `UPLOAD_DIR=/data/uploads`, and
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` for the first admin account. `frontend/.env` already points at
+`http://localhost:8000`.
 
 ```bash
-docker compose up --build
+docker compose up --build                              # first start installs dependencies
+docker compose exec backend alembic upgrade head       # creates every table
 ```
 
-First time will take a few minutes as Docker pulls images and installs dependencies.
-After that it will be much faster.
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| API | http://localhost:8000 |
+| API docs (development only) | http://localhost:8000/docs |
 
-### 4. Run database migrations
+**Seed a clean development database** (each script is safe to run again):
 
 ```bash
-docker compose exec backend alembic upgrade head
+docker compose exec backend python -m seed.seed_admin         # admin from ADMIN_EMAIL / ADMIN_PASSWORD
+docker compose exec backend python -m seed.import_profs       # 413 professors
+docker compose exec backend python -m seed.import_societies   # 59 societies
+docker compose exec backend python -m seed.seed_timetable     # imports and publishes the timetable workbook
+docker compose exec backend python -m seed.seed_campus        # 21 calendar events, 49 map locations
 ```
 
-This creates every table. Run it once after the containers are up, and again any
-time new migrations are added (for example after pulling).
+Optional demo data: `seed.seed_booking_demo` (demo accounts and bookings) and `seed.seed_lost_found`
+(demo reports; it needs photos in `backend/seed/demo_photos/`, which are not in the repository). See
+`backend/seed/README.md`.
 
-### 5. Seed the data
+To stop the stack and keep everything, run `docker compose stop`. `docker compose down -v` also
+deletes the database volume and all uploaded files.
 
-Run these in order (all idempotent — safe to re-run any time):
+**Without Docker.** You need Python 3.12 (pinned in `backend/.python-version`), Node 20.19+ or 22.12+ (Vite 8) and
+a PostgreSQL 16 server. Do not use Python 3.13: psycopg2-binary 2.9.9 has no 3.13 wheel, so the
+install falls back to building from source and fails without PostgreSQL build tools.
 
 ```bash
-docker compose exec backend python -m seed.seed_admin          # real admin account from ADMIN_EMAIL/ADMIN_PASSWORD
-docker compose exec backend python -m seed.seed_professors      # 20 hand-curated professor records
-docker compose exec backend python -m seed.import_profs         # bulk-imports the full data/profs/ dataset (413 records)
-docker compose exec backend python -m seed.import_societies     # imports data/society/ dataset (59 records)
-docker compose exec backend python -m seed.seed_lost_found       # 10 fictional Lost & Found demo reports (see note)
-docker compose exec backend python -m seed.seed_campus          # academic calendar events + campus map locations
+cd backend
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+export DATABASE_URL=...            # your local PostgreSQL URL
+export UPLOAD_DIR=./uploads        # the default, /data/uploads, is the Docker path
+alembic upgrade head
+uvicorn app.main:app --reload      # http://localhost:8000
+
+cd ../frontend
+npm ci
+npm run dev                        # http://localhost:5173
 ```
 
-Note: `seed_lost_found` needs the placeholder images in `backend/seed/demo_photos/`,
-which are gitignored on purpose, so on a fresh clone it stops with "Demo photo not
-found". Get the folder from a teammate, or skip this step (Lost & Found works without
-demo data).
+The seed scripts need the `data` symlink described in [Database and seeding](#database-and-seeding).
 
-The timetable is loaded through the app, not a seed script: sign in as the admin,
-open **Admin → Timetable**, upload `data/timetable/TIME TABLE JULYTODEC2026.xlsx`
-and press **Publish**.
+The Compose backend container currently uses the `python:3.11-slim` image; CI and Render use 3.12
+from `backend/.python-version`.
 
-See `backend/seed/README.md` for what each script does. The admin account is
-separate from the built-in developer test account below.
+## Environment variables
 
-### 6. Run the tests
+Names only. Never commit values; `.env` files are gitignored.
+
+### Backend (`backend/.env` locally, Render in production)
+
+| Name | Purpose | Required | Production rule |
+|---|---|---|---|
+| `ENVIRONMENT` | `development` or `production` | Yes in production | `production` turns on the checks below and hides `/docs` |
+| `DATABASE_URL` | PostgreSQL connection URL | Yes in production | PostgreSQL URL with host, user, password and database; not `localhost`, `db` or a loopback address. Use Neon's pooled URL |
+| `SECRET_KEY` | Signs JWTs | Yes in production | Random, at least 32 characters, not the development default |
+| `CORS_ORIGINS` | Comma-separated frontend origins | Yes in production | Each one `https://`, a bare origin with no path, so no trailing slash; no `localhost`, no wildcard |
+| `ALLOW_SELF_REGISTRATION` | Lets students create accounts | No | Defaults to `true` in development and `false` in production when unset |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime | No | Default `1440` (24 hours) |
+| `MAX_SESSION_DAYS` | Longest a session can be refreshed | No | Default `7` |
+| `IMAGE_STORAGE_BACKEND` | `local` or `s3` | Yes in production | Must be `s3` |
+| `UPLOAD_DIR` | Folder for local uploads | Local only | Not used with `s3` (except as a fallback while migrating old files) |
+| `MAX_UPLOAD_SIZE_MB` | Photo size limit | No | Default `5` |
+| `S3_ENDPOINT_URL` | Storage endpoint | Yes in production | `https://`, no credentials or query, path empty, `/` or `/storage/v1/s3` (Supabase: `https://<project-ref>.storage.supabase.co/storage/v1/s3`) |
+| `S3_REGION` | Storage region | Yes in production | The region shown in Supabase Storage settings |
+| `S3_BUCKET` | Bucket name | Yes in production | A private bucket |
+| `S3_ACCESS_KEY_ID` | Storage key ID | Yes in production | Server-side only |
+| `S3_SECRET_ACCESS_KEY` | Storage secret | Yes in production | Server-side only |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | Used only by `seed.seed_admin` | Seed only | Set in your terminal for the one-off command, then unset; not needed on Render |
+
+The backend refuses to start in production if any of these checks fail
+(`backend/app/core/config.py`, tested in `test_production_readiness.py`).
+
+### Frontend (`frontend/.env` locally, Vercel in production)
+
+| Name | Purpose | Required | Production rule |
+|---|---|---|---|
+| `VITE_API_URL` | API origin the app calls | Yes for production builds | An `https://` origin with no path, query or fragment, otherwise `npm run build` fails. Vite copies it into the public JavaScript at build time, so it is not secret: add it on Vercel as a plain (not sensitive) variable, set before the build. In development it falls back to `http://localhost:8000` |
+
+## Database and seeding
+
+Alembic owns the schema; the app never creates tables at startup. The current head is
+`b4e1d7a2c9f0` (`backend/migrations/versions/`).
+
+Production seed order, run once against an empty, migrated database:
+
+1. `python -m seed.seed_admin` creates the first admin (create-only; it never overwrites an existing account).
+2. `python -m seed.import_profs` imports 413 professors and applies `data/overrides/professors.json`.
+3. `python -m seed.import_societies` imports 59 societies.
+4. `python -m seed.seed_timetable` imports the timetable workbook and publishes it.
+5. `python -m seed.seed_campus` adds 21 calendar events and 49 campus map locations. The migrations
+   do not create these rows.
+
+Expected counts afterwards (`professor | society | calendar_events | campus_locations | published
+timetable | users`): **413 | 59 | 21 | 49 | 1 | 1**.
+
+**The data path.** The seed scripts run from `backend/` and read `backend/data/`, but the dataset
+lives in `data/` at the repository root. Docker Compose mounts it at `/app/data`, so nothing is needed
+there. Outside Docker, link it for the run and remove the link afterwards:
 
 ```bash
-docker compose exec backend pytest -m "not slow"   # fast suite (seconds)
-docker compose exec backend pytest -m slow         # parses the real timetable workbook (slower)
+cd backend
+ln -s ../data data      # the link only; never commit it
+python -m seed.import_profs   # and the other seeds
+rm data                 # removes the link, not the dataset
+```
+
+If an empty `backend/data` folder already exists (Docker creates one as a mount point), remove that
+empty folder first, or the link is created inside it. CI makes the same link.
+
+The full production procedure, including migrations against Neon's direct URL and the count check, is
+in [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md).
+
+## Testing and CI
+
+```bash
+docker compose exec backend pytest -m "not slow"   # fast suite
+docker compose exec backend pytest -m slow         # parses the real timetable workbook (a few minutes)
 docker compose exec frontend npm run lint
 docker compose exec frontend npm test
+docker compose exec -e VITE_API_URL=https://example.com frontend npm run build
 ```
 
-All tests should pass. The backend tests use the development database and clean up
-the rows they create. CI (`.github/workflows/ci.yml`) runs the same commands on
-every push, with the slow tests in their own job.
+Last run (2026-12-04): backend 292 fast and 10 slow tests passed; frontend 36 tests passed; lint
+reported 0 errors and 2 warnings; the production build passed. The backend tests use the database
+in `DATABASE_URL` and clean up the rows they create.
 
-Steps 1-6 were last verified on 2026-12-03 from a clean copy of the repository (no
-`.env`, no `node_modules`, fresh database volume): migrations, every seed script
-except `seed_lost_found` (it needs the gitignored demo photos, see the note in step 5),
-the fast backend tests, and frontend lint, test and build. The slow timetable tests
-were run on the regular development stack instead.
+`.github/workflows/ci.yml` runs on every push and pull request, in three jobs:
 
-### 7. Verify it is working
+- **Backend tests:** PostgreSQL 16 service, Python from `backend/.python-version`,
+  `pip install -r requirements.txt`, `ln -s ../data data`, `alembic upgrade head`, `pytest -q -m "not slow"`.
+- **Backend tests (slow):** the same setup, then `pytest -q -m slow`.
+- **Frontend:** Node 20, `npm ci`, `npm run lint`, `npm test`, and `npm run build` with
+  `VITE_API_URL=https://ci.example.com`.
 
-| Service     | URL                        |
-|-------------|----------------------------|
-| Frontend    | http://localhost:5173       |
-| Backend API | http://localhost:8000       |
-| API Docs    | http://localhost:8000/docs  |
+## Deployment
 
-### 8. Stopping
+| Branch | Role |
+|---|---|
+| `simar` | Development |
+| `dev` | Deployment branch: Render and Vercel build from it |
+| `main` | Older snapshot; not used for deployment |
+
+Render and Vercel redeploy when `dev` changes. Release by fast-forwarding `dev` to `simar`:
 
 ```bash
-docker compose down      # stops containers, keeps database data
-docker compose down -v   # stops containers and wipes database (fresh start)
+git push origin simar:dev     # fast-forward only; never force-push dev
 ```
 
----
+If the push is rejected as non-fast-forward, `dev` has commits that `simar` does not: merge them into
+`simar` first. Migrations run from your own machine against Neon's direct URL before the new code
+needs them, not in the Render start command. Step-by-step commands: [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md).
 
-## Branch Structure
+Render settings: root `backend`, build `pip install -r requirements.txt`, start
+`uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/health` (returns 503 when the
+database is unreachable). Vercel settings: root `frontend`, framework Vite, build `npm run build`,
+output `dist`.
 
-```
-teammate-1 ──┐
-teammate-2 ──┤──→  dev  ──→  main
-teammate-3 ──┘
-```
-
-| Branch       | Purpose                                               |
-|--------------|-------------------------------------------------------|
-| `main`       | Stable version only. Updated before demos/submissions |
-| `dev`        | Active development. All PRs merge here                |
-| `teammate-1` | Personal working branch for teammate 1                |
-| `teammate-2` | Personal working branch for teammate 2                |
-| `teammate-3` | Personal working branch for teammate 3                |
-
-**Rules:**
-- Never push directly to `dev` or `main`
-- Always work on your personal branch
-- Open a PR into `dev` when your work is ready
-- Only the project admin reviews and merges PRs
-
----
-
-## Setting Up Your Branch (Do This Once After Cloning)
-
-```bash
-git checkout dev                # switch to dev first
-git pull origin dev             # make sure you have the latest
-git checkout -b teammate-x      # replace x with your number e.g. teammate-1
-git push origin teammate-x      # push it to GitHub
-```
-
----
-
-## Day to Day Workflow
-
-### 1. Before starting work, sync with dev
-
-```bash
-git checkout dev
-git pull origin dev
-git checkout teammate-x
-git merge dev
-```
-
-Do this every time before you start working so you have your teammates latest merged work.
-
-### 2. Do your work, then commit
-
-```bash
-git add .
-git commit -m "feat(lost-and-found): add post creation endpoint"
-git push origin teammate-x
-```
-
-### 3. Open a Pull Request
-
-1. Go to https://github.com/Simarbir2112006/unified-campus-tiet
-2. You will see a banner — **"teammate-x had recent pushes"** → click **Compare & pull request**
-3. Make sure it says `base: dev` ← `compare: teammate-x` (double check this every time)
-4. Add a clear title and a short description of what you did
-5. Click **Create pull request**
-6. The project admin will review and merge it into `dev`
-
----
-
-## Commit Message Format
-
-We follow the Conventional Commits standard.
+## Repository layout
 
 ```
-type(scope): short description
+.github/     CI workflow (ci.yml)
+backend/     FastAPI app (app/), Alembic migrations, seed scripts, pytest suite
+data/        Source datasets: professors, societies, timetable workbook, overrides
+docs/        Status, roadmap, deploy runbook, design notes; index in docs/README.md
+frontend/    React app (src/), Vercel config (vercel.json), Vite and ESLint config
 ```
 
-| Type       | When to use                            |
-|------------|----------------------------------------|
-| `feat`     | Adding something new                   |
-| `fix`      | Fixing a bug                           |
-| `chore`    | Setup, config, dependencies            |
-| `docs`     | README or comments only                |
-| `refactor` | Restructuring code, no behavior change |
-| `style`    | Formatting only, no logic change       |
+`DESIGN.md` at the root holds the UI design rules.
 
-**Examples:**
-```
-chore: add docker compose config
-feat(auth): add JWT login endpoint
-fix(schedules): correct subgroup filter query
-docs: update README with branch setup steps
-refactor(professors): move search logic to service layer
-```
+## Security notes
 
-**Rules:**
-- Always lowercase
-- No period at the end
-- Keep it under 72 characters
-- Be specific — `fix: bug` is bad, `fix(auth): token not expiring correctly` is good
+- **Tokens:** HS256 JWTs signed with `SECRET_KEY`, sent as bearer headers. Lifetime 24 hours,
+  sessions capped at 7 days, and role changes take effect at the next refresh.
+- **Passwords:** hashed with passlib, using PBKDF2-SHA256 for new hashes. bcrypt (pinned to 4.0.1 for
+  passlib compatibility) is kept only to verify older hashes. Over-long passwords are rejected.
+- **Production config:** the backend will not start with a default secret, a local database, non-HTTPS
+  or localhost CORS origins, or local image storage (see the variable table above). API docs are off
+  in production.
+- **Headers:** `frontend/vercel.json` sets a Content Security Policy (scripts from the app's own origin
+  only, API calls and images only from the app and the Render API, no framing, no plugins),
+  `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, a strict referrer policy and a
+  permissions policy that blocks geolocation, camera and microphone. The API sends the same non-CSP
+  headers. `style-src` allows inline styles because Radix positions popovers with inline styles and
+  sonner injects a style element.
+- **Storage:** the bucket is private and storage keys stay on the server. Images are served through
+  `/uploads/<filename>`, which needs no sign-in, so anyone with an image's link can load it.
+- **Rate limits:** on sign-in, registration, set-password, and creating bookings and Lost & Found reports.
+- **Accounts:** professors cannot sign up themselves. Faculty-format addresses and any address listed
+  for a professor are refused at registration; faculty accounts are created by an admin.
+- **Email ownership is not verified.** Anyone can register an unused `@thapar.edu` address they do not
+  own. Google sign-in is planned to close this.
 
----
+## Known limitations and roadmap
 
-## External Contributors
+- Render's free tier sleeps when idle, so the first request can take 30 to 60 seconds.
+- No Google sign-in yet, so email ownership is not checked (planned).
+- The faculty directory has no "Bookable online" badge; the list API does not say which professors
+  have availability set.
+- The campus map uses a placeholder image.
+- Sign-up accepts student addresses in the form initial plus last name, `_be` and a two-digit year
+  (for example `rkumar_be24@thapar.edu`). Professors use `firstname.lastname@thapar.edu` and get their
+  accounts from an admin. Other `@thapar.edu` addresses are accepted and flagged for the admin.
+- A crash during sign-up in the Brave browser has been reported and is under investigation.
+- Lost & Found reports have no owner, so only admins can change or delete them.
 
-If you are not part of the core team but want to contribute:
+## Team and license
 
-1. **Fork** the repo on GitHub using the Fork button on the top right
-2. Clone your fork locally
+Contributors, from the git history: Simarbir Singh Sandhu, Gurkirat Singh Dhaliwal and Aman Sharma.
 
-```bash
-git clone https://github.com/your-username/unified-campus-tiet.git
-cd unified-campus-tiet
-```
-
-3. Create a branch for your work
-
-```bash
-git checkout -b feature/what-you-are-adding
-```
-
-4. Make your changes, commit using the commit format above, and push to your fork
-5. Open a Pull Request from your fork into the `dev` branch of the original repo
-6. The project admin will review it
-
----
-
-## Project Structure
-
-```
-unified-campus-tiet/
-├── backend/
-│   ├── app/
-│   │   ├── core/        # config, file upload handling
-│   │   ├── models/      # database models
-│   │   ├── schemas/     # request and response schemas
-│   │   ├── routers/     # API route handlers
-│   │   ├── services/    # booking rules, timetable parser/import
-│   │   └── db/          # database engine and session
-│   ├── migrations/      # Alembic migrations
-│   ├── seed/            # idempotent seed/import scripts
-│   ├── tests/           # pytest test suite
-│   ├── alembic.ini
-│   ├── requirements.txt
-│   └── .env.example
-├── frontend/
-│   ├── src/
-│   │   ├── components/  # reusable UI components
-│   │   ├── pages/       # one folder per feature
-│   │   ├── api/         # fetch calls to backend
-│   │   └── utils/       # pure helpers (+ node --test checks)
-│   └── .env.example
-├── docker-compose.yml
-├── .gitignore
-└── README.md
-```
-
----
-
-## Common Issues
-
-**Docker port already in use**
-
-```bash
-# Mac/Linux
-lsof -i :8000
-
-# Windows
-netstat -ano | findstr :8000
-```
-
-Kill the process using that port or change the port number in `docker-compose.yml`.
-
-**Backend cannot connect to database**
-
-```bash
-docker compose up db
-# wait for it to be ready, then in a new terminal
-docker compose up backend
-```
-
-**Changes not reflecting**
-
-The backend has hot reload and the frontend Vite dev server auto refreshes.
-If something seems stuck run:
-
-```bash
-docker compose down
-docker compose up --build
-```
+The repository has no license file yet, so no license is granted.

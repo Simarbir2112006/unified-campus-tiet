@@ -2,6 +2,30 @@
 
 _Last updated: 2026-12-04. This document reflects what was actually run and observed, not assumptions._
 
+## Session handoff (2026-12-04): README rewrite and commit-history audit
+
+Uncommitted on `simar`, docs only: `README.md` rewritten, `docs/README.md` (new docs index), `docs/DEPLOY_RUNBOOK.md`, this file. No application code, config, migrations or CI changed.
+
+### Done
+- **README:** rewritten from the code, lockfiles and config: live demo, features, stack versions, architecture, local setup, environment variables, seeding, tests and CI, deployment, security, limitations.
+- **Runbook:** Option A now runs `seed.seed_campus`. The old line saying the migrations create the calendar events and map locations was wrong and is corrected. The data symlink note now says to remove the link afterwards.
+- **Verified:** backend fast suite 292 passed and slow suite 10 passed (Docker, Python 3.11 image); frontend 36 tests, lint 0 errors and 2 warnings, build passes, and an `http://` `VITE_API_URL` makes the build fail. On a fresh PostgreSQL 16 with Python 3.12, migrations plus the production seed order gave `413 | 59 | 21 | 49 | 1 | 1`; re-running the seeds changed nothing. The live frontend and `/health` answered 200, and the live CSP matches `vercel.json`. Relative links, codespell, and scans for secrets and attribution text were all clean.
+- **History audit:** one commit message, `d328d44` (the tip of `simar`, `origin/simar` and `origin/dev`), carries an assistant co-author trailer. A rewrite plan was prepared and rehearsed in a throwaway clone: the trees matched. It has not been run.
+
+### Decisions made
+- The README documents the Compose backend image (`python:3.11-slim`) as it is and says that CI and Render use 3.12. The image was not changed.
+
+### Decisions (user, same day)
+- No license file for now; the README wording stays.
+- The assistant-instructions file, `docs/SKILLS_PLAN.md` and `docs/design-refs/` stay untouched.
+- Fixed the stale docs: the runbook's "Push and deploy" section now follows the `simar` to `dev` fast-forward flow, `backend/seed/README.md` says `professors.json` has 20 records, and `frontend/README.md` now points to the root README.
+
+### Open questions
+- PR descriptions on GitHub were not checked: `gh` is not installed and the public API was rate-limited.
+
+### Exact next step
+Approved as one step: commit the docs, rewrite the commit messages from `e9769391` onward to remove the assistant trailer, then push `simar` and `dev` with `--force-with-lease`. After that, check the live services by hand (`/health`, admin sign-in, a booking, an upload).
+
 ## Session handoff (2026-12-04): deploy-fixes, verify merged code and prepare hosting
 
 Branch `deploy-fixes` (local commit only; nothing pushed or deployed; nothing run against Neon, Render, Vercel or Supabase).

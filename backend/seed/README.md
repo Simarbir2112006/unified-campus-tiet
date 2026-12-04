@@ -24,8 +24,8 @@ Development-only, version-controlled seed data for the Professor Directory.
 
 ## Files
 
-- `professors.json` — the real seed data loaded into the database. Starts empty
-  (`[]`). Add verified professor records here as they become available.
+- `professors.json` — hand-curated seed data loaded into the database: 20
+  verified professor records. Add more verified records here as they become available.
 - `professors.example.json` — a template showing the JSON shape for one record.
   **Never loaded by the script** — reference only.
 - `seed_professors.py` — the idempotent loader.
