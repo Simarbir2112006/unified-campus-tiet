@@ -2,6 +2,50 @@
 
 _Last updated: 2026-12-04. This document reflects what was actually run and observed, not assumptions._
 
+## Session handoff (2026-12-04): Batch 2 (faculty accounts, PNG export, timetable review file)
+
+Batch 2 is uncommitted on `simar` (batch 1 is in `b0188bf`); nothing staged. Migration `b4e1d7a2c9f0` is applied to the dev DB.
+
+### Done
+- **Admin-created faculty accounts**
+  - Endpoints:
+    - `POST /admin/users/faculty` creates a faculty-role account linked to a professor (by user id). It bypasses the self-signup email rules but needs a valid @thapar.edu address; a missing or malformed listed email must be replaced.
+    - `POST /admin/users/{id}/reset-password` works for any user.
+    - `POST /auth/set-password` is public; the token is the credential.
+  - Code: `backend/app/services/accounts.py`, `backend/app/models/account.py`.
+  - Tokens: 32 random bytes, stored as SHA-256 only, valid 72 hours, single-use. Issuing a new link voids older unused ones. Wrong, used and expired tokens get one identical 400. A too-short password does not use up the link.
+  - The link is `/set-password#<token>`. The token sits in the URL fragment, so it never reaches server or proxy logs, and the page removes it from the address bar on load.
+  - Rate limits: create and reset use the per-admin write limit (10/min); set-password uses the per-IP auth limit.
+  - Audit: table `account_events` (actor, target, action, time). Its foreign keys are SET NULL so records outlive deleted accounts; tokens cascade.
+  - Email stays the `EmailNotifier` stub. It now logs recipient, subject and body length, never the body, because the body holds the link.
+  - UI: Admin → Users has a "Create faculty account" panel and "Reset password" on every row. A professor's page has "Create faculty account" for admins. The link is shown once with Copy and Done. The new `/set-password` page signs the user in and opens Requests.
+- **Download PNG** (`html-to-image` 1.11.13, the one approved dependency, loaded only on click). A clone is laid out off-screen at 1200px, so the PNG (2400px wide) is always the full week grid with the group code and generation date, from desktop or mobile. Save as PDF is unchanged.
+- **Timetable review file**: `docs/TIMETABLE_REVIEW.csv`, regenerated with `docker compose exec -T backend python -m seed.timetable_review > docs/TIMETABLE_REVIEW.csv`. It has 1,769 rows:
+  - 81 initials-after-lecture sessions;
+  - the 200-minute UCS301P lab (2C21 Wednesday);
+  - 396 elective cells continued by `LAB` (1,687 option rows).
+
+  Columns: case, group, day, start, end, course, parser decision, cell text, next cells seen. The constant `LECTURE_INITIALS_EXTEND` in `timetable_parser.py` flips the initials rule. When it is False, the initials become the lecture's faculty and the lecture keeps 1 period. Parser output is otherwise unchanged (15,014 entries, same durations).
+- **Tests**:
+  - Backend: fast 257 passed (13 new in `tests/test_faculty_accounts.py`, 3 new duration/review tests); slow 10 passed (run once at the end).
+  - Frontend: `npm test` 11/11, eslint 0 errors (2 old warnings), build OK.
+  - Browser: 34/34 at 1280 and 375. Screenshots and PNG downloads are in `docs/screenshots/batch2/`, with the link field masked.
+  - The throwaway professors and accounts were deleted afterwards (users, professors, tokens, their audit rows). No password or token was written to any file.
+
+### Decisions to review
+1. The create endpoint also calls the email stub with the link, so when real email lands the faculty member gets it directly as well as from the admin.
+2. A reset does not lock the account: the old password keeps working until the link is used.
+3. An admin can reset any account, including other admins.
+4. The new account's name is the professor record's name as listed (e.g. "Dr. …"); it is not run through the signup name rules.
+5. Throwaway browser data was deleted together with its audit rows. Real audit rows are never deleted by the app.
+
+### Open questions
+- Should a set-password link also be offered when linking an existing account (today linking needs no password change)?
+- Is the initials-after-lecture rule right? The team can review the CSV and flip `LECTURE_INITIALS_EXTEND`.
+
+### Exact next step
+Review the decisions above and approve committing batch 2 (batch 1 is already committed as `b0188bf`). Then E12 (Brave), then Phase 5 (navbar).
+
 ## Session handoff (2026-12-04): Backlog batch 1 (A to F)
 
 Everything below is uncommitted on `simar`. Nothing is staged.

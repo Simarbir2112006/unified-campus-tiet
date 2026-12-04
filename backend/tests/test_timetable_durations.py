@@ -6,6 +6,7 @@ from datetime import time
 import openpyxl
 import pytest
 
+from app.services import timetable_parser
 from app.services.timetable_parser import parse_workbook
 
 MONDAY = [  # (course row, detail row) per period, 8:00 onwards in 50-minute steps
@@ -21,8 +22,7 @@ MONDAY = [  # (course row, detail row) per period, 8:00 onwards in 50-minute ste
 ]
 
 
-@pytest.fixture()
-def workbook(tmp_path):
+def _write_workbook(path, monday, merge_capstone=True):
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "3RD YEAR B"
@@ -30,7 +30,7 @@ def workbook(tmp_path):
     ws["A2"], ws["E2"] = "LECTURE", "3C1"
     ws["A3"], ws["E3"] = "TUTORIAL", "3C11"
     ws["A4"], ws["E4"] = "PRACTICAL", "3C1A"
-    for index, (course, detail) in enumerate(MONDAY):
+    for index, (course, detail) in enumerate(monday):
         row = 5 + 2 * index
         minutes = 8 * 60 + 50 * index
         ws.cell(row, 2, index + 1)
@@ -39,11 +39,16 @@ def workbook(tmp_path):
             ws.cell(row, 5, course)
         if detail:
             ws.cell(row + 1, 5, detail)
-    capstone_row = 5 + 2 * 7
-    ws.merge_cells(start_row=capstone_row, start_column=5, end_row=capstone_row + 3, end_column=6)
-    path = tmp_path / "timetable.xlsx"
+    if merge_capstone:
+        capstone_row = 5 + 2 * 7
+        ws.merge_cells(start_row=capstone_row, start_column=5, end_row=capstone_row + 3, end_column=6)
     wb.save(path)
     return path
+
+
+@pytest.fixture()
+def workbook(tmp_path):
+    return _write_workbook(tmp_path / "timetable.xlsx", MONDAY)
 
 
 def test_sessions_take_their_duration_from_the_workbook(workbook):
@@ -67,3 +72,28 @@ def test_sessions_take_their_duration_from_the_workbook(workbook):
 def test_continuation_cells_are_not_courses(workbook):
     codes = {e.course_code for e in parse_workbook(workbook).entries}
     assert not codes & {"LAB", "PKC", "PRM-RA", "MAN/ROS"}
+
+
+LECTURE_THEN_INITIALS = [("UCS503L", "LT102"), ("SSS", None), ("UCS510L", "LT102"), (None, None)]
+
+
+@pytest.mark.parametrize("extend", [True, False])
+def test_initials_after_lecture_rule_can_be_flipped(tmp_path, monkeypatch, extend):
+    monkeypatch.setattr(timetable_parser, "LECTURE_INITIALS_EXTEND", extend)
+    result = parse_workbook(_write_workbook(tmp_path / "t.xlsx", LECTURE_THEN_INITIALS, merge_capstone=False))
+    lecture = next(e for e in result.entries if e.course_code == "UCS503L")
+    end = "09:40" if extend else "08:50"
+    assert (lecture.start_time.strftime("%H:%M"), lecture.end_time.strftime("%H:%M"), lecture.faculty) == ("08:00", end, ["SSS"])
+    # Either way the initials are never a course, and the next lecture is untouched.
+    assert [e.course_code for e in result.entries] == ["UCS503L", "UCS510L"]
+    assert result.warnings == []
+    assert [(r.case, r.entry.course_code) for r in result.review] == [("initials_after_lecture", "UCS503L")]
+
+
+def test_review_lists_elective_lab_cells(workbook):
+    review = parse_workbook(workbook).review
+    elective = {r.entry.course_code: r.decision for r in review if r.case == "elective_lab"}
+    assert elective == {
+        "UCS534P": "2 period(s) via LAB; 100 min",
+        "UCS539L": "2 period(s) via LAB; 50 min (ended early by its Upto annotation)",
+    }

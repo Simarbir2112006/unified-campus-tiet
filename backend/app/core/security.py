@@ -169,6 +169,17 @@ write_limiter = AuthRateLimiter(max_requests=10, window_seconds=60)
 # PASSWORDS & TOKENS
 # ============================================================================
 
+def password_problem(password: str) -> str | None:
+    """Signup and set-password share these rules (the 128 cap keeps bcrypt cheap)."""
+    if len(password) < 8:
+        return "Password must be at least 8 characters long."
+    if len(password) > 128:
+        return "Password cannot exceed 128 characters."
+    if "\x00" in password:
+        return "Password contains invalid characters."
+    return None
+
+
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     if not plain_password or not hashed_password:
         return False

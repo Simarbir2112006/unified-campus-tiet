@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { login as apiLogin, register as apiRegister, refreshSession } from "../api/auth";
+import { login as apiLogin, register as apiRegister, refreshSession, setPasswordWithLink } from "../api/auth";
 
 // Tokens live 24h; refreshing well inside that keeps an open tab signed in
 // (the backend caps the whole session at 7 days from sign-in).
@@ -81,6 +81,12 @@ export function AuthProvider({ children }) {
     return res.user;
   }, [persistSession]);
 
+  const setPassword = useCallback(async (linkToken, password) => {
+    const res = await setPasswordWithLink({ token: linkToken, password });
+    persistSession(res);
+    return res.user;
+  }, [persistSession]);
+
   const value = {
     user,
     token,
@@ -88,6 +94,7 @@ export function AuthProvider({ children }) {
     isLoading,
     login,
     register,
+    setPassword,
     logout,
   };
 

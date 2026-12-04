@@ -25,7 +25,7 @@ Every page requires sign-in (`@thapar.edu` accounts only). Routes are stable:
 | Module | Route | Notes |
 |---|---|---|
 | Dashboard | `/` | Today card (your saved timetable group, next class, holiday/break notices), upcoming events, active appointments, notifications |
-| Timetable | `/schedule/:group` | Parsed from the official Excel workbook (2-slot labs as one block, durations read from the sheet); group search by year and section; Save as PDF; admin uploads and publishes versions |
+| Timetable | `/schedule/:group` | Parsed from the official Excel workbook (2-slot labs as one block, durations read from the sheet); group search by year and section; Download PNG and Save as PDF; admin uploads and publishes versions |
 | Faculty directory | `/faculty` | 413 professors, search/filter, profile pages, cabin links to the campus map, appointment booking |
 | Appointments | `/appointments`, `/requests` | Request, confirm/decline, propose new times, auto-confirm (off by default), blackout dates, notifications |
 | Societies | `/societies` | 59 societies from the dataset |
@@ -33,7 +33,7 @@ Every page requires sign-in (`@thapar.edu` accounts only). Routes are stable:
 | Academic Calendar | `/calendar` | Month and upcoming-list views, category filter, `.ics` export, official calendar image |
 | Campus Map | `/map` | Searchable buildings, classrooms, labs, hostels and facilities with pins on the campus map image |
 | Profile | `/profile` | Your account; students also see batch (e.g. BE 2024) and year of study, derived from the email |
-| Admin | `/admin` | CRUD for professors, societies, calendar events and map locations; timetable upload; all appointments; users (email-format flags, link a user to a professor record) |
+| Admin | `/admin` | CRUD for professors, societies, calendar events and map locations; timetable upload; all appointments; users (email-format flags, link a user to a professor record, create faculty accounts, reset passwords) |
 
 Security: JWT bearer tokens (24 h, refreshed while the app is open, sessions capped
 at 7 days), every non-auth route requires a token (enforced by
@@ -49,6 +49,11 @@ and any professor's listed email get "Faculty accounts are created by an admin".
 `@thapar.edu` addresses are accepted and flagged in the admin user list. Everything else
 is rejected. **Email ownership is not verified**: anyone can register an unused address
 they do not own. This stays true until Google sign-in (or another verified sign-in) is added.
+
+Faculty accounts are created by an admin (Admin → Users, or a professor's page). The admin
+never picks a password: the server returns a single-use set-password link (`/set-password#…`,
+valid 72 hours, stored only as a SHA-256 hash) that the admin copies once and sends. The same
+link is used for admin-triggered password resets. Account actions are recorded in `account_events`.
 
 ---
 

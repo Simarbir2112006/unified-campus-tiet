@@ -18,7 +18,8 @@ class LoggingEmailNotifier(EmailNotifier):
     instance below for a real implementation when email sending lands."""
 
     def send(self, to: str, subject: str, body: str) -> None:
-        logger.info("EMAIL STUB to=%s subject=%r body=%r", to, subject, body)
+        # Never the body: set-password emails carry a live token.
+        logger.info("EMAIL STUB to=%s subject=%r body_chars=%d", to, subject, len(body))
 
 
 email_notifier: EmailNotifier = LoggingEmailNotifier()

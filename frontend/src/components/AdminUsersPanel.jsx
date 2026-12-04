@@ -1,44 +1,6 @@
 import { useEffect, useState } from "react";
-import { fetchAdminUsers, linkProfessorUser, unlinkProfessorUser } from "../api/admin";
-import { fetchProfessors } from "../api/professors";
-
-/** Manual professor picker for a user whose email matches no professor record. */
-function ProfessorPicker({ onPick, busy }) {
-  const [search, setSearch] = useState("");
-  const [matches, setMatches] = useState([]);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (search.trim().length < 2) return setMatches([]);
-      fetchProfessors({ search: search.trim() })
-        .then((page) => setMatches(page.items.filter((p) => !p.linked_user_id).slice(0, 5)))
-        .catch(() => setMatches([]));
-    }, 250);
-    return () => clearTimeout(timeout);
-  }, [search]);
-
-  return (
-    <div className="admin-user-picker">
-      <input
-        type="text"
-        aria-label="Search professors to link"
-        placeholder="Search professors to link…"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-      {matches.map((p) => (
-        <div className="admin-list-row" key={p.id}>
-          <span>
-            {p.name} <span className="tt-meta">· {p.department}</span>
-          </span>
-          <button type="button" className="btn secondary" disabled={busy} onClick={() => onPick(p)}>
-            Link
-          </button>
-        </div>
-      ))}
-    </div>
-  );
-}
+import { fetchAdminUsers, linkProfessorUser, resetUserPassword, unlinkProfessorUser } from "../api/admin";
+import { CreateFacultyAccount, OneTimeLink, ProfessorPicker } from "./FacultyAccountForms";
 
 /** Users with their email-format flag. A professor whose official email
  * matches is only suggested: linking (which grants the faculty role) always
@@ -49,6 +11,8 @@ function AdminUsersPanel({ token }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [pickerFor, setPickerFor] = useState(null);
+  const [creating, setCreating] = useState(false);
+  const [resetLink, setResetLink] = useState(null);
 
   function load() {
     fetchAdminUsers(token, search.trim())
@@ -76,6 +40,19 @@ function AdminUsersPanel({ token }) {
     }
   }
 
+  async function resetPassword(user) {
+    if (!window.confirm(`Create a single-use set-password link for ${user.email}? Any earlier link stops working; their current password keeps working until the link is used.`)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setResetLink(await resetUserPassword(token, user.id));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function link(user, professorId, professorName) {
     if (!window.confirm(`Link ${user.full_name} (${user.email}) to ${professorName}? This gives them the faculty role.`)) return;
     run(() => linkProfessorUser(token, professorId, user.id));
@@ -96,7 +73,24 @@ function AdminUsersPanel({ token }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
+        <button
+          type="button"
+          className="btn primary"
+          aria-expanded={creating}
+          onClick={() => setCreating(!creating)}
+        >
+          {creating ? "Close" : "Create faculty account"}
+        </button>
       </div>
+
+      {creating && (
+        <CreateFacultyAccount
+          token={token}
+          onCreated={load}
+          onCancel={() => setCreating(false)}
+        />
+      )}
+      {resetLink && <OneTimeLink result={resetLink} onDone={() => setResetLink(null)} />}
 
       {error && (
         <p className="admin-error" role="alert">
@@ -121,6 +115,9 @@ function AdminUsersPanel({ token }) {
               {pickerFor === u.id && <ProfessorPicker busy={busy} onPick={(p) => link(u, p.id, p.name)} />}
             </div>
             <div className="admin-list-row-actions">
+              <button type="button" className="btn secondary" disabled={busy} onClick={() => resetPassword(u)}>
+                Reset password
+              </button>
               {u.linked_professor_id ? (
                 <button
                   type="button"

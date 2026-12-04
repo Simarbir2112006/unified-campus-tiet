@@ -19,12 +19,14 @@ from app.core.security import (
     get_password_hash,
     is_valid_full_name,
     is_valid_thapar_email,
+    password_problem,
     verify_password,
 )
 from app.db.session import get_session
 from app.models.professor import Professor
 from app.models.user import User
-from app.schemas.user import TokenResponse, UserCreate, UserLogin, UserRead
+from app.schemas.user import SetPasswordRequest, TokenResponse, UserCreate, UserLogin, UserRead
+from app.services.accounts import audit, redeem_set_password_token
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -98,6 +100,47 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
     return current_user
 
 
+def rate_limited_admin(admin: User = Depends(require_admin)) -> User:
+    """require_admin plus the per-user write rate limit."""
+    return rate_limited_user(admin)
+
+
+@router.post("/set-password", response_model=TokenResponse)
+def set_password(payload: SetPasswordRequest, request: Request, session: Session = Depends(get_session)):
+    """Redeems an admin-issued set-password link and signs the user in.
+    Every bad token (unknown, used, expired) gets the same answer."""
+    client_ip = request.client.host if request.client else "unknown"
+    if auth_limiter.is_rate_limited(f"setpw_{client_ip}"):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many attempts. Please wait a minute before trying again.",
+        )
+    if contains_injection_payload(payload.password):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Suspicious characters or malicious injection payload detected.",
+        )
+    problem = password_problem(payload.password)
+    if problem:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=problem)
+
+    user = redeem_set_password_token(session, payload.token)
+    if user is None:
+        session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This link is invalid, already used or expired. Ask an admin for a new one.",
+        )
+    user.hashed_password = get_password_hash(payload.password)
+    session.add(user)
+    audit(session, user, user, "password_set")
+    session.commit()
+    session.refresh(user)
+
+    token = create_access_token(subject=user.id, extra_data={"email": user.email, "role": user.role})
+    return TokenResponse(access_token=token, token_type="bearer", user=UserRead.model_validate(user))
+
+
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(
     user_in: UserCreate,
@@ -158,22 +201,9 @@ def register(
             detail="Full name may only contain letters, spaces, apostrophes, dots and hyphens (2-70 characters).",
         )
 
-    # Password safety limits (prevent bcrypt CPU exhaustion DoS)
-    if len(user_in.password) < 8:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Password must be at least 8 characters long.",
-        )
-    if len(user_in.password) > 128:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Password cannot exceed 128 characters.",
-        )
-    if "\x00" in user_in.password:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Password contains invalid characters.",
-        )
+    problem = password_problem(user_in.password)
+    if problem:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=problem)
 
     try:
         # Parameterized query to prevent SQL Injection

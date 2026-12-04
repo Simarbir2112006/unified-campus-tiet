@@ -4,6 +4,8 @@ import { fetchProfessor } from "../api/professors";
 import { fetchAllLocations } from "../api/campus";
 import { findLocation } from "../utils/rooms";
 import BookingWidget from "../components/BookingWidget";
+import { CreateFacultyAccount } from "../components/FacultyAccountForms";
+import { useAuth } from "../context/AuthContext";
 
 const LINK_LABELS = {
   google_scholar_url: "Google Scholar",
@@ -23,6 +25,8 @@ function initialsFor(name) {
 
 function ProfessorProfile() {
   const { id } = useParams();
+  const { user, token } = useAuth();
+  const [creatingAccount, setCreatingAccount] = useState(false);
 
   const [professor, setProfessor] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -228,6 +232,24 @@ function ProfessorProfile() {
                     {link.label} →
                   </a>
                 ))}
+              </div>
+            )}
+
+            {/* Stays open after creation so the one-time link can be copied. */}
+            {user?.role === "admin" && (!professor.linked_user_id || creatingAccount) && (
+              <div className="profile-links">
+                {creatingAccount ? (
+                  <CreateFacultyAccount
+                    token={token}
+                    professor={professor}
+                    onCreated={(created) => setProfessor({ ...professor, linked_user_id: created.user_id })}
+                    onCancel={() => setCreatingAccount(false)}
+                  />
+                ) : (
+                  <button type="button" className="btn secondary" onClick={() => setCreatingAccount(true)}>
+                    Create faculty account
+                  </button>
+                )}
               </div>
             )}
 

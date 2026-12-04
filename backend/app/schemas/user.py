@@ -43,6 +43,24 @@ class TokenResponse(SQLModel):
     user: UserRead
 
 
+class SetPasswordRequest(SQLModel):
+    token: str = Field(max_length=128)
+    password: str = Field(max_length=1024)
+
+
+class CreateFacultyRequest(SQLModel):
+    professor_id: int
+    email: str = Field(max_length=254)
+
+
+class SetPasswordLinkResponse(SQLModel):
+    """Returned once to the admin; the path holds the only copy of the token."""
+    user_id: int
+    email: str
+    set_password_path: str
+    expires_at: datetime
+
+
 class AdminUserRead(UserRead):
     # student | faculty | professor (an imported professor's email) | unrecognised
     email_format: str

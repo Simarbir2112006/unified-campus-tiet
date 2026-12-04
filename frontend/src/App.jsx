@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
@@ -17,6 +17,7 @@ import ProfessorProfile from "./pages/ProfessorProfile";
 import Calendar from "./pages/Calendar";
 import Admin from "./pages/Admin";
 import Profile from "./pages/Profile";
+import SetPassword from "./pages/SetPassword";
 import Timetable from "./pages/Timetable";
 import MyAppointments from "./pages/MyAppointments";
 import FacultyRequests from "./pages/FacultyRequests";
@@ -27,6 +28,12 @@ import { APP_NAME, LOGO_SRC } from "./brand";
 
 function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();
+  const { pathname } = useLocation();
+
+  // Reachable signed out: the single-use link is the credential.
+  if (pathname === "/set-password") {
+    return <SetPassword />;
+  }
 
   if (isLoading) {
     return (

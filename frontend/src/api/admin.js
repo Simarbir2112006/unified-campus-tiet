@@ -115,3 +115,21 @@ export async function unlinkProfessorUser(token, professorId) {
   });
   return parseResponse(response);
 }
+
+/** Returns { user_id, email, set_password_path, expires_at }; the path holds the only copy of the token. */
+export async function createFacultyAccount(token, professorId, email) {
+  const response = await fetch(`${API_URL}/admin/users/faculty`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify({ professor_id: professorId, email }),
+  });
+  return parseResponse(response);
+}
+
+export async function resetUserPassword(token, userId) {
+  const response = await fetch(`${API_URL}/admin/users/${userId}/reset-password`, {
+    method: "POST",
+    headers: authHeaders(token),
+  });
+  return parseResponse(response);
+}

@@ -46,3 +46,13 @@ export async function refreshSession(token) {
   if (response.status === 401) return null;
   return parseResponse(response);
 }
+
+/** Redeems an admin-issued single-use link; resolves to a signed-in session. */
+export async function setPasswordWithLink({ token, password }) {
+  const response = await fetch(`${API_URL}/auth/set-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, password }),
+  });
+  return parseResponse(response);
+}

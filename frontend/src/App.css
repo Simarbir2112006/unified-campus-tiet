@@ -937,6 +937,37 @@ footer a{display:block;margin:6px 0}.footer-bottom{border-top:1px solid #1e293b;
   margin-top: 10px;
 }
 
+.admin-create-faculty,
+.admin-one-time-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid #e2e8f3;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  background: #fff;
+}
+
+.admin-create-faculty input[type="email"],
+.admin-one-time-link input {
+  border: 1px solid #e2e8f3;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  min-width: 0;
+}
+
+.admin-one-time-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-one-time-link-row input {
+  flex: 1 1 240px;
+}
+
 .admin-user-picker input {
   border: 1px solid #e2e8f3;
   border-radius: 10px;
@@ -4975,8 +5006,39 @@ a.mobile-user-name {
   font-weight: 600;
 }
 
-.tt-print-btn {
+.tt-export-actions {
   margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Off-screen stage for the PNG export: always the desktop week grid. */
+.tt-export-stage {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 1200px;
+}
+
+.tt-export-stage > div {
+  background: #fff;
+  padding: 24px;
+}
+
+.tt-export-stage .tt-grid {
+  display: grid !important;
+}
+
+.tt-export-stage .tt-day-tabs,
+.tt-export-stage .tt-mobile-day,
+.tt-export-stage .tt-export-actions {
+  display: none !important;
+}
+
+.tt-export-stage .tt-print-only {
+  display: block;
+  margin: 0 0 12px;
 }
 
 .tt-print-only {
@@ -5203,7 +5265,7 @@ a.mobile-user-name {
   body:has(.timetable-page) .site-footer,
   .timetable-page .page-hero,
   .timetable-page .tt-group-search,
-  .timetable-page .tt-print-btn,
+  .timetable-page .tt-export-actions,
   .timetable-page .tt-day-tabs,
   .timetable-page .tt-mobile-day {
     display: none !important;

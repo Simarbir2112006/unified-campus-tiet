@@ -42,6 +42,12 @@ LAB_MARKER_RE = re.compile(r"LAB\b", re.IGNORECASE)  # LAB, LAB-2, LAB (CD119)
 UPTO_RE = re.compile(r"\(\s*up\s*to\s*(\d{1,2}[:.]\d{2}\s*[AP]M)\s*\)", re.IGNORECASE)
 PERIOD_MINUTES = 50
 
+# A lecture followed by faculty initials alone in the next period: True joins
+# them into one 2-period lecture (as for practicals); False keeps the lecture at
+# one period and reads the initials as its faculty. 81 cases in JULYTODEC2026,
+# listed in docs/TIMETABLE_REVIEW.csv for the team to check.
+LECTURE_INITIALS_EXTEND = True
+
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 
 
@@ -73,11 +79,23 @@ class ParsedEntry:
 
 
 @dataclass
+class ReviewCase:
+    """An entry whose duration rests on a judgment call (docs/TIMETABLE_REVIEW.csv)."""
+
+    entry: ParsedEntry
+    case: str  # initials_after_lecture | long_session | elective_lab
+    decision: str
+    cell_text: str
+    continuation_text: str
+
+
+@dataclass
 class ParseResult:
     groups: list[ParsedGroup] = field(default_factory=list)
     courses: dict[str, ParsedCourse] = field(default_factory=dict)
     entries: list[ParsedEntry] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    review: list[ReviewCase] = field(default_factory=list)
 
 
 def _merged_value_map(ws):
@@ -309,23 +327,63 @@ def _emit_group_sessions(result: ParseResult, sheet: Sheet, periods, col: int, g
         in_merge = lambda r: anchor is not None and sheet.anchor_at.get((r, col)) == anchor  # noqa: E731
         detail_val = None if in_merge(row + 1) else sheet.cell(row + 1, col)
 
+        codes = [re.sub(r"\(.*?\)", "", c).strip() for c in _split_multi(course_val)]
+        is_lecture = bool(codes) and all(_infer_kind(c) == "lecture" for c in codes if c)
+
         extra_faculty: list[str] = []
+        joins: list[str] = []  # how each following period was read: merge | repeat | LAB | initials | initials-note
+        seen: list[str] = []  # the following cells' text, for the review file
+        last = i  # last period the session covers
         j = i + 1
         while j < len(periods) and periods[j][1] == weekday:
             next_row = periods[j][0]
             next_val = sheet.cell(next_row, col)
             if in_merge(next_row) or (next_val is not None and str(next_val).strip() == str(course_val).strip()):
-                j += 1
+                joins.append("merge" if in_merge(next_row) else "repeat")
+                seen.append("(merged)" if in_merge(next_row) else str(next_val).strip())
+                last, j = j, j + 1
                 continue
             if not next_val or not _is_continuation(next_val):
                 break
-            extra_faculty += [t for t in _initials(next_val) if t.upper() != "LAB"]
-            extra_faculty += _initials(sheet.cell(next_row + 1, col))  # LAB marker: faculty sits below it
-            j += 1
+            is_lab = bool(LAB_MARKER_RE.match(str(next_val).strip()))
+            below = _initials(sheet.cell(next_row + 1, col))  # LAB marker: faculty sits below it
+            seen.append(str(next_val).strip() + (f" [below: {'/'.join(below)}]" if below else ""))
+            extra_faculty += [t for t in _initials(next_val) if t.upper() != "LAB"] + below
+            if is_lecture and not is_lab and not LECTURE_INITIALS_EXTEND:
+                joins.append("initials-note")
+                j += 1  # consumed as the lecture's faculty note; does not extend it
+                break
+            joins.append("LAB" if is_lab else "initials")
+            last, j = j, j + 1
 
-        end_time = _add_minutes(periods[j - 1][2], PERIOD_MINUTES)
+        end_time = _add_minutes(periods[last][2], PERIOD_MINUTES)
+        first_new = len(result.entries)
         _emit_entries(result, group_code, weekday, start_time, end_time, str(course_val), detail_val, extra_faculty)
+        _record_review(result, result.entries[first_new:], is_lecture, len(codes), joins, last - i + 1,
+                       str(course_val), " | ".join(seen))
         i = j
+
+
+def _record_review(result, entries, is_lecture, n_codes, joins, n_periods, cell_text, continuation_text):
+    cases = []
+    if is_lecture and ({"initials", "initials-note"} & set(joins)):
+        cases.append("initials_after_lecture")
+    if n_periods > 2:
+        cases.append("long_session")
+    if n_codes > 1 and "LAB" in joins:
+        cases.append("elective_lab")
+    if not cases:
+        return
+    how = f"{n_periods} period(s)" + (f" via {'+'.join(joins)}" if joins else "")
+    if "initials-note" in joins:
+        how += "; initials read as the lecture's faculty"
+    for entry in entries:
+        minutes = (entry.end_time.hour * 60 + entry.end_time.minute) - (entry.start_time.hour * 60 + entry.start_time.minute)
+        decision = f"{how}; {minutes} min"
+        if minutes < n_periods * PERIOD_MINUTES:
+            decision += " (ended early by its Upto annotation)"
+        for case in cases:
+            result.review.append(ReviewCase(entry, case, decision, cell_text, continuation_text))
 
 
 def _add_minutes(t: time_type, minutes: int) -> time_type:

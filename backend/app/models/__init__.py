@@ -1,3 +1,4 @@
+from app.models.account import AccountEvent, PasswordSetToken
 from app.models.booking import (
     Appointment,
     AppointmentEvent,
@@ -14,6 +15,8 @@ from app.models.timetable import Course, ElectiveChoice, TimetableEntry, Timetab
 from app.models.user import User
 
 __all__ = [
+    "AccountEvent",
+    "PasswordSetToken",
     "Professor",
     "Society",
     "LostFoundReport",

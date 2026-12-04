@@ -12,6 +12,7 @@ PUBLIC_ROUTES = {
     ("GET", "/health"),
     ("POST", "/auth/register"),
     ("POST", "/auth/login"),
+    ("POST", "/auth/set-password"),  # the single-use token is the credential
     # FastAPI's own auto-generated docs - not application data.
     ("GET", "/docs"),
     ("GET", "/docs/oauth2-redirect"),
