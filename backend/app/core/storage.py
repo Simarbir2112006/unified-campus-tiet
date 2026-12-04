@@ -13,6 +13,20 @@ ALLOWED_CONTENT_TYPES = {
 }
 
 
+def _sniff_image_type(data: bytes) -> str | None:
+    """Content type from the file's magic bytes - the client-sent
+    content-type header is trivially spoofed."""
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
 async def save_photo(photo: UploadFile) -> str:
     """Validates and saves an uploaded image, returning its public /uploads path.
 
@@ -28,19 +42,23 @@ async def save_photo(photo: UploadFile) -> str:
             detail="Photo must be a JPEG, PNG, WEBP or GIF image",
         )
 
-    contents = await photo.read()
+    max_bytes = settings.max_upload_size_mb * 1024 * 1024
+    contents = await photo.read(max_bytes + 1)  # bounded: never buffer an oversized upload whole
 
     if not contents:
         raise HTTPException(status_code=400, detail="Uploaded photo is empty")
 
-    max_bytes = settings.max_upload_size_mb * 1024 * 1024
     if len(contents) > max_bytes:
         raise HTTPException(
             status_code=400,
             detail=f"Photo must be smaller than {settings.max_upload_size_mb}MB",
         )
 
-    extension = ALLOWED_CONTENT_TYPES[photo.content_type]
+    sniffed = _sniff_image_type(contents)
+    if sniffed is None:
+        raise HTTPException(status_code=400, detail="Photo content is not a valid JPEG, PNG, WEBP or GIF image")
+
+    extension = ALLOWED_CONTENT_TYPES[sniffed]
     filename = f"{uuid.uuid4().hex}{extension}"
 
     upload_dir = Path(settings.upload_dir)

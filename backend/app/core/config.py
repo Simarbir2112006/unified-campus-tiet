@@ -1,6 +1,9 @@
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_SECRET_KEY = "ucms-secret-key-tiet-thapar-campus-2026"
 
 
 class Settings(BaseSettings):
@@ -18,11 +21,24 @@ class Settings(BaseSettings):
     max_upload_size_mb: int = 5
 
     # Auth configuration
-    secret_key: str = "ucms-secret-key-tiet-thapar-campus-2026"
+    secret_key: str = DEV_SECRET_KEY
     access_token_expire_minutes: int = 60 * 24  # 24 hours
-    developer_email: str = "developer@thapar.edu"
-    developer_password: str = "Developer@123"
-    developer_name: str = "Developer Admin"
+    # /auth/refresh keeps extending a session, but never past this many days
+    # after the original sign-in.
+    max_session_days: int = 7
+
+    # Real admin account, seeded by `python -m seed.seed_admin`. Empty by
+    # default - must be set explicitly in .env, never committed.
+    admin_email: str = ""
+    admin_password: str = ""
+    admin_name: str = "Admin"
+
+    @model_validator(mode="after")
+    def _real_secret_in_production(self):
+        # The dev default is in the public repo: signing production tokens with it would let anyone forge them.
+        if self.environment == "production" and (self.secret_key == DEV_SECRET_KEY or len(self.secret_key) < 32):
+            raise ValueError("SECRET_KEY must be set to a random value of at least 32 characters in production")
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:

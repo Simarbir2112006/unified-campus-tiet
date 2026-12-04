@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const API_URL = import.meta.env.VITE_API_URL;
 
 async function parseResponse(response) {
   if (!response.ok) {
@@ -36,13 +36,23 @@ export async function register({ full_name, email, password, role }) {
   return parseResponse(response);
 }
 
-export async function getCurrentUser(token) {
-  const response = await fetch(`${API_URL}/auth/me`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
+/** Swaps a valid token for a fresh one. Resolves null when the session is
+ * over (401), so callers can tell that apart from a network failure. */
+export async function refreshSession(token) {
+  const response = await fetch(`${API_URL}/auth/refresh`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (response.status === 401) return null;
+  return parseResponse(response);
+}
+
+/** Redeems an admin-issued single-use link; resolves to a signed-in session. */
+export async function setPasswordWithLink({ token, password }) {
+  const response = await fetch(`${API_URL}/auth/set-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, password }),
   });
   return parseResponse(response);
 }

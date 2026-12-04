@@ -204,9 +204,14 @@ function ReportForm({
           <input
             id={`${idPrefix}-photo`}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            aria-describedby={`${idPrefix}-photo-hint`}
             onChange={handlePhotoChange}
           />
+
+          <small id={`${idPrefix}-photo-hint`} className="tt-meta">
+            JPEG, PNG, WEBP or GIF, up to 5 MB.
+          </small>
 
           {photoPreview && (
             <div className="image-preview">
@@ -241,16 +246,17 @@ function ReportForm({
 
 function LostFound() {
   const { user } = useAuth();
-  const isDeveloper = Boolean(user?.is_developer);
+  const isAdmin = user?.role === "admin";
 
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Developer case-closing state
+  // Admin case-closing state
   const [allReports, setAllReports] = useState([]);
   const [selectedLostId, setSelectedLostId] = useState("");
   const [selectedFoundId, setSelectedFoundId] = useState("");
@@ -260,11 +266,11 @@ function LostFound() {
   const reload = () => setRefreshKey((key) => key + 1);
 
   useEffect(() => {
-    if (!isDeveloper) return;
+    if (!isAdmin) return;
     fetchReports()
       .then(setAllReports)
       .catch(() => {});
-  }, [isDeveloper, refreshKey]);
+  }, [isAdmin, refreshKey]);
 
   const lostItemsForDev = allReports.filter((r) => r.type === "LOST");
   const foundItemsForDev = allReports.filter((r) => r.type === "FOUND");
@@ -343,14 +349,14 @@ function LostFound() {
       setLoading(true);
       setError(null);
 
-      fetchReports({ type: typeFilter, search })
+      fetchReports({ type: typeFilter, search, status: statusFilter })
         .then(setReports)
         .catch((err) => setError(err.message || "Could not load reports."))
         .finally(() => setLoading(false));
     }, 300);
 
     return () => clearTimeout(timeout);
-  }, [search, typeFilter, refreshKey]);
+  }, [search, typeFilter, statusFilter, refreshKey]);
 
   return (
     <main>
@@ -425,11 +431,11 @@ function LostFound() {
             <p>Search existing lost and found reports from across campus.</p>
           </div>
 
-          {isDeveloper && (
+          {isAdmin && (
             <div className="dev-case-panel">
               <div className="dev-case-header">
                 <div>
-                  <span className="dev-badge"> Developer Case Management</span>
+                  <span className="dev-badge"> Admin Case Management</span>
                   <h3>Match &amp; Close Lost/Found Case</h3>
                   <p>
                     Pair a matching Lost item and Found item to close the case, and delete
@@ -508,9 +514,11 @@ function LostFound() {
           <div className="lf-controls">
 
             <div className="lf-search">
+              <label htmlFor="lf-search-input" className="visually-hidden">Search reports</label>
               <input
-                type="text"
-                placeholder="Search item, description or location..."
+                id="lf-search-input"
+                type="search"
+                placeholder="Search item, description or location…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -520,10 +528,31 @@ function LostFound() {
               {["All", "Lost", "Found"].map((item) => (
                 <button
                   key={item}
+                  type="button"
                   className={`filter-btn ${typeFilter === item ? "active" : ""}`}
+                  aria-pressed={typeFilter === item}
                   onClick={() => setTypeFilter(item)}
                 >
                   {item}
+                </button>
+              ))}
+            </div>
+
+            <div className="lf-filters" aria-label="Filter by status">
+              {[
+                ["", "Any status"],
+                ["OPEN", "Open"],
+                ["CLAIMED", "Claimed"],
+                ["RESOLVED", "Resolved"],
+              ].map(([value, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={`filter-btn ${statusFilter === value ? "active" : ""}`}
+                  aria-pressed={statusFilter === value}
+                  onClick={() => setStatusFilter(value)}
+                >
+                  {label}
                 </button>
               ))}
             </div>
@@ -580,7 +609,7 @@ function LostFound() {
                       <span>📅 {report.date}</span>
                     </div>
 
-                    {isDeveloper && (
+                    {isAdmin && (
                       <div className="lf-card-dev-actions">
                         <button
                           type="button"

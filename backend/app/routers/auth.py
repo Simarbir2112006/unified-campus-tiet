@@ -1,47 +1,36 @@
+import unicodedata
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, select
 
+from datetime import datetime, timezone
+
 from app.core.config import get_settings
+from app.core.email_rules import email_format, parse_student_email
 from app.core.security import (
     auth_limiter,
+    write_limiter,
     contains_injection_payload,
     create_access_token,
     decode_access_token,
     get_password_hash,
     is_valid_full_name,
     is_valid_thapar_email,
-    sanitize_text,
+    password_problem,
     verify_password,
 )
 from app.db.session import get_session
+from app.models.professor import Professor
 from app.models.user import User
-from app.schemas.user import TokenResponse, UserCreate, UserLogin, UserRead
-
-settings = get_settings()
+from app.schemas.user import SetPasswordRequest, TokenResponse, UserCreate, UserLogin, UserRead
+from app.services.accounts import audit, redeem_set_password_token
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
-
-
-def seed_developer_account(session: Session) -> User:
-    """Ensures the built-in developer account exists in the database."""
-    dev_email = settings.developer_email.strip().lower()
-    user = session.exec(select(User).where(User.email == dev_email)).first()
-    if not user:
-        user = User(
-            email=dev_email,
-            full_name=settings.developer_name,
-            hashed_password=get_password_hash(settings.developer_password),
-            role="developer",
-            is_developer=True,
-        )
-        session.add(user)
-        session.commit()
-        session.refresh(user)
-    return user
 
 
 def get_current_user(
@@ -91,14 +80,65 @@ def get_current_user(
     return user
 
 
-def require_developer(current_user: User = Depends(get_current_user)) -> User:
-    """Restricts an endpoint strictly to the developer account."""
-    if not current_user.is_developer:
+def rate_limited_user(current_user: User = Depends(get_current_user)) -> User:
+    """get_current_user plus a per-user write rate limit."""
+    if write_limiter.is_rate_limited(f"write_{current_user.id}"):
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only the developer account can perform this action.",
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many requests. Please wait a minute before trying again.",
         )
     return current_user
+
+
+def require_admin(current_user: User = Depends(get_current_user)) -> User:
+    """Restricts an endpoint to users with the 'admin' role."""
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin privileges are required to perform this action.",
+        )
+    return current_user
+
+
+def rate_limited_admin(admin: User = Depends(require_admin)) -> User:
+    """require_admin plus the per-user write rate limit."""
+    return rate_limited_user(admin)
+
+
+@router.post("/set-password", response_model=TokenResponse)
+def set_password(payload: SetPasswordRequest, request: Request, session: Session = Depends(get_session)):
+    """Redeems an admin-issued set-password link and signs the user in.
+    Every bad token (unknown, used, expired) gets the same answer."""
+    client_ip = request.client.host if request.client else "unknown"
+    if auth_limiter.is_rate_limited(f"setpw_{client_ip}"):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many attempts. Please wait a minute before trying again.",
+        )
+    if contains_injection_payload(payload.password):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Suspicious characters or malicious injection payload detected.",
+        )
+    problem = password_problem(payload.password)
+    if problem:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=problem)
+
+    user = redeem_set_password_token(session, payload.token)
+    if user is None:
+        session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This link is invalid, already used or expired. Ask an admin for a new one.",
+        )
+    user.hashed_password = get_password_hash(payload.password)
+    session.add(user)
+    audit(session, user, user, "password_set")
+    session.commit()
+    session.refresh(user)
+
+    token = create_access_token(subject=user.id, extra_data={"email": user.email, "role": user.role})
+    return TokenResponse(access_token=token, token_type="bearer", user=UserRead.model_validate(user))
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
@@ -120,19 +160,16 @@ def register(
         contains_injection_payload(user_in.email)
         or contains_injection_payload(user_in.full_name)
         or contains_injection_payload(user_in.password)
-        or contains_injection_payload(user_in.role)
     ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Suspicious characters or malicious injection payload detected.",
         )
 
-    role_clean = (user_in.role or "student").strip().lower()
-    if role_clean not in ("student", "faculty"):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Account role must be either 'student' or 'faculty'.",
-        )
+    # Self-registration always creates a student account. Faculty and admin
+    # roles can only be granted by an admin afterward - any role the client
+    # sends here is ignored, not just validated.
+    role_clean = "student"
 
     email_clean = user_in.email.strip().lower()
 
@@ -142,31 +179,31 @@ def register(
             detail="Registration is only allowed with official @thapar.edu email addresses.",
         )
 
-    if not is_valid_full_name(user_in.full_name):
+    # Faculty accounts are created by an admin. The lookup always runs and both
+    # reasons share one response, so it never says whether a professor record
+    # exists for this address.
+    is_professor_email = (
+        session.exec(select(Professor.id).where(func.lower(Professor.official_email) == email_clean)).first()
+        is not None
+    )
+    category = email_format(email_clean)
+    if is_professor_email or category == "faculty":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Full name may only contain standard letters, spaces, dots, and hyphens (2-70 characters).",
+            detail="Faculty accounts are created by an admin.",
         )
 
-    # Sanitize inputs to prevent stored XSS
-    full_name_clean = sanitize_text(user_in.full_name)
+    # NFC so the same name typed or pasted is stored the same way.
+    full_name_clean = unicodedata.normalize("NFC", user_in.full_name).strip()
+    if not is_valid_full_name(full_name_clean):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Full name may only contain letters, spaces, apostrophes, dots and hyphens (2-70 characters).",
+        )
 
-    # Password safety limits (prevent bcrypt CPU exhaustion DoS)
-    if len(user_in.password) < 6:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Password must be at least 6 characters long.",
-        )
-    if len(user_in.password) > 128:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Password cannot exceed 128 characters.",
-        )
-    if "\x00" in user_in.password:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Password contains invalid characters.",
-        )
+    problem = password_problem(user_in.password)
+    if problem:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=problem)
 
     try:
         # Parameterized query to prevent SQL Injection
@@ -177,12 +214,14 @@ def register(
                 detail="An account with this @thapar.edu email already exists.",
             )
 
+        program_code, admission_year = parse_student_email(email_clean) or (None, None)
         new_user = User(
             email=email_clean,
             full_name=full_name_clean,
             hashed_password=get_password_hash(user_in.password),
             role=role_clean,
-            is_developer=False,
+            program_code=program_code,
+            admission_year=admission_year,
         )
         session.add(new_user)
         session.commit()
@@ -256,20 +295,6 @@ def login(
             detail="Invalid email or password.",
         )
 
-    # Developer test credentials check
-    dev_email = settings.developer_email.strip().lower()
-    if email_clean == dev_email and credentials.password == settings.developer_password:
-        dev_user = seed_developer_account(session)
-        token = create_access_token(
-            subject=dev_user.id,
-            extra_data={"email": dev_user.email, "role": dev_user.role},
-        )
-        return TokenResponse(
-            access_token=token,
-            token_type="bearer",
-            user=UserRead.model_validate(dev_user),
-        )
-
     # Standard database credentials check using parameterized query
     try:
         user = session.exec(select(User).where(User.email == email_clean)).first()
@@ -279,7 +304,7 @@ def login(
                 detail="Invalid email or password.",
             )
 
-        if role_clean and not user.is_developer and user.role != role_clean:
+        if role_clean and user.role != "admin" and user.role != role_clean:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"This account is registered as {user.role.capitalize()}. Please switch to {user.role.capitalize()} Login.",
@@ -302,6 +327,30 @@ def login(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Database error occurred during login.",
         )
+
+
+@router.post("/refresh", response_model=TokenResponse)
+def refresh(
+    token: str | None = Depends(oauth2_scheme),
+    current_user: User = Depends(get_current_user),
+):
+    """Swap a still-valid token for a fresh one (sliding session), up to
+    max_session_days after the original sign-in. Role is re-read from the
+    database, so role changes take effect on the next refresh."""
+    payload = decode_access_token(token) or {}
+    now = int(datetime.now(timezone.utc).timestamp())
+    auth_time = int(payload.get("auth_time", now))
+    if now - auth_time > get_settings().max_session_days * 86400:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session expired. Please sign in again.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    new_token = create_access_token(
+        subject=current_user.id,
+        extra_data={"email": current_user.email, "role": current_user.role, "auth_time": auth_time},
+    )
+    return TokenResponse(access_token=new_token, token_type="bearer", user=UserRead.model_validate(current_user))
 
 
 @router.get("/me", response_model=UserRead)

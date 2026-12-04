@@ -20,48 +20,40 @@ Academic Calendar, Subgroup Schedules, Societies, and Campus Map.
 
 ## Implemented Features
 
-### Authentication & Portal Access Control
+Every page requires sign-in (`@thapar.edu` accounts only). Routes are stable:
 
-- **Domain Restriction:** Only `@thapar.edu` email accounts are permitted for both registration and login.
-- **Account Creation (`POST /auth/register`):** Students and faculty can register an account with full name, official `@thapar.edu` email, and password.
-- **Account Login (`POST /auth/login`):** Validates credentials, issues secure JWT access tokens, and validates student/developer roles.
-- **Developer Test Account:** Built-in developer credentials for instant testing:
-  - Developers can simply enter these credentials into the standard Sign In form.
-- **Portal Gatekeeper:** The campus management system is protected; unauthenticated visitors view the Login & Registration screen on launch. Once authenticated, the full management suite and user profile/logout controls are unlocked.
-- **Profile Endpoint (`GET /auth/me`):** Validates JWT tokens and returns authenticated user metadata.
-- **Security & Injection Defense:**
-  - **SQLi Prevention:** Parameterized SQLModel/SQLAlchemy queries, hardened email/name regex filters, and proactive SQL injection signature detection (rejecting union/select, comment `--`, or boolean payloads).
-  - **XSS & Payload Protection:** Strict HTML tag stripping, entity sanitization via `html.escape()`, client and server-side payload inspectors, and password length protection (6-128 chars, null-byte rejection).
-  - **Rate Limiting:** Sliding-window rate limiting on `/auth/login` and `/auth/register` to prevent automated credential stuffing and payload fuzzing.
-  - **HTTP Security Headers:** Integrated middleware serving `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection`, and `Referrer-Policy`.
+| Module | Route | Notes |
+|---|---|---|
+| Dashboard | `/` | Today card (your saved timetable group, next class, holiday/break notices), upcoming events, active appointments, notifications |
+| Timetable | `/schedule/:group` | Parsed from the official Excel workbook (2-slot labs as one block, durations read from the sheet); group search by year and section; Download PNG and Save as PDF; admin uploads and publishes versions |
+| Faculty directory | `/faculty` | 413 professors, search/filter, profile pages, cabin links to the campus map, appointment booking |
+| Appointments | `/appointments`, `/requests` | Request, confirm/decline, propose new times, auto-confirm (off by default), blackout dates, notifications |
+| Societies | `/societies` | 59 societies from the dataset |
+| Lost & Found | `/lost-found` | Reports with photo upload (type sniffed from file content, size-capped), Open/Claimed/Resolved status, search and filters, admin moderation |
+| Academic Calendar | `/calendar` | Month and upcoming-list views, category filter, `.ics` export, official calendar image |
+| Campus Map | `/map` | Searchable buildings, classrooms, labs, hostels and facilities with pins on the campus map image |
+| Profile | `/profile` | Your account; students also see batch (e.g. BE 2024) and year of study, derived from the email |
+| Admin | `/admin` | CRUD for professors, societies, calendar events and map locations; timetable upload; all appointments; users (email-format flags, link a user to a professor record, create faculty accounts, reset passwords) |
 
-### Professor Directory (`/professors`)
+Security: JWT bearer tokens (24 h, refreshed while the app is open, sessions capped
+at 7 days), every non-auth route requires a token (enforced by
+`tests/test_route_allowlist.py`), admin routes require the `admin` role (enforced by
+`tests/test_admin_route_protection.py`), rate limits on sign-in/registration and on
+report/booking creation, CORS limited to `CORS_ORIGINS`, and the backend refuses to
+start in production with the default `SECRET_KEY`.
 
-- Browse all professors in a searchable, filterable card grid
-- Live search by name, department, or subjects taught
-- Filter by department (list is loaded dynamically from the database)
-- Click into a professor's profile page for full details: designation, department,
-  official email, phone, cabin/office, subjects, and any linked Google Scholar,
-  personal website, LinkedIn, or other profile links
-- Backed by `GET /professors`, `GET /professors/departments`, `GET /professors/{id}`
+Sign-up (`backend/app/core/email_rules.py`, mirrored in `frontend/src/utils/authValidation.js`):
+student-format addresses (`name_be23@thapar.edu`) are accepted, and the program and
+admission year are stored from them. Faculty-format addresses (`firstname.lastname@thapar.edu`)
+and any professor's listed email get "Faculty accounts are created by an admin". Other
+`@thapar.edu` addresses are accepted and flagged in the admin user list. Everything else
+is rejected. **Email ownership is not verified**: anyone can register an unused address
+they do not own. This stays true until Google sign-in (or another verified sign-in) is added.
 
-### Lost & Found (`/lost-found`)
-
-- Submit a "Lost Item" or "Found Item" report with reporter name, roll number,
-  contact number, item name, location, date, description, and an optional photo
-- Uploaded photos are validated by content type and size, stored server-side, and
-  served back to the app
-- Browse a searchable, filterable board of all reports (search across item name,
-  description, and location; filter by Lost/Found)
-- Click into a report's detail page to see the reporter's name and contact number
-  (roll number is never exposed publicly) and call/message them directly
-- The API supports marking a report as `RESOLVED`, but this is not yet wired into
-  the UI — resolving a report should be restricted to the original reporter, which
-  needs reporter accounts (not yet implemented)
-
-**Not yet implemented:** authentication/reporter accounts, admin management,
-production deployment configuration, and the other pages in navigation (Societies,
-Campus Map, Academic Calendar, Campus Info), which are currently UI shells only.
+Faculty accounts are created by an admin (Admin → Users, or a professor's page). The admin
+never picks a password: the server returns a single-use set-password link (`/set-password#…`,
+valid 72 hours, stored only as a SHA-256 hash) that the admin copies once and sends. The same
+link is used for admin-triggered password resets. Account actions are recorded in `account_events`.
 
 ---
 
@@ -132,6 +124,8 @@ DATABASE_URL=postgresql://postgres:postgres@db:5432/campus_db
 CORS_ORIGINS=http://localhost:5173
 UPLOAD_DIR=/data/uploads
 MAX_UPLOAD_SIZE_MB=5
+ADMIN_EMAIL=admin@thapar.edu
+ADMIN_PASSWORD=Admin@123
 ```
 
 **frontend/.env**
@@ -154,11 +148,54 @@ After that it will be much faster.
 docker compose exec backend alembic upgrade head
 ```
 
-This creates the database tables for the features implemented so far (Professor
-Directory, Lost & Found). Run it once after the containers are up, and again any
-time new migrations are added.
+This creates every table. Run it once after the containers are up, and again any
+time new migrations are added (for example after pulling).
 
-### 5. Verify it is working
+### 5. Seed the data
+
+Run these in order (all idempotent — safe to re-run any time):
+
+```bash
+docker compose exec backend python -m seed.seed_admin          # real admin account from ADMIN_EMAIL/ADMIN_PASSWORD
+docker compose exec backend python -m seed.seed_professors      # 20 hand-curated professor records
+docker compose exec backend python -m seed.import_profs         # bulk-imports the full data/profs/ dataset (413 records)
+docker compose exec backend python -m seed.import_societies     # imports data/society/ dataset (59 records)
+docker compose exec backend python -m seed.seed_lost_found       # 10 fictional Lost & Found demo reports (see note)
+docker compose exec backend python -m seed.seed_campus          # academic calendar events + campus map locations
+```
+
+Note: `seed_lost_found` needs the placeholder images in `backend/seed/demo_photos/`,
+which are gitignored on purpose, so on a fresh clone it stops with "Demo photo not
+found". Get the folder from a teammate, or skip this step (Lost & Found works without
+demo data).
+
+The timetable is loaded through the app, not a seed script: sign in as the admin,
+open **Admin → Timetable**, upload `data/timetable/TIME TABLE JULYTODEC2026.xlsx`
+and press **Publish**.
+
+See `backend/seed/README.md` for what each script does. The admin account is
+separate from the built-in developer test account below.
+
+### 6. Run the tests
+
+```bash
+docker compose exec backend pytest -m "not slow"   # fast suite (seconds)
+docker compose exec backend pytest -m slow         # parses the real timetable workbook (slower)
+docker compose exec frontend npm run lint
+docker compose exec frontend npm test
+```
+
+All tests should pass. The backend tests use the development database and clean up
+the rows they create. CI (`.github/workflows/ci.yml`) runs the same commands on
+every push, with the slow tests in their own job.
+
+Steps 1-6 were last verified on 2026-12-03 from a clean copy of the repository (no
+`.env`, no `node_modules`, fresh database volume): migrations, every seed script
+except `seed_lost_found` (it needs the gitignored demo photos, see the note in step 5),
+the fast backend tests, and frontend lint, test and build. The slow timetable tests
+were run on the regular development stack instead.
+
+### 7. Verify it is working
 
 | Service     | URL                        |
 |-------------|----------------------------|
@@ -166,7 +203,7 @@ time new migrations are added.
 | Backend API | http://localhost:8000       |
 | API Docs    | http://localhost:8000/docs  |
 
-### 6. Stopping
+### 8. Stopping
 
 ```bash
 docker compose down      # stops containers, keeps database data
@@ -310,8 +347,10 @@ unified-campus-tiet/
 │   │   ├── models/      # database models
 │   │   ├── schemas/     # request and response schemas
 │   │   ├── routers/     # API route handlers
+│   │   ├── services/    # booking rules, timetable parser/import
 │   │   └── db/          # database engine and session
 │   ├── migrations/      # Alembic migrations
+│   ├── seed/            # idempotent seed/import scripts
 │   ├── tests/           # pytest test suite
 │   ├── alembic.ini
 │   ├── requirements.txt
@@ -320,7 +359,8 @@ unified-campus-tiet/
 │   ├── src/
 │   │   ├── components/  # reusable UI components
 │   │   ├── pages/       # one folder per feature
-│   │   └── api/         # fetch calls to backend
+│   │   ├── api/         # fetch calls to backend
+│   │   └── utils/       # pure helpers (+ node --test checks)
 │   └── .env.example
 ├── docker-compose.yml
 ├── .gitignore

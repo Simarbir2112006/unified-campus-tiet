@@ -1,66 +1,54 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { fetchCategories, fetchSocieties, SOCIETIES_PAGE_SIZE } from "../api/societies";
+import Pagination from "../components/Pagination";
+
+const CATEGORY_ICONS = {
+  Technical: "⌘",
+  Cultural: "♫",
+  Academic: "▣",
+};
+
+function iconFor(category) {
+  return CATEGORY_ICONS[category] || "●";
+}
 
 function Societies() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [categories, setCategories] = useState(["All"]);
+  const [societies, setSocieties] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const societies = [
-    {
-      name: "Computer Society",
-      category: "Technical",
-      description:
-        "Explore coding, software development, AI, web development and technology.",
-      icon: "⌘",
-    },
-    {
-      name: "Robotics Club",
-      category: "Technical",
-      description:
-        "Build robots, work with electronics and explore automation and robotics.",
-      icon: "⚙",
-    },
-    {
-      name: "Literary Society",
-      category: "Cultural",
-      description:
-        "A community for writing, poetry, debates, storytelling and literature.",
-      icon: "✎",
-    },
-    {
-      name: "Dramatics Society",
-      category: "Cultural",
-      description:
-        "Discover acting, theatre, stage performances and creative storytelling.",
-      icon: "◈",
-    },
-    {
-      name: "Music Society",
-      category: "Cultural",
-      description:
-        "Connect with fellow musicians, singers and performers on campus.",
-      icon: "♫",
-    },
-    {
-      name: "Sports Club",
-      category: "Sports",
-      description:
-        "Participate in sports activities, competitions and fitness events.",
-      icon: "★",
-    },
-  ];
+  useEffect(() => {
+    fetchCategories()
+      .then((data) => setCategories(["All", ...data]))
+      .catch(() => {
+        // Category list is a secondary enhancement; keep default "All" only.
+      });
+  }, []);
 
-  const categories = ["All", "Technical", "Cultural", "Sports"];
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setLoading(true);
+      setError(null);
 
-  const filteredSocieties = societies.filter((society) => {
-    const matchesCategory =
-      category === "All" || society.category === category;
+      fetchSocieties({ search, category, page })
+        .then((data) => {
+          setSocieties(data.items);
+          setTotal(data.total);
+        })
+        .catch(() => setError("Could not load societies. Please try again."))
+        .finally(() => setLoading(false));
+    }, 300);
 
-    const matchesSearch =
-      society.name.toLowerCase().includes(search.toLowerCase()) ||
-      society.description.toLowerCase().includes(search.toLowerCase());
+    return () => clearTimeout(timeout);
+  }, [search, category, page]);
 
-    return matchesCategory && matchesSearch;
-  });
+  const pageCount = Math.max(1, Math.ceil(total / SOCIETIES_PAGE_SIZE));
 
   return (
     <main>
@@ -89,7 +77,10 @@ function Societies() {
                 type="text"
                 placeholder="Search societies..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
               />
             </div>
 
@@ -100,7 +91,10 @@ function Societies() {
                   className={`filter-btn ${
                     category === item ? "active" : ""
                   }`}
-                  onClick={() => setCategory(item)}
+                  onClick={() => {
+                    setCategory(item);
+                    setPage(1);
+                  }}
                 >
                   {item}
                 </button>
@@ -109,13 +103,26 @@ function Societies() {
           </div>
 
           {/* RESULTS */}
-          {filteredSocieties.length > 0 ? (
+          {loading ? (
+            <div className="empty-state">
+              <h2>Loading societies…</h2>
+            </div>
+          ) : error ? (
+            <div className="empty-state">
+              <h2>Something went wrong</h2>
+              <p>{error}</p>
+            </div>
+          ) : societies.length > 0 ? (
             <div className="society-grid">
-              {filteredSocieties.map((society) => (
-                <article className="society-card" key={society.name}>
+              {societies.map((society) => (
+                <Link
+                  to={`/societies/${society.id}`}
+                  className="society-card"
+                  key={society.id}
+                >
 
                   <div className="society-icon">
-                    {society.icon}
+                    {iconFor(society.category)}
                   </div>
 
                   <div className="society-content">
@@ -127,12 +134,12 @@ function Societies() {
 
                     <p>{society.description}</p>
 
-                    <button className="society-link">
+                    <span className="society-link">
                       Explore Society →
-                    </button>
+                    </span>
                   </div>
 
-                </article>
+                </Link>
               ))}
             </div>
           ) : (
@@ -142,6 +149,10 @@ function Societies() {
                 Try searching for something else or choose another category.
               </p>
             </div>
+          )}
+
+          {!loading && !error && societies.length > 0 && (
+            <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
           )}
 
         </div>

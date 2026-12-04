@@ -1,3 +1,5 @@
+import asyncio
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -5,12 +7,15 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
-from sqlmodel import SQLModel, Session
+from sqlmodel import Session
 
 from app.core.config import get_settings
 from app.db.session import engine
-from app.routers import auth, lost_found, professors
-from app.routers.auth import seed_developer_account
+from app.routers import auth, booking, calendar, campus_map, lost_found, professors, societies, timetable, users
+from app.services.booking import sweep_completions, sweep_expirations
+
+logger = logging.getLogger("app.booking_sweep")
+SWEEP_INTERVAL_SECONDS = 300
 
 settings = get_settings()
 
@@ -22,16 +27,30 @@ except Exception:
     upload_path = Path(__file__).resolve().parent.parent / "uploads"
     upload_path.mkdir(parents=True, exist_ok=True)
 
+async def _booking_sweep_loop():
+    """Periodic backstop for appointment expiry/completion - lazy
+    expiry-on-read (in the booking service) handles the common case, this
+    just catches threads nobody has looked at recently."""
+    while True:
+        try:
+            with Session(engine) as session:
+                expired = sweep_expirations(session)
+                completed = sweep_completions(session)
+            if expired or completed:
+                logger.info("booking sweep: expired=%d completed=%d", expired, completed)
+        except Exception:
+            logger.exception("booking sweep failed")
+        await asyncio.sleep(SWEEP_INTERVAL_SECONDS)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Ensure tables exist and seed developer account
-    try:
-        SQLModel.metadata.create_all(engine)
-        with Session(engine) as session:
-            seed_developer_account(session)
-    except Exception as e:
-        print(f"Lifespan DB setup warning: {e}")
+    # Tables and seed data are owned by Alembic migrations and the seed
+    # scripts (`alembic upgrade head`, `python -m seed.seed_admin`, etc.),
+    # not created here.
+    task = asyncio.create_task(_booking_sweep_loop())
     yield
+    task.cancel()
 
 
 app = FastAPI(
@@ -60,14 +79,21 @@ async def add_security_headers(request: Request, call_next):
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    # Auth is a bearer header, never a cookie, so credentialed CORS isn't needed.
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.include_router(auth.router)
 app.include_router(professors.router)
+app.include_router(societies.router)
 app.include_router(lost_found.router)
+app.include_router(timetable.router)
+app.include_router(booking.router)
+app.include_router(calendar.router)
+app.include_router(campus_map.router)
+app.include_router(users.router)
 
 if upload_path.exists():
     app.mount("/uploads", StaticFiles(directory=str(upload_path)), name="uploads")

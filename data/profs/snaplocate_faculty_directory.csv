@@ -1,0 +1,414 @@
+﻿full_name,dept,designation,email,teacher_code,cabin_room,cabin_building,bio,research_interests,accepting_students,citations,is_verified,is_legacy,id
+Dr. Navdeep Dhillon,Humanities & Social Sciences,Assistant Professor,navdeep.dhillon@thapar.edu,,NA,,English Literature and Communication Skills,English Literature and Communication Skills,True,0,False,True,0755czLY3tfo7gzyGQeP
+Sahaj Saxena,DEIE,Associate Prof.,sahaj.saxena@thapar.edu,,207,CD,Control Systems,Control Systems,True,0,False,True,0Dz6G1Wqef7Oh2K6HpkU
+Dr. Meenu Rani,Mathematics,Assistant Professor,meenu_rani@thapar.edu,,256,G,Approximation Theory,Approximation Theory,True,0,False,True,0NdnjzxqqgzuweSNqFCD
+Dr. Arzoo Miglani,CSED,Assistant Professor-I (Contractual-II),arzoomiglani4@gmail.com,,736,L,Information Security,Information Security,True,0,False,True,0Vo4BCBHGAYbD9sUGpIP
+Neeru Jindal,ECED,Associate Professor,neeru.jindal@thapar.edu,,204A,BC,"Machine Learning, Image and Video Processing","Machine Learning, Image and Video Processing",True,0,False,True,0YOSXfHooRTw8DWWayKw
+Dr. Arun Singh Pundir,CSED,Assistant Professor-I,arun.pundir@thapar.edu,,719,L,"Machine Learning, Deep Learning","Machine Learning, Deep Learning",True,0,False,True,0wD0o9oAiS1kOF39Gz1e
+Robin Singla,ECED,Associate Professor-1,robin.singla@thapar.edu,,337,C,"VLSI Technology, 2-D nanomaterials, Graphene,","VLSI Technology, 2-D nanomaterials, Graphene,",True,0,False,True,0zYNKKtotgeJpielvf1X
+Santosh Sonar,DEIE,Assistant Prof.,santosh.sonar@thapar.edu,,205,H,Power electronics,Power electronics,True,0,False,True,0zj2JqDeiZziOOuXg4lN
+Prof. Kaustuv Roy,Humanities & Social Sciences,Professor & Head,kaustuv.roy@thapar.edu,,NA,,NA,NA,True,0,False,True,1Fdzb8GzQF1BQTE54KO7
+S. K. Aggarwal,DEIE,Associate Prof.,skaggarwal@thapar.edu,,208,CD,Power Systems,Power Systems,True,0,False,True,1SrVmIr36TMN4z3rmHTa
+Dr. Manmohan Chhibber,Chemistry & Biochemistry,Professor & Head,mchhibber@thapar.edu,,118/108,G,Synthetic Organic Chemistry,Synthetic Organic Chemistry,True,0,False,True,1WywzSEqyMlqecn3pIXh
+Dr. Kapil Rana,CSED,Assistant Professor-I,kapil.rana@thapar.edu,,639,L,Image processing and computer vision,Image processing and computer vision,True,0,False,True,1glkNWliwtp43ZZkSvIk
+Jainy Sachdeva,DEIE,Associate Prof.,jainy.sachdeva@thapar.edu,,212,H,Bio Medical Instrumentation,Bio Medical Instrumentation,True,0,False,True,21HPJ4aJrnRZAK1z6qoZ
+Dr.Vinod K. Bhalla,CSED,Associate Professor,vkbhalla@thapar.edu,,436,L,"Software Engineering, Semantic Web","Software Engineering, Semantic Web",True,0,False,True,2A5MKMgn5DtGKAQI5Hie
+Dr. Tarunpreet Bhatia,CSED,Associate Professor,tarunpreet@thapar.edu,,421,L,"Wireless Networks, Sensor Networks, Network Routing and Security","Wireless Networks, Sensor Networks, Network Routing and Security",True,0,False,True,2HEXzq7ZcpXbWZYnhpGE
+Dr. Kulvir Singh,Physics & Material Science,Professor,kusingh@thapar.edu,,241,G,"Condensed Matter Physics (Glass, Ceramics & Bio-ceramics)","Condensed Matter Physics (Glass, Ceramics & Bio-ceramics)",True,0,False,True,2Oa7KAPyQTax07Z0b6ej
+Kavita Vij Bindra,ECED,Associate Professor(Research Contractual),kavita.bindra@thapar.edu,,NA,,Wireless Communication,Wireless Communication,True,0,False,True,2ZC7wl1W7Uxct1LcEXFO
+Dr. Lovleen Kaur Brar,Physics & Material Science,Associate Professor,brarloveleen@thapar.edu,,226,G,Experimental Condensed Matter Physics,Experimental Condensed Matter Physics,True,0,False,True,2ib9BDS0dRP2cQ6dboLO
+Hari Shanakar Singh,ECED,Associate Professor,harishankar.singh@thapar.edu,,308,C,Microwave antennas for wireless and biomedical application,Microwave antennas for wireless and biomedical application,True,0,False,True,2jHng4xnDdob8ERrQC34
+Dr. Sachin Kansal,CSED,Assistant Professor-II,sachin.kansal@thapar.edu,,305,L,Artificial Intelligence,Artificial Intelligence,True,0,False,True,2mtBUv7AH4AtGD8JZ2U8
+Geetanjali,ECED,Associate Professor(Contractual-2),geetanjali@thapar.edu,,NA,,RF Antenna Design and Wireless Communication,RF Antenna Design and Wireless Communication,True,0,False,True,2uQ1yQYx4Ui4LDpb7zES
+Akash Agarwal,ECED,Associate Professor-1,akash.agarwal@thapar.edu,,631,L,"Wireless Communication and Signal Processing, AI/ML","Wireless Communication and Signal Processing, AI/ML",True,0,False,True,35A4nUC5HnHVHJ5Wo1XS
+Dr. Sumit Sharma,CSED,Assistant Professor-I,sumit.sharma@thapar.edu,,125,L,"Machine Learning, Deep Learning","Machine Learning, Deep Learning",True,0,False,True,39nOoR2cL5x0DLsa8TVu
+Dr. Husanbir Singh Pannu,CSED,Assistant Professor-III,hspannu@thapar.edu,,554,L,Machine Learning,Machine Learning,True,0,False,True,3FpnxcHN2y14FvwzEtRG
+Mukesh Singh,DEIE,Professor,mukesh.singh@thapar.edu,,208,H,Smart Grid,Smart Grid,True,0,False,True,3LR4iBAAaibHSOvRsNiW
+Dr. Sapna Pandit,Mathematics,Assistant Professor,sapna.pandit@thapar.edu,,211,G,Numerical Analysis and Simulation of PDEs,Numerical Analysis and Simulation of PDEs,True,0,False,True,3RGfGUBhyX80EHBcWkLE
+Sangeeta Kamboj,DEIE,Assistant Prof.,sangeeta.kamboj@thapar.edu,,211,CD,Electronics &Communication,Electronics &Communication,True,0,False,True,3Re1ee0ufi0GU5LXFDov
+Deba Prasad Dash,DEIE,Assistant Prof.,Deba.dash@thapar.edu,,214,CD,Biomedical Engineering,Biomedical Engineering,True,0,False,True,3Z8tVNwFPzHxXAGNqSFl
+Dr. Sandeep Verma,CSED,Assistant Professor-I (Contractual-II),sandeepverma@ieee.org,,709,L,IOT,IOT,True,0,False,True,3iryL8G5dZPJTZzlZTc3
+Dr. Shabnam Bawa,CSED,Assistant Professor (C-II),sbawa_phd18@thapar.edu,,615,L,Machine Learning & Fog Computing,Machine Learning & Fog Computing,True,0,False,True,3j9JiZlhrjSAoAlh2320
+Dr. Rajesh Dhayal,Mathematics,Assistant Professor,rajesh.dhayal@thapar.edu,,722,L,Applied Mathematics,Applied Mathematics,True,0,False,True,3sHDsUJagpN3sfntBJhJ
+Dr. Amrita,CSED,Assistant Professor (Contractual-II),amrita@thapar.edu,,428,L,"Medical Image Processing, Machine Learning, Deep Learning, Digital Image Processing","Medical Image Processing, Machine Learning, Deep Learning, Digital Image Processing",True,0,False,True,3z5lOZ9rreYTl2PhyNqZ
+Amit Kumar Kohli,ECED,Associate Professor,akkohli@thapar.edu,,315,C,Signal Processing / VLSI,Signal Processing / VLSI,True,0,False,True,3zJDtTWN8n07n1D4aBGT
+Dr. Palika Chopra,CSED,Assistant Professor-I,palika.chopra@thapar.edu,,553,L,DBMS and Computer Networks,DBMS and Computer Networks,True,0,False,True,44ZCujUd494vml27ryt0
+Sumit Vyas,ECED,Associate Professor-3,sumit.vyas@thapar.edu,,311,C,"Microelectronics and VLSI , Nano-fabrication","Microelectronics and VLSI , Nano-fabrication",True,0,False,True,4JF08pJNNmfJNkQ5AwUh
+Dr. Anil Kumar Verma,CSED,Professor,akverma@thapar.edu,,414,L,"Computer Networks, Network Security, Wireless Networks","Computer Networks, Network Security, Wireless Networks",True,0,False,True,4R2ysiF51QBV39IoXIB5
+Dr. Jatin Bedi,CSED,Assistant Professor-II,jatin.bedi@thapar.edu,,552,L,"Machine Learning, Time Series Predictive Analytics","Machine Learning, Time Series Predictive Analytics",True,0,False,True,4S5xYgJv87moXcm3qHLw
+Jaswinder Kaur,ECED,Associate Professor-1,jaswinder.kaur@thapar.edu,,206,BC,Microstrip Antenna Desgin for Wireless Application,Microstrip Antenna Desgin for Wireless Application,True,0,False,True,4UVNUtertARKnoBHF2Ii
+Dr. Vinay Arora,CSED,Associate Professor,vinay.arora@thapar.edu,,418,L,Software Engineering,Software Engineering,True,0,False,True,51mq3ba9rdis4fWJntQT
+Dr. Kashish Goyal,CSED,Assistant Professor (C-II),kashishgoyal31@gmail.com,,614,L,Machine Learning,Machine Learning,True,0,False,True,5UbKIjZhF5Dpkxy2HGLL
+Sudhanshu Mittal,DEIE,(Research Faculty) Assistant Prof. Cont. I,sudhanshu.mittal@thapar.edu,,624,L,Power Systems and Power Electronics,Power Systems and Power Electronics,True,0,False,True,604zhl0pJEGzmcjAdUrs
+Dr. Vikas Tyagi,Chemistry & Biochemistry,Assoc. Professor,vikas.tyagi@thapar.edu,,101,G,Organic Chemistry,Organic Chemistry,True,0,False,True,6AwGlhPSxdKFTkI7XtdP
+Mandeep Singh,DEIE,Professor,mandeep@thapar.edu,,219,C,Instrumentation and Control,Instrumentation and Control,True,0,False,True,6HcuW9zwP8SY9VXYLpfm
+Dr. Seema Wazarkar,CSED,Assistant Professor-I,seema.wazarkar@thapar.edu,,556,L,"Machine Learning, Soft Computing, Social Media Analytics","Machine Learning, Soft Computing, Social Media Analytics",True,0,False,True,6TODxx9cTVNvnamgX4Gg
+Dr. Arun Maiti,Mathematics,Assistant Professor,arun.maiti@thapar.edu,,304,G,"Topology (algebraic, differential, combinatorial)","Topology (algebraic, differential, combinatorial)",True,0,False,True,6ZXondhvD3QLZqd6LfNy
+Ms. Priya Raina,CSED,Assistant Professor (Contractual-I),priya.raina@thapar.edu,,649,L,"Cryptography, Security and Forensics","Cryptography, Security and Forensics",True,0,False,True,6cKQPfNATqfeZsQHE8Dr
+Ankush Kansal,ECED,Professor,akansal@thapar.edu,,206,AB,"Embedded Systems, Wireless Communication","Embedded Systems, Wireless Communication",True,0,False,True,6qaqlo0iUsJAd4da2smY
+Dr. Sanjeev Rao,CSED,Assistant Professor (Contractual-II),sanjeev.rao@thapar.edu,,NA,,Databases and Data Mining,Databases and Data Mining,True,0,False,True,76RtA8tK1J72TWmwYUB8
+Harpreet Kaur,ECED,Associate Professor(Contractual-2),NA,,NA,,Deep Learning and Optical Communications,Deep Learning and Optical Communications,True,0,False,True,78lan9UwpvOWl6R6yPV9
+Dr. V.P. Singh,CSED,Associate Professor (Term),vpsingh@thapar.edu,,432,L,"Computing, Computer Networks, Computer Forensics and Cyber Law","Computing, Computer Networks, Computer Forensics and Cyber Law",True,0,False,True,7o0WMhnzmDLnntRjz9wV
+Dr. Jyoti,CSED,Assistant Professor-I,jyoti.maggu@thapar.edu,,541,L,Signal Processing and Machine Learning,Signal Processing and Machine Learning,True,0,False,True,7uMpIJScDKQy81aB94qw
+Sanjay Sharma,ECED,Professor,sanjay.sharma@thapar.edu,,205,AB,Wireless Communication,Wireless Communication,True,0,False,True,7uqOexTrcBzOq9koD0gP
+Meenu Singh,DEIE,Assistant Professor (Contractual-I),NA,,322,C,NA,NA,True,0,False,True,8GOS5HWijKSM1senGrdm
+Dr. Satish K. Sharma,Mathematics,Professor,satishk.sharma@thapar.edu,,206,G,"Solid Mechanics, Elasticity, Seismology","Solid Mechanics, Elasticity, Seismology",True,0,False,True,8NxZOM4l6ptqYzPambNS
+Ms. Ravneet Kaur,CSED,Assistant Professor (C-II) (Research),rkaur1_phd19@thapar.edu,,711,L,Machine Learning,Machine Learning,True,0,False,True,8fWg8ihHPcvimPGXlcWT
+Suman Bhullar,DEIE,Assistant Prof.,suman.bhullar@thapar.edu,,207,CD,Distribution Systems,Distribution Systems,True,0,False,True,9D6O0GQriltYG1F86vts
+Parag Nijhawan,DEIE,Associate Prof.,parag@thapar.edu,,317,C,Power Systems,Power Systems,True,0,False,True,9DBPpk70PrmUobXFd4pj
+Dr. Anurag Tiwari,CSED,Assistant Professor (Term),anurag.tiwari@thapar.edu,,737,L,"High-Dimensional Data Modelling, Computational Neuroscience","High-Dimensional Data Modelling, Computational Neuroscience",True,0,False,True,9PSzf092Ttjj0Bsa3BNf
+Gurprince Singh,ECED,Associate Professor(Contractual-2),gurprince.singh@thapar.edu,,NA,,"Antenna Design, RF and Microwave, Biomedical devices","Antenna Design, RF and Microwave, Biomedical devices",True,0,False,True,9VHNdB6grupZmiysNTvv
+Sujit Kumar Patel,ECED,Associate Professor-3,sujit.patel@thapar.edu,,338,C,VLSI Signal Processing,VLSI Signal Processing,True,0,False,True,9a53iqhWAugFoCeX3f2k
+Dr. Debasish Mandal,Chemistry & Biochemistry,Asstt. Professor,debasish.mandal@thapar.edu,,101,G,"Computational Chemistry & Molecular Modeling, Theoretical Chemical Kinetics & Spectroscopy, Environmental Chemistry, Bioinspired Catalyst Design for C-H Activation","Computational Chemistry & Molecular Modeling, Theoretical Chemical Kinetics & Spectroscopy, Environmental Chemistry, Bioinspired Catalyst Design for C-H Activation",True,0,False,True,9kZhdyLpEppNKWvmKsDJ
+Nitika Sharma,ECED,Associate Professor(Research Contractual),nitika.sharma@thapar.edu,,NA,,"Microwave Hyperthermia, Metamaterials, Antenna for biomedical application, Fractal","Microwave Hyperthermia, Metamaterials, Antenna for biomedical application, Fractal",True,0,False,True,9oWE91I25YJiqViKriei
+Mr. Sourav Roy,CSED,Assistant Professor (Contractual-II),sourav.roy@thapar.edu,,738,L,Computer Network and Digital Logic,Computer Network and Digital Logic,True,0,False,True,A29svvjgYjAEzSWA8JPJ
+Dr. Manoj Kumar Sharma - II,Physics & Material Science,Assistant Professor,manojk.sharma@thapar.edu,,730,L,Experimental Condensed Matter Physics,Experimental Condensed Matter Physics,True,0,False,True,A7z0qojvzkbmKQwaovil
+Dr. Parmita Roy,Mathematics,Assistant Professor,parimita.roy@thapar.edu,,306,G,"Nonlinear Dynamics, Mathematical Biology, Mathematical and Chaos Modelling","Nonlinear Dynamics, Mathematical Biology, Mathematical and Chaos Modelling",True,0,False,True,AEvPyFC6LNLhdd0wx5WA
+Ashish Rishi,CSED,P M,Ashish.rishi@thapar.edu,,211,L,NA,NA,True,0,False,True,AKUce9HiDw0cQSFl5p76
+Ashish Kumar Gupta,DEIE,Assistant Prof.,ashish.gupta@thapar.edu,,624,L,"Object Detection, Deep learning","Object Detection, Deep learning",True,0,False,True,ALLSYmmalQUcO9eDVIQ7
+Ashu Sharma,ECED,Associate Professor(Term),ashu.sharma@thapar.edu,,637,L,"Psychovisual analysis of images, Satellite Image Processing, Eye tracking, Computer","Psychovisual analysis of images, Satellite Image Processing, Eye tracking, Computer",True,0,False,True,ANGwMXyRf7AYejYv9iki
+Dr. B. N. Chudasama,Physics & Material Science,Professor & Head,bnchudasama@thapar.edu,,222 G-328,G,Nanomedicine,Nanomedicine,True,0,False,True,AUBjX3mqVrreMkvsNHfV
+Souvik Ganguli,DEIE,Assistant Prof.,souvik.ganguli@thapar.edu,,207,B,System Identification & Control,System Identification & Control,True,0,False,True,Afbui7IuMb2gnPT4uXch
+Amanpreet Kaur-2,ECED,Associate Professor-3,aman.preet@thapar.edu,,331,C,"Biomedical Image Processing , Biomedical Signal Processing , Wireless Communication","Biomedical Image Processing , Biomedical Signal Processing , Wireless Communication",True,0,False,True,AhYSjDgL4h03uVuRpEIe
+Ajay Singh,DEIE,Assistant Professor (Contractual-I),NA,,201,H,NA,NA,True,0,False,True,AoD1FyDlR1gQvY2qDQ83
+Dr. Davinder Kumar,Chemistry & Biochemistry,Asstt. Professor,davinder.kumar@thapar.edu,,101,FC,"(Bio)Inorganic Chemistry, (Electro)Catalysis, Reaction Mechanism, Transition Metal-Mediated Small Molecule Activation, Renewable Energy","(Bio)Inorganic Chemistry, (Electro)Catalysis, Reaction Mechanism, Transition Metal-Mediated Small Molecule Activation, Renewable Energy",True,0,False,True,BH4fAzgrRsXmOasRhR8I
+Dr. Ritesh Sharma,CSED,Assistant Professor-I,ritesh.sharma@thapar.edu,,607,L,AI,AI,True,0,False,True,BIhZWLIvQpNNpEH5KPqk
+Dr. Sunita Garhwal,CSED,Associate Professor,sgarhwal@thapar.edu,,512,L,"Automata Theory, Software Engineering","Automata Theory, Software Engineering",True,0,False,True,BLaWNNpSwPvOI9v9Oxyb
+Sridhar Joshi,DEIE,Assistant Prof.,sridhar.joshi@thapar.edu,,210,BC,Power Electronics,Power Electronics,True,0,False,True,BcK0iCvEQE3C1aKYAkSh
+Dr. Shalini Batra,CSED,Professor,sbatra@thapar.edu,,NA,,Machine Learning and Big Data Analytics,Machine Learning and Big Data Analytics,True,0,False,True,Bfh8zYt5u9eaW8VjnMpF
+Dr. Poonam  Uniyal,Physics & Material Science,Assistant Professor,poonam.uniyal@thapar.edu,,314C,G,"Functional nanoceramics, Multiferroic materials","Functional nanoceramics, Multiferroic materials",True,0,False,True,Bgk7ee7Az4wWRJzzeymy
+Dr. Jhilik Bhattacharya,CSED,Associate Professor,jhilik@thapar.edu,,516,L,Image Processing,Image Processing,True,0,False,True,BiEq4rYUXHLlKJnID1H6
+Prof. Ravi Kiran,Humanities & Social Sciences,Professor,rkiran@thapar.edu,,NA,,"Industrial Management, Behavioral and Business Economics, Data Analytics","Industrial Management, Behavioral and Business Economics, Data Analytics",True,0,False,True,BpnWbQiyHpD8e6JxTDiB
+Dr. Jayendra Barua,CSED,Assistant Professor (Contractual-II),jayendra.barua@thapar.edu,,547,L,"Information Extraction, Information Retrieval, Text Mining, NLP","Information Extraction, Information Retrieval, Text Mining, NLP",True,0,False,True,C0xZCUGpxorPmyBY7AUg
+Dr. Pulak Avinash,Humanities & Social Sciences,Assistant Professor,NA,,NA,,NA,NA,True,0,False,True,C6rmvhxmX0l2I9DA0LUo
+Dr. Bhuvaneshvar Kumar,Mathematics,Assistant Professor,bhuvaneshvar.kumar@thapar.edu,,722,L,Computational Fluid Dynamics,Computational Fluid Dynamics,True,0,False,True,C73kttt8LPhwnQInI79D
+Dr. Bhaskar chandra Mohanty,Physics & Material Science,Associate Professor,bhaskar@thapar.edu,,326,G,Experimental condensed matter physics; Thin film technology; Thin film photovoltaics,Experimental condensed matter physics; Thin film technology; Thin film photovoltaics,True,0,False,True,CEDgeZpMGNFA26XzO83L
+Dr. Anu Bajaj,CSED,Assistant Professor-I,anu.bajaj@thapar.edu,,424,L,Nature-Inspired Algorithms and Image Processing,Nature-Inspired Algorithms and Image Processing,True,0,False,True,CGSJ5HOCfTtjwpR4LSKg
+Shashikant,ECED,Associate Professor-2,shashikant@thapar.edu,,206,C,Wireless Optical Communication,Wireless Optical Communication,True,0,False,True,CL6RNjkuMKMmsOoE9snY
+Dr. Mamta Gulati,Mathematics,Assistant Professor,mamta.gulati@thapar.edu,,256,G,"Astronomy and Astrophysics, Gravitational Dynamics","Astronomy and Astrophysics, Gravitational Dynamics",True,0,False,True,CcCNLMxrSouaEWO9rJqk
+Anat Gupta,DEIE,Assistant Professor (Contractual-I),NA,,NA,,NA,NA,True,0,False,True,CdSItreqVmQDtv2hXLjW
+Suhdhanshu Tyagi,ECED,Associate Professor-3,s.tyagi@thapar.edu,,314,C,"Wireless Sensor Networks , Sensor Cloud and Healthcare 4.0","Wireless Sensor Networks , Sensor Cloud and Healthcare 4.0",True,0,False,True,CuOEd4eiydM0eY4ng4FL
+Dr. Geeta Kasana,CSED,Assistant Professor-III,gkasana@thapar.edu,,513,L,Image Processing and Information Security,Image Processing and Information Security,True,0,False,True,CvYF0xpYSsql38UniIEE
+Dr. Shailendra Tiwari,CSED,Assistant Professor-III,shailendra@thapar.edu,,519,L,"Computer Vision, Biomedical Engineering, Gaming and Animation","Computer Vision, Biomedical Engineering, Gaming and Animation",True,0,False,True,DG01dFPYlBKP0nw2TUHQ
+Vekta Karteek Yanumula,DEIE,Assistant Prof.,vkarteek@thapar.edu,,NA,,Control Systems and Robotics,Control Systems and Robotics,True,0,False,True,DKXRsZoDgbc3Nn8tDrMS
+Manvir Kaur,DEIE,(Research Faculty) Assistant Prof. Cont. I,manvir.kaur@thapar.edu,,625,L,"Power System, Electric vehicles, renewable energy,FEM","Power System, Electric vehicles, renewable energy,FEM",True,0,False,True,DSekOJfWGDJY5AYBRsJY
+Dr. Harpreet Singh,CSED,Assistant Professor (Contractual-II),harpreet.s@thapar.edu,,124,L,Machine Learning and Data Analytics,Machine Learning and Data Analytics,True,0,False,True,DTY6E79mFbPkdaMMzEJG
+Dr. Aditi Sharma,CSED,Assistant Professor-I,aditi.sharma@thapar.edu,,NA,,"Affective Computing, Text Summarization, Machine Learning","Affective Computing, Text Summarization, Machine Learning",True,0,False,True,DeDjeExyzVZX18eX5lky
+Nirbhowjap Singh,DEIE,Associate Prof.,nirbhow@thapar.edu,,207,H,System Optimisation,System Optimisation,True,0,False,True,E5o526YR31UZVcsi5gEJ
+Ms. Tanya Garg,CSED,Assistant Professor (Contractual-I),tanya.garg@thapar.edu,,435,L,"Machine Learning, Data Mining and Big Data","Machine Learning, Data Mining and Big Data",True,0,False,True,EAIoaWVc1pDhx4cgg6HA
+Dr. Maninder Kaur,CSED,Associate Professor,manindersohal@thapar.edu,,542,L,Machine Learning and Big Data Analytics,Machine Learning and Big Data Analytics,True,0,False,True,EUo40pEx07UebBC6mh4f
+Arun Kumar Chatterjee,ECED,Associate Professor-3,arun.chatterjee@thapar.edu,,304,C,"Semionductor Device Modeling , VLSI Desgin","Semionductor Device Modeling , VLSI Desgin",True,0,False,True,EbjCZGGc6pqzcznoFqc3
+Dr. Rajiv Kumar,CSED,Associate Professor,rkumar@thapar.edu,,533,L,"Image Processing, Design of Algorithms","Image Processing, Design of Algorithms",True,0,False,True,ElA7GTgCmx3MUWcC7HNu
+Shaurabh Shukla (Left),DEIE,Assistant Prof.,saurabh.shukla@thapar.edu,,210,BC,Power Electronics Electrical Machine and Drive,Power Electronics Electrical Machine and Drive,True,0,False,True,FL1heS2eAe8INyeJxLLB
+Gitanjali Chandwani Manocha,ECED,Associate Professor-2,ggc.manocha@thapar.edu,,220,B,Communication and Networking,Communication and Networking,True,0,False,True,FWufNasuKua2MFYWe4UF
+Mr. Indermani Mishra,Physics & Material Science,Lab Attendant,NA,,312,G,NA,NA,True,0,False,True,FZYwl1slAXkRD9LZQltK
+Rajneesh Sharma,ECED,Associate Professor-2,rajneesh.sharma@thapar.edu,,338,C,"Analytical modeling of Nanoscale transistors , Low Leakage device design","Analytical modeling of Nanoscale transistors , Low Leakage device design",True,0,False,True,FZjhAi27B7v2NKtzX8kZ
+Dr. Ravneet Kaur,CSED,Assistant Professor-I,ravneet.kaur1@thapar.edu,,524,L,"Social Network Analysis and Mining, Machine Learning, Deep Learning","Social Network Analysis and Mining, Machine Learning, Deep Learning",True,0,False,True,FgNVkBVH5AmDy8Wvzf4V
+Dr. Manisha panjeta,CSED,Assistant Professor-I,manisha.panjeta@thapar.edu,,NA,,"VANET, Optimization","VANET, Optimization",True,0,False,True,Fo0uwWr250FPNcnQ5XP6
+Ravinder Kaur,DEIE,Assistant Prof.,ravinder.kaur@thapar.edu,,210,CD,"Machine learning, Image Processing","Machine learning, Image Processing",True,0,False,True,Fp9GGKCp5tndRBdCdAiV
+Dr. O. P. Pandey,Physics & Material Science,Professor,oppandey@thapar.edu,,230,G,Solidification,Solidification,True,0,False,True,FrI6tXLtCEpRbbB8tlH5
+Dr. Anil Singh,CSED,Assistant Professor-I,anil.singh@thapar.edu,,310,L,"Cloud Computing, IoT, Parallel and Distributed Computing","Cloud Computing, IoT, Parallel and Distributed Computing",True,0,False,True,Fs8VIDqgRHxMtXQmHSDM
+Dr. Lateef Ahmad Wani,Mathematics,Assistant Professor (Contractual-II),lateef.wani@thapar.edu,,302B,G,Geometric Function Theory,Geometric Function Theory,True,0,False,True,FwJwc3bhSHyJ5z7ifock
+Dr. Pramod Vaishnav,Mathematics,Assistant Professor,pramod.kumar@thapar.edu,,305,G,Theoretical Seismology,Theoretical Seismology,True,0,False,True,Fy2LQU3nATERBQzee6nA
+Anil Singh,ECED,Associate Professor-1,anil.rawat@thapar.edu,,219,B,"CMOS Analog and Mixed Signal IC Design , Digital IC Design , FPGA , System Design","CMOS Analog and Mixed Signal IC Design , Digital IC Design , FPGA , System Design",True,0,False,True,FypWXnpcj8MSnqmSO69z
+Mohd Faseehudin,ECED,Associate Professor(Term),faseehuddin@thapar.edu,,627,L,Analog Integrated Circuits Design,Analog Integrated Circuits Design,True,0,False,True,G2LCaAjdgAAzAfPWgnX1
+Dr. Gurvinder Kaur,Humanities & Social Sciences,Associate Professor,gurvinder@thapar.edu,,NA,,HRD and Communication Skills,HRD and Communication Skills,True,0,False,True,G4dq7j9l0FyCs6IrvJ8i
+Dr. Vivek Sethi,CSED,Assistant Professor-I,vivek.sethi@thapar.edu,,NA,,Vehicular Networks,Vehicular Networks,True,0,False,True,Goma7e6DqsoWnoKlLtEv
+Dr. Jayant Koti,Physics & Material Science,Assistant Professor,jayantkolte@thapar.edu,,L-603,,Functional ceramics and Triboelectric devices for energy applications,Functional ceramics and Triboelectric devices for energy applications,True,0,False,True,HQjNA24nphvB8zZQsRsh
+Vishal Srivastava,DEIE,Associate Prof.,vsrivastava@thapar.edu,,316,C,Deep Learning for Healthcare Devices,Deep Learning for Healthcare Devices,True,0,False,True,HRs7XhJ4XfSfAdbLEwwx
+Dr. M. K. Sharma,Mathematics,Professor,mksharma@thapar.edu,,255,G,Operations Research (Mathematical Programming) Image,Operations Research (Mathematical Programming) Image,True,0,False,True,HgAuktvyM6CiXvL0J5D4
+Dr. Rajesh Kumar,CSED,Professor,rakumar@thapar.edu,,416,L,"Computer Network, Cloud Computing, Software Engineering","Computer Network, Cloud Computing, Software Engineering",True,0,False,True,HkUy6WZji2cbSRkyBMxN
+Ruchika Lamba,DEIE,Assistant Prof.,ruchika.mehta@thapar.edu,,318,C,Control System,Control System,True,0,False,True,HyLZyejSdmkA5xg13gub
+Dr. Navdeep Kailey,Mathematics,Assistant Professor,nkailey@thapar.edu,,305,G,"Duality & Mixed Duality Theory, Nonlinear Programming, Multiobjective","Duality & Mixed Duality Theory, Nonlinear Programming, Multiobjective",True,0,False,True,I2k98JLdTV4BobWJjnU6
+Dr. Sumit Chandok,Mathematics,Associate Professor,sumit_chandok@thapar.edu,,214,G,"Approximation Theory, Fixed Point Theory, Operator Theory, Numerical Analysis","Approximation Theory, Fixed Point Theory, Operator Theory, Numerical Analysis",True,0,False,True,I6BXJlbJ96lM6GzRKjCX
+Surbhi Sharma,ECED,Associate Professor,surbhi.sharma@thapar.edu,,207,AB,Wireless Communication,Wireless Communication,True,0,False,True,IDPvfLkLt31L9JHPT2h1
+Dr. Yashwant Singh Patel,CSED,Assistant Professor-I,yashwant.patel@thapar.edu,,559,L,"Cloud Computing, Edge Computing, Distributed Systems, Deep Learning","Cloud Computing, Edge Computing, Distributed Systems, Deep Learning",True,0,False,True,IOSXvTeF2P0EI7AmF5Xn
+Dr. Maninder Singh,CSED,Professor,msingh@thapar.edu,,426,L,"Network Security, Software Engineering, Parallel and Distributed Computing","Network Security, Software Engineering, Parallel and Distributed Computing",True,0,False,True,IQLCxzR3Q2n7MpOjTjfe
+Mr. Gurugubelli V Eswara Rao,CSED,Assistant Professor (Contractual-II),gveswara.rao@thapar.edu,,737,L,Quantum Machine Learning,Quantum Machine Learning,True,0,False,True,Ikrw5odp7oNM1kf1qDW6
+Bharat Garg,ECED,Associate Professor-1,bharat.garg@thapar.edu,,329,C,VLSI Desgin for efficient Digital Signal Processing,VLSI Desgin for efficient Digital Signal Processing,True,0,False,True,IlQOkltsgirKJg2EDBuP
+Dr. Shilpi Tyagi,Humanities & Social Sciences,Assistant Professor-I,shilpi.tyagi@thapar.edu,,NA,,"Economics of Innovation, Gender Economics, Profitability Analysis, Industrial","Economics of Innovation, Gender Economics, Profitability Analysis, Industrial",True,0,False,True,J1ZzFNdXanpeVd2xBxUd
+Mr. Kapil Tomar,CSED,Assistant Professor (Contractual-II),kapil.tomar@thapar.edu,,735,L,AIML,AIML,True,0,False,True,J6ObtQqTzfIiFJ8JWrWX
+Ms. Amandeep Kaur - II,Physics & Material Science,Lab Technician,NA,,249,G,NA,NA,True,0,False,True,J8SuDJ75ZbI7NwJb8y0y
+Pindoriya Rajesh,DEIE,Assistant Prof.,pindoriya.rajesh@thapar.edu,,119,C,Power Electronics and Electrical Drives,Power Electronics and Electrical Drives,True,0,False,True,JCoLXZnbTQsWFTUkJNqa
+Rohit Kumar,DEIE,Assistant Professor (Contractual-I),NA,,NA,,NA,NA,True,0,False,True,JENVMmurFkoncOJtN8bf
+Dr. Himika Sharma,CSED,Assistant Professor (Term),himika.sharma@thapar.edu,,304,L,Digital Signal Processing,Digital Signal Processing,True,0,False,True,JGMvD2PnOfwssjY5uDUH
+Dr. Shashank Singh,CSED,Assistant Professor-I,shashank.singh@thapar.edu,,557,L,"Natural Language Processing, Artificial Intelligence","Natural Language Processing, Artificial Intelligence",True,0,False,True,JO0lGAzFVfVfZ3BgARTC
+Mr. Ravi Kant,CSED,Assistant Professor (Contractual-II),ravi.kant@thapar.edu,,735,L,Theoretical Computer Science,Theoretical Computer Science,True,0,False,True,JeRGqqKZrvxjVsoPqw7o
+Hem Dutt Joshi,ECED,Professor,hemdutt.joshi@thapar.edu,,313,C,Wireless Communication,Wireless Communication,True,0,False,True,Jt9MnGTYH12cr266Qa1p
+Mr. Lalji verma,Physics & Material Science,Lab Attendant,NA,,223,G,NA,NA,True,0,False,True,JuVVDX1mzmiztBbQPfEF
+Dr. Deep Mann,CSED,Assistant Professor (Contractual-II),deep.mann@thapar.edu,,411,L,Software Engineering,Software Engineering,True,0,False,True,KAOAOa8E8iIb0X5B0WfG
+Anterpreet Kaur,DEIE,Assistant Prof.,anterpreet.bedi@thapar.edu,,224,CD,Signal and Image Processing,Signal and Image Processing,True,0,False,True,KDYa3v8UbD9Htb0AS52v
+Dr. Jaspinder Kaur,CSED,Assistant Professor-I,jaspinder257@gmail.com,,610,L,Computer Architecture,Computer Architecture,True,0,False,True,KIc4zJrrng4C1aBGXWDU
+Dr. Anju Bala,CSED,Associate Professor,anjubala@thapar.edu,,419,L,"Cloud/Fog/Edge Computing, Big Data Analytics, IoT","Cloud/Fog/Edge Computing, Big Data Analytics, IoT",True,0,False,True,KK4w1YiNDdt2wnuRXtAU
+Dr. Deepshikha Tiwari,CSED,Assistant Professor-II,deepshikha.tiwari@thapar.edu,,517,L,"Computer Vision, Dynamic Texture Recognition","Computer Vision, Dynamic Texture Recognition",True,0,False,True,KMOHBZqegQzyNtt6AkJb
+Dr. Karun Verma,CSED,Associate Professor,karun.verma@thapar.edu,,546,L,"Machine Learning, Natural Language Processing, Human Computer Interfaces, Entrepreneurial Research","Machine Learning, Natural Language Processing, Human Computer Interfaces, Entrepreneurial Research",True,0,False,True,KNtJfevr2eFSriVYLUii
+Rajesh Khanna,ECED,Professor,rkhanna@thapar.edu,,215,C,Wireless Communication and Antenna,Wireless Communication and Antenna,True,0,False,True,KTcPS1RpEVtLRZq0d5UZ
+Mr. Sumit Miglani,CSED,Assistant Professor-I,smiglani@thapar.edu,,503,L,"Operating System, Wireless Communication","Operating System, Wireless Communication",True,0,False,True,KVDLhyKSVtJCyyDgsjgJ
+Sukhwinder Kumar,ECED,Associate Professor(Contractual-1),sukhwinder.kumar@thapar.edu,,633,L,Embedded System and Wireless Communication,Embedded System and Wireless Communication,True,0,False,True,KWOOlWmqHnQrZ8uRcJWd
+Lalit Kumar Baghel,ECED,Associate Professor-1,lalit.baghel@thapar.edu,,630,L,"Wireless Communication, Embedded Systems, Internet of Things (IoT)","Wireless Communication, Embedded Systems, Internet of Things (IoT)",True,0,False,True,KXQmho5Z8vNlrvk8i1Vh
+Dr. Anupam Sharma,Humanities & Social Sciences,Assistant Professor-III,anupam@thapar.edu,,NA,,"HRM (Human Resource Management), CSR (Corporate Social Responsibility), TQM","HRM (Human Resource Management), CSR (Corporate Social Responsibility), TQM",True,0,False,True,Ko1Ma8XcXt0Va64jevSM
+Arunpreet Kaur,DEIE,(Research Faculty) Assistant Prof. Cont. I,arunpreet.kaur@thapar.edu,,622,L,Power system Optimization,Power system Optimization,True,0,False,True,Ksa8NbNGha51cSxr5Rew
+Navneet Sharma,ECED,Associate Professor-1,navneet.sharma@thapar.edu,,208,BC,"EMFT , Signals and Systems and Quantum Computation","EMFT , Signals and Systems and Quantum Computation",True,0,False,True,KuM4CiLMzbmbMQnXTgbe
+Dr. Inderveer Chana,CSED,Professor,inderveer@thapar.edu,,425,L,"Cloud Computing, Energy-aware Computing and Software Engineering","Cloud Computing, Energy-aware Computing and Software Engineering",True,0,False,True,KuQuCNjY1Vglq9rDfmYy
+Dr. Smita Agarwal,CSED,Assistant Professor-I,smita.agrawal@thapar.edu,,560,L,"Image Processing, Multimedia Security","Image Processing, Multimedia Security",True,0,False,True,LKuwuOS9WsbcdYEsk44u
+Dr. Sapanpreet Kaur,Humanities & Social Sciences,Assistant Professor,sapanpreet.kaur@thapar.edu,,NA,,"English Literature, Language and Linguistics, Semiotics & Communication Skills","English Literature, Language and Linguistics, Semiotics & Communication Skills",True,0,False,True,M0Opbt9Efff4WRvqDgBk
+Manjeet Singh,DEIE,Assistant Professor (Contractual-I),manjeet.singh1@thapar.edu,,621,L,Microgrid Protection,Microgrid Protection,True,0,False,True,M3QTUI4lozBRsaHN4tr1
+Mayank Agarwal,ECED,Associate Professor-1,mayank.agarwal@thapar.edu,,219,B,Microwave Engineering,Microwave Engineering,True,0,False,True,MBnfjFJghretA7nCvDgh
+Dr. Surendra Deo Tiwari,Physics & Material Science,Associate Professor,sdtiwari@thapar.edu,,225,G,Condensed Matter Physics,Condensed Matter Physics,True,0,False,True,MkcMGoyieFbA4Znq9gdc
+Dr. S. C. Bose,Humanities & Social Sciences,Associate Professor,scbose@thapar.edu,,NA,,Marketing and Management,Marketing and Management,True,0,False,True,MzfUAFlw11K9t4efUBLH
+Dr. Anjula Mehto,CSED,Assistant Professor (Term),anjula.mehto@thapar.edu,,502,L,"Wireless Sensor Networks, Internet of Things, Machine Learning","Wireless Sensor Networks, Internet of Things, Machine Learning",True,0,False,True,N9D25U2bJR2KylEnh6Ul
+R.S Kaler,ECED,Sr.Professor,rskaler@thapar.edu,,107,C,Fiber Optic Communication,Fiber Optic Communication,True,0,False,True,NALK58Q0pNd1SehoshJF
+Dr. Ajay Kumar,CSED,Professor,ajaykumar@thapar.edu,,535,L,"Quantum Computing, Theoretical Computer Science and Software Testing","Quantum Computing, Theoretical Computer Science and Software Testing",True,0,False,True,NEspzJND4EkWwcZkWvGi
+Dr. Soumen Basu,Chemistry & Biochemistry,Professor,soumen.basu@thapar.edu,,151,G,Synthesis & Applications of Nanomaterials,Synthesis & Applications of Nanomaterials,True,0,False,True,NPOXmwgbKBj5GCBRnUpP
+Dr. Javed Imran,CSED,Assistant Professor-I,javed.imran@thapar.edu,,NA,,"Computer Vision, Machine Learning","Computer Vision, Machine Learning",True,0,False,True,NRCeIEfm1fAcar7HfUYP
+Dr. Sumit Kumar,CSED,Assistant Professor-I,sumit.kumar1@thapar.edu,,NA,,"Content-Centric Networks, Fog-Computing, Cloud-Computing","Content-Centric Networks, Fog-Computing, Cloud-Computing",True,0,False,True,NRjQQIVw9xheivog5r7k
+Dr. Sartaj Ahmad Lone,Humanities & Social Sciences,Assistant Professor,sartaj.ahmad@thapar.edu,,NA,,Totalitarian Studies and Dystopian Fiction,Totalitarian Studies and Dystopian Fiction,True,0,False,True,NVIjuqqlPDF5EnssftrU
+Dr. Satnam Singh,Chemistry & Biochemistry,Professor,ssingh@thapar.edu,,126,G,"Organic, Organometallic and Environmental Chemistry","Organic, Organometallic and Environmental Chemistry",True,0,False,True,NZ7nOZUNSNRqF7OmfdEr
+Varinder Pal Singh,CSED,System Analyst,NA,,311,L,NA,NA,True,0,False,True,NaJ8eqMk7V3dgQwlarYz
+Mr. Chamkaur Singh,Mathematics,Assistant Professor (Contractual-II),NA,,724,L,NA,NA,True,0,False,True,O6yOFYQZpGvIPqaAdj0z
+Mayank Kumar,ECED,Professor,mkrai@thapar.edu,,204,BC,Modeling and Design of CNT,Modeling and Design of CNT,True,0,False,True,ODS6ipdQ0bO4EcLxXq3N
+Dr. Rohan Sharma,CSED,Assistant Professor-I,rohan.sharma@thapar.edu,,536,L,"Network Theory, Quantum Computing","Network Theory, Quantum Computing",True,0,False,True,OHJQGAVeCUUMPoyfGmzU
+Dr. Dheeraj Kumar Singh,Physics & Material Science,Associate Professor,dheeraj.kumar@thapar.edu,,231,G,Condensed matter theory (correlated electron systems),Condensed matter theory (correlated electron systems),True,0,False,True,OXU9EsyNVwkRsSr4XXd3
+Ms. Stuti Chug,CSED,Assistant Professor (Contractual-II),stuti.chug@thapar.edu,,411,L,Machine Learning,Machine Learning,True,0,False,True,OqQn0RGNTLppBUjBr6IW
+Hardeep Singh,ECED,Associate Professor,hardeep@thapar.edu,,208,AB,Fibre Optic Communication,Fibre Optic Communication,True,0,False,True,OuDwNSKKlVccBSqL15YR
+Amanpreet Kaur-1,ECED,Associate Professor,amanpreet.kaur@thapar.edu,,204A,C,"Microstrip Antennas for Wireless Commn., RF Hyperthermia","Microstrip Antennas for Wireless Commn., RF Hyperthermia",True,0,False,True,PAYfuZViUQnaX9TvDK3i
+Dr. Rajendra Kumar Roul,CSED,Assistant Professor-III,raj.roul@thapar.edu,,508,L,"Machine, Deep Learning, IoT","Machine, Deep Learning, IoT",True,0,False,True,PB7uGN17Ozv43Ygdxr1q
+Dr. Soumendu Jana,Physics & Material Science,Assistant Professor,soumendu.jana@thapar.edu,,327,G,"Nonlinear Dynamics, Nonlinear Optics, Soliton Theory","Nonlinear Dynamics, Nonlinear Optics, Soliton Theory",True,0,False,True,PBbvsS7hX2kQV89cTOgz
+Dr. Chinmaya Panigrahy,CSED,Assistant Professor-II,chinmaya.panigrahy@thapar.edu,,521,L,Image Processing and Fractal Dimension,Image Processing and Fractal Dimension,True,0,False,True,PELMaSd4PkS8OjkQPhyz
+Dr. Ashima Singh,CSED,Associate Professor,ashima@thapar.edu,,423,L,"Devops, Data Mining, Software Engineering","Devops, Data Mining, Software Engineering",True,0,False,True,PFsWAbEPUGi970hQhPKm
+Geetika Dua,ECED,Associate Professor-3,geetika@thapar.edu,,206,BC,"Non-destructive, Non-invasive testing using Infrared Imaging , Biomedical Imaging","Non-destructive, Non-invasive testing using Infrared Imaging , Biomedical Imaging",True,0,False,True,PXGKEf9nZAGkrCMv6bLx
+Dr. Vaishali Kansal,CSED,Assistant Professor-I,vaishali_k@cs.iitr.ac.in,,653,L,Complex networks,Complex networks,True,0,False,True,Pb9xmYYxgq2fq7H0NFUw
+Dr. Vaibhav Agarwal,CSED,Assistant Professor (Contractual-II),vaibhav.agarwal@thapar.edu,,309,L,"Software Engineering, Full Stack Dev","Software Engineering, Full Stack Dev",True,0,False,True,PgjI1Egd8wq0pIXUe63X
+Dr. Jaskirat Singh,CSED,Assistant Professor (Contractual-II),jaskirat.singh@thapar.edu,,431,L,Biomedical Signal Processing,Biomedical Signal Processing,True,0,False,True,PvrHEmtL7xLnMQFK4tdH
+Dr. Kamaldeep Paul,Chemistry & Biochemistry,Professor,kpaul@thapar.edu,,153,G,"Synthetic Organic and Medicinal Chemistry, Supramolecular Chemistry","Synthetic Organic and Medicinal Chemistry, Supramolecular Chemistry",True,0,False,True,PyRGzlyh6GEJOii2oneY
+Mr S S Rawat,CSED,Office Staff,NA,,203,L,NA,NA,True,0,False,True,Qf0Si2PHUmo2RODZOgVW
+Mr. Tushar Semwal,CSED,Assistant Professor (Contractual-I),tushar.semwal@thapar.edu,,733,L,"Mobile Ad-hoc Networks, Computer Networks","Mobile Ad-hoc Networks, Computer Networks",True,0,False,True,QmowlzRflS088SU62kdB
+Dr. Paluck Arora,CSED,Assistant Professor (C-II),parora_phd20@thapar.edu,,613,L,Image Registration and Deep Learning,Image Registration and Deep Learning,True,0,False,True,QwCtvwaVAcOIGPd6Brat
+Pravindra Kumar,ECED,Associate Professor-1,pravindra.kumar@thapar.edu,,208,BC,"Optical Communication , OFDM based optical core and access Networks","Optical Communication , OFDM based optical core and access Networks",True,0,False,True,R2Of00hxlvsgB6lswfsV
+Dr. Prashant S. Rana,CSED,Associate Professor,prashant.singh@thapar.edu,,551,L,"Machine Learning, Data Mining, Computational Biology","Machine Learning, Data Mining, Computational Biology",True,0,False,True,RRH7ysEV6zdUHOcjU0nJ
+Dr. Vibha Jain,CSED,Assistant Professor-I,vibha.jain@thapar.edu,,618,L,Fog Computing,Fog Computing,True,0,False,True,RTF0cWf3JKRJrYO1QNDZ
+Tanvi Dovedi,ECED,Associate Professor(Research Contractual),tanvi.dovedi@thapar.edu,,NA,,"Machine learning, Artificial Intelligence, Brain Computer Interface","Machine learning, Artificial Intelligence, Brain Computer Interface",True,0,False,True,RUL0L1cdPH8CAC7gIwlB
+Dr. Yadwinder Singh,CSED,Assistant Professor (Contractual-II),yadwinder@thapar.edu,,547,L,"Computer Vision, Image Processing","Computer Vision, Image Processing",True,0,False,True,RhD6zcNfONw3wRUqmxXe
+Dr. Sourav Marik,Physics & Material Science,Professor,soumarik@thapar.edu,,604,L,"Quantum Materials, Experimental Condensed Matter Physics","Quantum Materials, Experimental Condensed Matter Physics",True,0,False,True,RoBxGZM3RGiD5Ity1Zlf
+Dr. Meenakshi Rana,Mathematics,Professor,mrana@thapar.edu,,260,G,"Partition Theory, Enumerative Combinatorics, Number Theory","Partition Theory, Enumerative Combinatorics, Number Theory",True,0,False,True,RpFeog6TLEwAF8Rsfkc9
+Ms. Shivani Goswami,CSED,Assistant Professor (Contractual-II),shivani.goswami@thapar.edu,,617,L,Machine Learning,Machine Learning,True,0,False,True,RsaVAY5fFZPRgJy2sm43
+Sanjay Jain,DEIE,Professor,skjain@thapar.edu,,112,C,Power Systems,Power Systems,True,0,False,True,Rsipe3cWsRlUZ5ZnZRuD
+Dr. Samya Muhuri,CSED,Assistant Professor-I,samya.muhuri@thapar.edu,,434,L,Social Network Analysis,Social Network Analysis,True,0,False,True,RwHn3nNiZZUkusl1so5o
+Dr. Raj Kumar Das,Chemistry & Biochemistry,Asstt. Professor,rkdas@thapar.edu,,205,FC,"Photochemistry, Electrochemistry, Adsorption, Energy Conversion and Storage","Photochemistry, Electrochemistry, Adsorption, Energy Conversion and Storage",True,0,False,True,Rz52Lw4A05L51LYXuuel
+Dr. Munish Kansal,Mathematics,Assistant Professor,munish.kansal@thapar.edu,,304,G,Numerical Analysis & Numerical Linear Algebra,Numerical Analysis & Numerical Linear Algebra,True,0,False,True,S3nnShjG2DPmKyoqVTlX
+Dr. Shivani Sharma,CSED,Assistant Professor-II,shivani.sharma@thapar.edu,,558,L,Machine Learning and Data Mining,Machine Learning and Data Mining,True,0,False,True,S4KJzTPBpi7Mje0BxtQ4
+Prasenjit Basak,DEIE,Associate Prof.,prasenjit@thapar.edu,,101,C,Microgrid Power System and High Voltage Engineering,Microgrid Power System and High Voltage Engineering,True,0,False,True,SHrNwYV8sy0BKzDjnfIK
+Dr. Ash Narayan Sah,Humanities & Social Sciences,Associate Professor,asah259@gmail.com,,NA,,"Economics, Econometrics and Finance","Economics, Econometrics and Finance",True,0,False,True,SPe0XavyPmVTLNsxs0mz
+Ms. Charu Krishna,CSED,Assistant Professor (Contractual-II),charu.krishna@thapar.edu,,NA,,"Blockchain, Machine Learning, Deep Learning","Blockchain, Machine Learning, Deep Learning",True,0,False,True,SUpFVjXp9XyXGqXiaKcX
+Dr. Ravinder Kumar,CSED,Associate Professor,ravinder@thapar.edu,,415,L,Machine Learning,Machine Learning,True,0,False,True,SXuOto6vdr6Yao942wQI
+Dr. Sonu Lamba,CSED,Assistant Professor-I,sonu.lamba@thapar.edu,,NA,,"Machine Learning, Image Processing","Machine Learning, Image Processing",True,0,False,True,SiGLBOjX8kVLBrHKLHWI
+Dr. Aashima Sharma,CSED,Assistant Professor (C-II),aashima.sharma279@gmail.com,,616,L,Block Chain and Network Security,Block Chain and Network Security,True,0,False,True,SigqFZQq8QP8qxG8q0L7
+Ravi Kumar,ECED,Professor,ravi.kumar@thapar.edu,,207,BC,Wireless Communication / Signal Processing,Wireless Communication / Signal Processing,True,0,False,True,SopI7DB0npT0Q738Bv35
+Nisha Yadav,ECED,Associate Professor(Research Contractual),nisha@thapar.edu,,NA,,VLSI Design,VLSI Design,True,0,False,True,StQxG628Fs5PuTHpo7lO
+Dr. Manisha Singh,CSED,Assistant Professor-I,manisha.singh@thapar.edu,,NA,,"Algorithms, DBMS","Algorithms, DBMS",True,0,False,True,T1UoNHpeu5NxeNfqFDnf
+Dr. Nilanjan Bag,Mathematics,Assistant Professor,nilanjan.bag@thapar.edu,,726,L,Analytic Number Theory,Analytic Number Theory,True,0,False,True,TCQanNjJjVFFuhSKEHs7
+Swati Sondhi,DEIE,Assistant Prof.,swati.sondhi@thapar.edu,,319,C,Control System,Control System,True,0,False,True,TLeqYywYRtMuvVQzxDZO
+Vikram,DEIE,Assistant Prof.,"vikram.chopra@thapar,edu",,208,B,Control Systems,Control Systems,True,0,False,True,TNyVZ7e0aI6YVmdzBBFz
+Dr. A. K. Lal,Mathematics,Professor,aklal@thapar.edu,,259,G,"Theoretical Astrophysics, Reliability Analysis and Numerical Analysis","Theoretical Astrophysics, Reliability Analysis and Numerical Analysis",True,0,False,True,TVmVQIj7qDMF5m1CBzSj
+Mandeep Singh (MD),DEIE,Associate Prof.,mdsingh@thapar.edu,,106,BC,"Embedded Systems, IoT","Embedded Systems, IoT",True,0,False,True,TjulSTWR7qEZatZRr7hw
+Alpana Agarwal,ECED,Professor,alpana@thapar.edu,,204,AB,VLSI Circuit and System Design,VLSI Circuit and System Design,True,0,False,True,TnLglCrLkJV47QOnNZ0T
+Dr. Saurabh Arora,CSED,Assistant Professor (Contractual-II),saurabh.arora@thapar.edu,,738,L,Computer Vision,Computer Vision,True,0,False,True,To2jLKen8aTJpFL4YEyR
+Ravinder Agarwal,DEIE,Professor,ravinder_eeed@thapar.edu,,108,C,Biomedical Instrumentation,Biomedical Instrumentation,True,0,False,True,TtdgiZK8qSnKV0XD4n1g
+Dr. Saif Dilavar Nalband,CSED,Assistant Professor-I,saif.nalband@thapar.edu,,710,L,"Biomedical Signal Processing, Machine Learning, Blockchain in Healthcare","Biomedical Signal Processing, Machine Learning, Blockchain in Healthcare",True,0,False,True,TuENPRYEYlyvlF39E6kq
+Dr. Rohit Ahuja,CSED,Assistant Professor-II,rohit.ahuja@thapar.edu,,555,L,"Blockchain, Machine Learning, Deep Learning","Blockchain, Machine Learning, Deep Learning",True,0,False,True,Tv4UjQsGgU41OLBt6kJZ
+Dr. Bhupesh Goyal,Chemistry & Biochemistry,Assoc. Professor,bhupesh@thapar.edu,,149,G,"Protein folding and misfolding, molecular modeling","Protein folding and misfolding, molecular modeling",True,0,False,True,Tz2mmbCyK2v2iRgxKoli
+Debasmita Mondal,DEIE,Assistant Prof.,debasmita.mondal@thapar.edu,,119,C,"Biomedical Engineering, Sensors and Instrumentation","Biomedical Engineering, Sensors and Instrumentation",True,0,False,True,UQNkm0GaIS6wPJQyHaCx
+Dr. Dwijendra Pratap Singh,Physics & Material Science,Assistant Professor,dpsingh@thapar.edu,,224,G,"Experimental Solid State Physics, Condensed Matter Physics Experimental","Experimental Solid State Physics, Condensed Matter Physics Experimental",True,0,False,True,UUHNThfSWWac0M2Je2hd
+Dr. Suresh Chandra Raikwar,CSED,Assistant Professor-II,suresh.raikwar@thapar.edu,,550,L,Image Processing and Machine Learning,Image Processing and Machine Learning,True,0,False,True,UcW7iojapsL8lgO6Yn2M
+Dr. Bonamali Pal,Chemistry & Biochemistry,Professor,bpal@thapar.edu,,148,G,"Physical & Nanomaterial Chemistry, Photocatalysis, Photoelectrochemistry","Physical & Nanomaterial Chemistry, Photocatalysis, Photoelectrochemistry",True,0,False,True,UeAxL6JsXrvLEnXHJHM9
+Dr. Kavita,Mathematics,Associate Professor,kavita@thapar.edu,,215,G,"Application of wavelets, Partial differential equations, Machine Learning","Application of wavelets, Partial differential equations, Machine Learning",True,0,False,True,UivDWBqrplTAfeTjmFAT
+Jeevan Jot Singh,ECED,Associate Professor(Research Contractual),jeevanjot.singh@thapar.edu,,NA,,Optical Computing and Photonic Integrated Circuits,Optical Computing and Photonic Integrated Circuits,True,0,False,True,UvDlX97yttDEtRDHh4cP
+Sunil Kumar Singla,DEIE,Professor & Head,ssingla@thapar.edu,,108,BC,Bio Metrics & Control Systems,Bio Metrics & Control Systems,True,0,False,True,VHzXKO6F71WGXuTbwoPY
+Dr. Garima Singh,CSED,Assistant Professor-I,garima.singh@thapar.edu,,522,L,Cryptography and Network Security,Cryptography and Network Security,True,0,False,True,VQVpQciAr30C8Pa7IvQX
+Dr. Khushneet Jindal,Mathematics,System Manager,Khushneet.Jindal@thapar.edu,,NA,,Image Processing,Image Processing,True,0,False,True,Vankgqx844AJGwo330gQ
+Dr. Rudra Rameshwar,Humanities & Social Sciences,Assistant Professor-II,NA,,NA,,NA,NA,True,0,False,True,Vcmyx1ztjANPF4WqUBSm
+Dr. Priya Vashisht,Chemistry & Biochemistry,Asstt. Professor,priya.vashisht@thapar.edu,,I,DBS,Organic Chemistry and supramolecular Chemistry,Organic Chemistry and supramolecular Chemistry,True,0,False,True,VluLSzkq2srOJvnRNB3c
+Abhisek Pal,DEIE,Assistant Professor,abhisek.pal@thapar.edu,,Campus,DERABASSI,Power Electronics and Drives,Power Electronics and Drives,True,0,False,True,W34GoF0o1lITKDutuEtl
+Sandeep Mandia,ECED,Associate Professor-1,Sandeep.mandia@thapar.edu,,633,L,"Deep Learning, Computer Vision, and Artificial Intelligence for Medical Diagnosis","Deep Learning, Computer Vision, and Artificial Intelligence for Medical Diagnosis",True,0,False,True,WIeLn5sH5mj9WxmJ90Qo
+Dr. Abhishek Kesarwani,CSED,Assistant Professor-I (Term),keabhi20@gmail.com,,124,L,Computer vision and Image processing,Computer vision and Image processing,True,0,False,True,WN0eYLkAI5nYMXU08K8Y
+Dr. Gurpal Singh Chhabra,CSED,Assistant Professor (Term),gurpal.singh@thapar.edu,,527,L,"Cyber Forensics with Machine Learning., Network/IoT Security","Cyber Forensics with Machine Learning., Network/IoT Security",True,0,False,True,WPxpHrmvg0kr9qhsOyag
+Dr. Armaan Garg,CSED,Assistant Professor-I,armaan.garg@thapar.edu,,711,L,Reinforcement learning,Reinforcement learning,True,0,False,True,WUdG0OwTxjYl0JBmLH5D
+Ms. Komal Bharti,CSED,Assistant Professor (C-II),komalbharti041@gmail.com,,650,L,Speech Processing,Speech Processing,True,0,False,True,WXvS5TXFNKbP6EDrW8Pj
+Priyanka Kumari,DEIE,Assistant Professor (Contractual-I),NA,,322,C,NA,NA,True,0,False,True,Wb0qiSG5e96b9TROd1wv
+Ashish Aggarwal,CSED,System Analyst,NA,,505,L,NA,NA,True,0,False,True,Wph78RZQqpySMb8Vtd8n
+Nitin Narang,DEIE,Associate Prof.,nnarang@thapar.edu,,206,H,Power System Optimisation,Power System Optimisation,True,0,False,True,WuC7APU30mJoOiQtWNXk
+Dr. Swati Sharma,CSED,Assistant Professor (Term),swati.sharma@thapar.edu,,438,L,"VANET, Networking","VANET, Networking",True,0,False,True,WwbGVFFMkCKZCdDIMEVi
+Dr. Alka Upadhyay,Physics & Material Science,Professor,alka@thapar.edu,,314B,G,Theoretical High Energy Physics,Theoretical High Energy Physics,True,0,False,True,X58yjHHTT91ON9VHU1RS
+Dr. Sanjay Kashyap,Physics & Material Science,Assistant Professor,kashyapsanjay@thapar.edu,,L-231,,"Electron microscopy, Materials Science, Condensed Matter Physics","Electron microscopy, Materials Science, Condensed Matter Physics",True,0,False,True,X5NZQwrz9tOmIvjU4z09
+Dr. Sujata Rani,CSED,Assistant Professor (Contractual-II),sujata.singla@thapar.edu,,123,L,"Natural Language Processing, Machine Learning","Natural Language Processing, Machine Learning",True,0,False,True,XJRQnOSOLmg3FyX6cVEX
+Dr. Simranjit Kaur,CSED,Assistant Professor-I,simranjit.kaur@thapar.edu,,509,L,"Biomedical Signal,Image Processing, Machine Learning","Biomedical Signal,Image Processing, Machine Learning",True,0,False,True,XQyX093x4wGwAwuNTWgd
+Dr. Manisha Malik,CSED,Assistant Professor-I,manisha.cse@nitttrchd.ac.in,,611,L,manisha.cse@nitttrchd.ac.in,manisha.cse@nitttrchd.ac.in,True,0,False,True,XVBfLzuWS7LanjfcRcT5
+Dr. Khuman Bhagirath,Humanities & Social Sciences,Assistant Professor (Term),khuman.bhagirath@thapar.edu,,NA,,Gender and Sexuality Studies,Gender and Sexuality Studies,True,0,False,True,Xy5pplnGdpoSInfjQ1lp
+Dr. Neenu Garg,CSED,Assistant Professor (Contractual-II),neenu.garg@thapar.edu,,549,L,"Cloud Computing, Information Security","Cloud Computing, Information Security",True,0,False,True,YDU59DhvYxW3dqRcdGg8
+Dr. Jatinderdeep Kaur,Mathematics,Associate Professor,jkaur@thapar.edu,,213,G,"Functional Analysis, Harmonic analysis, Fourier analysis, Fixed point Theory, Fuzzy","Functional Analysis, Harmonic analysis, Fourier analysis, Fixed point Theory, Fuzzy",True,0,False,True,YJj88rZwd0Wx2G5VjkgP
+Dharmendra Kumar,DEIE,Assistant Prof. Term,dharmendra.kumar@thapar.edu,,620,L,"Digital Techniques and Instrumentation, Embedded and Real-time artificial","Digital Techniques and Instrumentation, Embedded and Real-time artificial",True,0,False,True,YpB5v3h3GNtIAtUiNkkZ
+Dinesh,ECED,Associate Professor-2,dinesh.bhardwaj@thapar.edu,,206,C,"Signal Processing ,  Image and Video Processing , Multimedia Forensic","Signal Processing ,  Image and Video Processing , Multimedia Forensic",True,0,False,True,YrVeknSmCYvamp0ztHE8
+Alok Kumar Shukla,DEIE,Assistant Prof.,alok.shukla@thapar.edu,,623,L,Computational Intelligence,Computational Intelligence,True,0,False,True,YuzWaieoYvrBHaapBwle
+Arashpreet Kaur Sohi,ECED,Associate Professor(Contractual-2),NA,,NA,,Wireless Communication,Wireless Communication,True,0,False,True,Yv2VWYfGO5P8hjISWJSl
+Mr. Sukhvinder Pal Verma,Physics & Material Science,Sr. Lab Superintendent,NA,,312,G,NA,NA,True,0,False,True,Z0JuOlV2oMq0srJvu3Ic
+Dr. Elham Fatma,Humanities & Social Sciences,Assistant Professor (Term),elham.fatma@thapar.edu,,NA,,Trauma Literature; Anglophone Kashmiri Trauma Literature; Memory Studies,Trauma Literature; Anglophone Kashmiri Trauma Literature; Memory Studies,True,0,False,True,ZHRpMn7hghZzIIroOnPq
+Dr.  Debabrata Deb,Physics & Material Science,Professor,debabrata.deb@thapar.edu,,228,G,"Computational Physics, Soft Matter, Statistical Mechanics.","Computational Physics, Soft Matter, Statistical Mechanics.",True,0,False,True,ZowFcR7atVWO95PhckjH
+Dr. Shubhra Dwivedi,CSED,Assistant Professor (Term),shubhra.dwivedi@thapar.edu,,125,L,Information Security,Information Security,True,0,False,True,a2mPtVrZJXWEQJwKvt39
+Manu Bansal,ECED,Associate Professor,mbansal@thapar.edu,,219,B,"VLSI Desgin, Light Weight Cryptography and Steganography , Digital Signal Processing","VLSI Desgin, Light Weight Cryptography and Steganography , Digital Signal Processing",True,0,False,True,aC6Qu4pdWqlor5EDKVMo
+Dr. Md Hasanuzzaman,Mathematics,Assistant Professor (Term),md.hasanuzzaman@thapar.edu,,724,L,"Nonlinear Analysis, Fixed Point Theory and its Applications","Nonlinear Analysis, Fixed Point Theory and its Applications",True,0,False,True,aCHWmXWbww1RizDOnd3p
+Dr. Rahul Kumar,Physics & Material Science,Associate Professor,rahul.kumar1@thapar.edu,,L-728,,Experimental Condensed Matter Physics,Experimental Condensed Matter Physics,True,0,False,True,aruscTSTO4l3B81NEjn9
+Dr. Diptiman Choudhury,Chemistry & Biochemistry,Assoc. Professor,diptiman@thapar.edu,,149,G,"Cell Biology, Wound healing, Anti cancer and Anthelminthic Drug development, Drug","Cell Biology, Wound healing, Anti cancer and Anthelminthic Drug development, Drug",True,0,False,True,bR8WqiiRrA4HYLm5hims
+Durgesh Singh,ECED,Associate Professor-1,durgesh.singh@thapar.edu,,635,C,"Wireless networks, Mobile computing, Edge computing, Federated Machine Learning","Wireless networks, Mobile computing, Edge computing, Federated Machine Learning",True,0,False,True,bWJjARXKAPCC5Mh1LDwf
+Ankit Soni,ECED,Associate Professor(Contractual-2),ankit.soni@thapar.edu,,602,L,"Robotics, Multi Robot Coordination and Communication","Robotics, Multi Robot Coordination and Communication",True,0,False,True,bjnd18b6kXytCb8iCxdt
+Dr. Vivek Sangwan,Mathematics,Assistant Professor,vivek.sangwan@thapar.edu,,258,G,"Numerical Analysis, Finite Element Methods, Singularly Perturbed Problems, Domain","Numerical Analysis, Finite Element Methods, Singularly Perturbed Problems, Domain",True,0,False,True,bnvgnMOQ4UqUD7HF5rMl
+Mr. Neeraj Sharma,CSED,Assistant Professor (C-II),neerajsharma1408@gmail.com,,561,L,Blockchain Technology & Wireless Sensor Network,Blockchain Technology & Wireless Sensor Network,True,0,False,True,btB47EM9a3gwf1bdEHug
+Yadvendra Singh,DEIE,Assistant Professor (Contractual-I),NA,,118,C,NA,NA,True,0,False,True,bv7B2ai3TSPM2wfAAYJp
+Dr. Raj Kumar Khan,Physics & Material Science,Assistant Professor (Contractual),raj.khan@thapar.edu,,NA,,"Soft Condensed Matter Physics, Liquid Crystal.","Soft Condensed Matter Physics, Liquid Crystal.",True,0,False,True,c99Ysus0ePfosRHifE7K
+Dr. Deepak Gumber,Mathematics,Professor,dkgumber@thapar.edu,,261,G,Algebra,Algebra,True,0,False,True,cEWjUFy6hlwrKHXEnyXz
+Ms. Vijay Kumari,CSED,Assistant Professor (Contractual-II),vijay.kumari@thapar.edu,,428,L,Machine Learning and AI,Machine Learning and AI,True,0,False,True,cHNuMuC2PVxbEeFHCOyh
+Ajay Kushwaha,DEIE,Assistant Professor (Contractual-I),NA,,324,C,NA,NA,True,0,False,True,cU658dboQ59vs1DNcirs
+Dr. Rahul Nijhawan,CSED,Assistant Professor-I,rahul.nijhawan@thapar.edu,,708,L,Machine Learning,Machine Learning,True,0,False,True,cXGioryU7Xs3H4Mwdlvg
+Abhishek Vyas,ECED,Associate Professor(Contractual-2),abhishek.vyas@thapar.edu,,601,L,"Machine learning, Deep Learning, Image Processing, Medical Image Analysis","Machine learning, Deep Learning, Image Processing, Medical Image Analysis",True,0,False,True,cb3pVGlZy6gEP6OCCRvy
+Dr. Manish Kumar,CSED,Assistant Professor (Term),manish.kumar1@thapar.edu,,561,L,Soft Computing and Computational Intelligence,Soft Computing and Computational Intelligence,True,0,False,True,cbpG7Lc4dkUQzo3TzjsB
+Ms. Ananya Pandey,CSED,Assistant Professor (Contractual-II),ananya.pandey@thapar.edu,,NA,,AIML,AIML,True,0,False,True,ccOCB88YIdUnjkOkYseK
+Dr. Jasleen Kaur,CSED,Assistant Professor (C-II),bedijasleen1313@gmail.com,,612,L,Block Chain and Information Security,Block Chain and Information Security,True,0,False,True,dFhwste04PwVdoTVdym7
+Ranen Sen,DEIE,Assistant Professor (Contractual-I),NA,,201,H,NA,NA,True,0,False,True,dQtnW1VPXYAEoytcRDhF
+Dr. Jasmeet Singh,CSED,Assistant Professor-II,jasmeet.singh@thapar.edu,,526,L,"Natural Language Processing, Information Retrieval, Text Mining","Natural Language Processing, Information Retrieval, Text Mining",True,0,False,True,dTRhHrR7YkD6Dq9o1vTU
+Dr. Kuntal Chowdhury,CSED,Assistant Professor-I,kuntal.chowdhury@thapar.edu,,437,L,"Data Mining, Medical Image Analysis, Machine Learning","Data Mining, Medical Image Analysis, Machine Learning",True,0,False,True,dW90hVmNRcf7ac7rgUmS
+Dr. Sunil Devi,Physics & Material Science,Assistant Professor,sunil.devi@thapar.edu,,227,G,Experimental Nuclear Physics,Experimental Nuclear Physics,True,0,False,True,dWJV5i77n4uH4wLGOCKg
+Arnab Pattanayak,ECED,Associate Professor-1,arnab.pattnayak@thapar.edu,,629,L,"Electromagnetics, Radio-Frequency (RF) and Tera-Hertz (THz) Metasurface, Antenna","Electromagnetics, Radio-Frequency (RF) and Tera-Hertz (THz) Metasurface, Antenna",True,0,False,True,dvLmBtPws4bxqo8StOyb
+Dr. Rajesh Mehta,CSED,Assistant Professor-III,rajesh.mehta@thapar.edu,,507,L,Image Processing and Machine Learning,Image Processing and Machine Learning,True,0,False,True,dyRVABrfJCaOJ4Y3YxLa
+Deepak Kumar Rakesh,ECED,Associate Professor(Term),deepak.rakesh@thapar.edu,,630,L,"MACHINE LEARNING, NATURAL LANGUAGE PROCESSCING, IMAGE PROCESSIONG","MACHINE LEARNING, NATURAL LANGUAGE PROCESSCING, IMAGE PROCESSIONG",True,0,False,True,eE71ePicxt9etRyqZl2P
+Shireesh Kumar Rai,ECED,Associate Professor-1,skumar.rai@thapar.edu,,330,C,"Analog Signal Processing ,  VLSI Design","Analog Signal Processing ,  VLSI Design",True,0,False,True,ebHiYpUvbmiXTBBgx22i
+Dr. Yashpreet Kaur,Mathematics,Assistant Professor,yashpreet.kaur@thapar.edu,,723,L,Differential Algebra,Differential Algebra,True,0,False,True,efcRpCGFcQaRTz3wKcOM
+Dr. Sanjeev Kumar,Mathematics,Assistant Professor,sanjeev.smca@thapar.edu,,257,G,Numerical Analysis and Vedic Mathematics,Numerical Analysis and Vedic Mathematics,True,0,False,True,f2edJYyjsz0TeSsWcLWE
+Dr. Sanju Kumari Singh,CSED,Assistant Professor-I (Contractual-II),Sanju.singh@thapar.edu,,654,L,"Big Data Analytics, Machine Learning","Big Data Analytics, Machine Learning",True,0,False,True,f7bGvJP8GLJUCxnW9i1c
+Mr. Vishal Mehra,CSED,Assistant Professor (Contractual-II),vishal.mehra@thapar.edu,,643,L,NLP & Socila Media Analytics,NLP & Socila Media Analytics,True,0,False,True,fACdiZCtp8MukiJbKecT
+Sushil Kumar Jain,ECED,Associate Professor-1,sushil.jain@thapar.edu,,635,C,"Microelectronics & VLSI Design, Wearable Sensors","Microelectronics & VLSI Design, Wearable Sensors",True,0,False,True,fBHjvokb1BaDOVpAcjYQ
+Harpreet Vohra,ECED,Associate Professor,hvohra@thapar.edu,,301,C,"VLSI Design , IP AND ML","VLSI Design , IP AND ML",True,0,False,True,fGHcsnF8A2kWKMxhLl3d
+Dr. Sheena Chhabra,Humanities & Social Sciences,Assistant Professor (Contractual II),sheena.chhabra@thapar.edu,,NA,,Financial Markets,Financial Markets,True,0,False,True,fb28FE6pQpmMXCuti5cu
+Dr. Rupali Bhardwaj,CSED,Associate Professor,rupali.bhardwaj@thapar.edu,,515,L,"Multimedia Security, Healthcare, Image Processing, Cellular Automata","Multimedia Security, Healthcare, Image Processing, Cellular Automata",True,0,False,True,fod4sWT0IOyUcuOYhkec
+Poonam Verma,ECED,Associate Professor-1,poonam.verma@thapar.edu,,220,B,Wireless Network / Vehicular Adhoc Networks,Wireless Network / Vehicular Adhoc Networks,True,0,False,True,g3P6yj0zXbJ6qjmb7DJD
+Mr. Parushottam K. Singh,Physics & Material Science,Sr. Lab Superintendent,NA,,250,G,NA,NA,True,0,False,True,gHCV9W46poqH3sSjc30R
+Dr. Nidhi Kalra,CSED,Assistant Professor-III,nidhi.kalra@thapar.edu,,543,L,"Theoretical Computer Science, Smartphone Sensors and Application of Formal Grammar In Biology","Theoretical Computer Science, Smartphone Sensors and Application of Formal Grammar In Biology",True,0,False,True,gHUBQmlxuS5tLJq55YPO
+Mr. Gurwinder Singh,Physics & Material Science,Lab Technician,NA,,325,G,NA,NA,True,0,False,True,gaqa67dkZdnoMJ76Bbdo
+Dr. Jolly Puri,Mathematics,Assistant Professor,jolly.puri@thapar.edu,,306,G,"Data Envelopment Analysis (DEA) in Uncertain Environments, Fuzzy Optimization","Data Envelopment Analysis (DEA) in Uncertain Environments, Fuzzy Optimization",True,0,False,True,gcZb8fqmAoD8C9VGOTEp
+Ms. Amandeep Kaur - I,Physics & Material Science,Lab Technician,NA,,321,G,NA,NA,True,0,False,True,h1tCu3yL0PzgEcpCHJKE
+Manpreet Kaur,DEIE,(Research Faculty) Assistant Prof. Cont. I,manpreet.kaur2@thapar.edu,,625,L,Robotics and Control Systems,Robotics and Control Systems,True,0,False,True,h4Q3vIhIKfTNudhNCR13
+Mr. Lokendra Vishwakarma,CSED,Assistant Professor (Contractual-II),lokendra.vishwakarma@thapar.edu,,734,L,Block Chain and Network Security,Block Chain and Network Security,True,0,False,True,h4xaGHtxn3U5g8sA3qPX
+Manbir Kaur,DEIE,Associate Prof.,mkaur@thapar.edu,,109,C,Power System Optimisation,Power System Optimisation,True,0,False,True,hGg40xGJOwxJa31V909w
+Aditya Gupta,DEIE,Assistant Prof. Term,aditya.gupta@thapar.edu,,619,L,Computer Science and Engineering,Computer Science and Engineering,True,0,False,True,hQIhznjQ3MczuEIeOTba
+Rishikesh Pandey,ECED,Associate Professor-3,rpandey@thapar.edu,,303,C,VLSI Design,VLSI Design,True,0,False,True,hWAXczca20kj0JNYUWT9
+Dr Harish Garg,Mathematics,Associate Professor,harish.garg@thapar.edu,,262,G,"Computational Intelligence, Reliability analysis, Multi-criteria decision making,","Computational Intelligence, Reliability analysis, Multi-criteria decision making,",True,0,False,True,honvGVu3hqwOTvA0GKSy
+Ajay Kakkar,ECED,Associate Professor-3,ajay.kakkar@thapar.edu,,307,C,"Electronics and Communication , Wireless Network Security","Electronics and Communication , Wireless Network Security",True,0,False,True,i72jFVaxn3BkG8mzYRH8
+Dr. Banibrata Maity,Chemistry & Biochemistry,Asstt. Professor,banibrata.maity@thapar.edu,,103,FC,"Photophysics, Fluorescence spectroscopy, Solvation dynamics in various types of neat","Photophysics, Fluorescence spectroscopy, Solvation dynamics in various types of neat",True,0,False,True,i8yhDTP8EEu5kvDQrFvY
+Debabrata Ghosh,ECED,Associate Professor-2,debabrata.ghosh@thapar.edu,,219,B,"Object Recognition ,  Computer Vision , Biomedical Image Processing","Object Recognition ,  Computer Vision , Biomedical Image Processing",True,0,False,True,iPIaNWNubR2t9QNFEpYp
+Dr. Farhan Musanna,Mathematics,Assistant Professor,farhan.musanna@thapar.edu,,725,L,Digital Security and Quantum Information and Computation,Digital Security and Quantum Information and Computation,True,0,False,True,iQFZlPuv9ezQZRzxn1fi
+Amit Munjal,ECED,Associate Professor-2,amit.munjal@thapar.edu,,105(TAN),FC,"MANETs , WSN , Complex Networks","MANETs , WSN , Complex Networks",True,0,False,True,iYSfG6FCVrylKPEoIAev
+Mr. Ajeet Singh,Physics & Material Science,Lab Technician,NA,,122,G,NA,NA,True,0,False,True,iaBwKmPPt06uKHsVQytX
+Pawan Kumar,DEIE,Assistant Prof.,pawan.kumar@thapar.edu,,322,C,Energy Efficiency & the internet of energy,Energy Efficiency & the internet of energy,True,0,False,True,idX1gaDEwyV9UebTgZrd
+Dr. Manju,CSED,Assistant Professor-II,manju.khurana@thapar.edu,,510,L,"Computer Networks, Wireless Sensor Networks","Computer Networks, Wireless Sensor Networks",True,0,False,True,iq1F0AWtSjd0OkicxrMQ
+Dr. Shivendra Shivani,CSED,Assistant Professor-III,shivendra.shivani@thapar.edu,,520,L,Multimedia Processing,Multimedia Processing,True,0,False,True,iqStSgiQ8aDT3O1JwEwf
+Amit Kumar,DEIE,Assistant Prof.,amit.kumar2@ thapar.edu,,211,H,Power System and Power Electronics,Power System and Power Electronics,True,0,False,True,ixSY8BOdQW7QxXws9Bx5
+Dr. Amit Kumar,Mathematics,Professor,amitkumar@thapar.edu,,205,G,Fuzzy Optimization,Fuzzy Optimization,True,0,False,True,j4pukPhzKlbxxR8fq82G
+Dr. Rakesh Sharan,Humanities & Social Sciences,Associate Professor,rakesh.kumar@thapar.edu,,NA,,"Accounting & Finance , Financial Economics","Accounting & Finance , Financial Economics",True,0,False,True,jC7hW971dUUCbchigKrb
+Dr. Vikas Sharma,Mathematics,Associate Professor,vikas.sharma@thapar.edu,,257,G,"Linear & nonlinear programming, convex analysis, vector optimization, combinatorial","Linear & nonlinear programming, convex analysis, vector optimization, combinatorial",True,0,False,True,jR77ypxbTinRvzkaU6Xi
+Dr. Prabal Pratap Singh Bhadauria,Physics & Material Science,Professor,pbhadauria@thapar.edu,,L-731,,"Experimental Condensed Matter Physics, Energy materials","Experimental Condensed Matter Physics, Energy materials",True,0,False,True,jVhSqsRCpS6nMROvt3y1
+Dr. Vaibhav Pandey,CSED,Assistant Professor-I,vaibhav.pandey@thapar.edu,,511,L,"Scheduling Theory, Optimization, Quantum Computing","Scheduling Theory, Optimization, Quantum Computing",True,0,False,True,jrH5KpgTJiqmP1cNHlVS
+Dr. Nitin Arora,CSED,Assistant Professor (Contractual-II),nitin.arora@thapar.edu,,529,L,Image Processing and AI,Image Processing and AI,True,0,False,True,k8aVEIaG1NTucU79JTEU
+Deepti Mittal,DEIE,Associate Prof.,deepti.mittal@thapar.edu,,109,BC,Signal and Image Processing,Signal and Image Processing,True,0,False,True,kJMlWy3ikNWOwIF8Qn3n
+Rahul Upadhyay,ECED,Associate Professor,rahul.upadhyay@thapar.edu,,335,C,"Biomedical Signal and IP , ML , Brain Computer Interface","Biomedical Signal and IP , ML , Brain Computer Interface",True,0,False,True,kTGAfLxfMr8U13KnDDVg
+Karamjit Singh Sandha,ECED,Associate Professor,kssandha@thapar.edu,,203,BC,"VLSI Interconnects, MWCNT Based Interconnects","VLSI Interconnects, MWCNT Based Interconnects",True,0,False,True,kUunvAWHvDIJgdiXt3yo
+Md Shahrukh Alam,DEIE,Assistant Professor (Contractual-I),NA,,NA,,NA,NA,True,0,False,True,kaQjrOIUuxMrUmmHy7Wn
+Debayani Ghosh,ECED,Associate Professor-1,debayani.ghosh@thapar.edu,,637,L,"Communication Networks ,  Networked Control Systems , Cyber Security","Communication Networks ,  Networked Control Systems , Cyber Security",True,0,False,True,kcaV01FEGkJMRZoRRpIP
+Dr. Mandeep Kaur,CSED,Assistant Professor-I,mandeep.bajwa@thapar.edu,,718,L,"Machine Learning, Cloud Computing","Machine Learning, Cloud Computing",True,0,False,True,kqFT7IUEFUfsPYXOuzzh
+Mooninder Singh,DEIE,Assistant Prof.,misingh@thapar.edu,,210,CD,Bio Medical Instrumentation,Bio Medical Instrumentation,True,0,False,True,lD2JIdyqpOXlJlxazYOg
+Dr. Mansi Sharma,CSED,Assistant Professor-II,mansi.sharma@thapar.edu,,433,L,"Computer Vision, Computational Photography and Imaging","Computer Vision, Computational Photography and Imaging",True,0,False,True,lTuNqFRwcGyjeMxvS4xz
+Amit Mishra,ECED,Associate Professor,amit_mishra@thapar.edu,,302,C,"Wireless Communication , Softcomputing","Wireless Communication , Softcomputing",True,0,False,True,lpRGXDTsvV3RIlRYJeB0
+Dr. S. S. Bhatia,Mathematics,Professor,ssbhatia@thapar.edu,,208,G,"Fourier Series, Functional Analysis","Fourier Series, Functional Analysis",True,0,False,True,m4qEbTwD5pmSF0TtUcm4
+Mohit Agarwal,ECED,Associate Professor-1,mohit.agarwal@thapar.edu,,104(TAN),FC,"Microelectronics , Thin Film Fabrication and Characterization","Microelectronics , Thin Film Fabrication and Characterization",True,0,False,True,mXlwDYYcWBRANaENdjYO
+Dr. Surjit Singh,CSED,Assistant Professor-II,surjit.singh@thapar.edu,,528,L,"Computer Communications, IoT, Cloud Computing, Blockchain Technologies","Computer Communications, IoT, Cloud Computing, Blockchain Technologies",True,0,False,True,nKCnntoHXy2YCPGQjIjD
+Dr. Seema Bawa,CSED,Professor,seema@thapar.edu,,427,L,"Cloud Computing, Big Data Analytics and Machine Learning","Cloud Computing, Big Data Analytics and Machine Learning",True,0,False,True,nUkn8CZaMRYgXzmQ7B2L
+Anil Arora,ECED,Associate Professor,anil.arora@thapar.edu,,306,C,Micro-Electro-Mechanical Systems Design and Fabrication,Micro-Electro-Mechanical Systems Design and Fabrication,True,0,False,True,ncOiy77NfFnEMNHcTonE
+Mr. Abdul Kadir,CSED,Assistant Professor (Contractual-II),abdul.kadir@thapar.edu,,643,L,Mobile Security,Mobile Security,True,0,False,True,nl81SA39Kama7dE2sMsa
+Dr. Nitin Saxena,CSED,Assistant Professor-III,nitin.saxena@thapar.edu,,518,L,"Nature Inspired Optimization Techniques, Digital Image Watermarking","Nature Inspired Optimization Techniques, Digital Image Watermarking",True,0,False,True,nxDqnRJWNEdYCFc3ZuKj
+Dr. Ashima Khosla,CSED,Assistant Professor (Term),ashima.khosla@thapar.edu,,634,L,Machine Learning,Machine Learning,True,0,False,True,o2rW58NPI8TRiFslJsZn
+Dr. Ashutosh Aggarwal,CSED,Assistant Professor-III,ashutosh.aggarwal@thapar.edu,,523,L,Image Processing,Image Processing,True,0,False,True,oDSjhlTsSl8cI61Ubsei
+Dr. Raman Kumar Goyal,CSED,Assistant Professor-III,ramankumar.goyal@thapar.edu,,506,L,Wireless Networks,Wireless Networks,True,0,False,True,oHbkxQWdy0nZNlsDPnSS
+Dr. Vijay Kumar,Mathematics,Assistant Professor,vijay.kumar4@thapar.edu,,706,L,"Applied Statistics, Stochastic Process, Probability","Applied Statistics, Stochastic Process, Probability",True,0,False,True,oRocjBmbdckpvcxr0dcr
+Dr. Sumit Bansal,CSED,Assistant Professor (Contractual -II),pupsumit@gmail.com,,641,L,Cloud Fog Computing,Cloud Fog Computing,True,0,False,True,oSQ3uuW5Zb9dADM07YXl
+Dr. Diksha Sharma,Humanities & Social Sciences,Assistant Professor-II,diksha.sharma@thapar.edu,,NA,,English Literature with specialisation in Fiction,English Literature with specialisation in Fiction,True,0,False,True,oTw2Zacv6fE7v3yLnNrR
+Dr. Ankush Pathania,Mathematics,Associate Professor,apathania@thapar.edu,,207,G,Numerical Astrophysics (Stellar Structures and Oscillations),Numerical Astrophysics (Stellar Structures and Oscillations),True,0,False,True,oaAiDd8LtlUIJvZw6S6w
+Dr. Sushma Jain,CSED,Associate Professor,sjain@thapar.edu,,422,L,"Networking, Data Analytics, Machine Learning","Networking, Data Analytics, Machine Learning",True,0,False,True,oc5a7ukmW8UUMg9uYo6V
+Dr. Brahmadesam Venkataramaiyer Raghav,CSED,Assistant Professor-I,bv.raghav@thapar.edu,,734,L,Computer Vision and Graphics,Computer Vision and Graphics,True,0,False,True,oiqFhRugw8SnyI9gr0fq
+Aarti Bansal,ECED,Associate Professor(Contractual-2),aarti.bansal@thapar.edu,,NA,,RF and Microwave Engineering,RF and Microwave Engineering,True,0,False,True,om2l13iwP2dnz86w4hKV
+Dr. Raj Kumar,Physics & Material Science,Assistant Professor,rajkumar@thapar.edu,,314A,G,Theoretical Nuclear Physics,Theoretical Nuclear Physics,True,0,False,True,oyTnR7w77jNXnaF42psV
+Smarajit Ghosh,DEIE,Professor,sghosh@thapar.edu,,209,CD,Power Systems,Power Systems,True,0,False,True,pE3mpgVKOXuieb4WLVvP
+Ashutosh K Singh,ECED,Associate Professor,aksingh@thapar.edu,,310,C,Signal Processing and Communication,Signal Processing and Communication,True,0,False,True,pFr7RgSLoWtNfsyWTvqQ
+Dr. Vijay Luxami,Chemistry & Biochemistry,Professor,vluxami@thapar.edu,,152,G,"Organic chemistry, Supramolecular chemistry, Molecular Recognition, Molecular","Organic chemistry, Supramolecular chemistry, Molecular Recognition, Molecular",True,0,False,True,pgQm7sXXTiQChzromigp
+Dr. Jinee Goyal,CSED,Assistant Professor-I,jinee.goyal@thapar.edu,,714,L,Image Processing,Image Processing,True,0,False,True,pkUTeJgV6hMI8dpEDsIs
+Dr. Ashutosh Mishra,CSED,Assistant Professor-III,ashutosh.mishra@thapar.edu,,537,L,"Software Engineering, Intelligent Computing Methods, Computational Bioinformatics","Software Engineering, Intelligent Computing Methods, Computational Bioinformatics",True,0,False,True,pko1Rbx49krquJqfMhSJ
+Yogesh Tatte,DEIE,Assistant Prof.,yogesh.n@thapar.edu,,211,BC,Power Electronics and Drive,Power Electronics and Drive,True,0,False,True,pkol2SSAtgIablqLlRTd
+Dr. Nitigya Sambyal,CSED,Assistant Professor-I,nitigya.sambyal@thapar.edu,,420,L,"Deep Learning, Computer Vision and Image Processing","Deep Learning, Computer Vision and Image Processing",True,0,False,True,qOKMbxMsrVbPpveIQIP9
+Dr. Rajanish Kumar Rai,Mathematics,Assistant Professor,rajanish.rai@thapar.edu,,725,L,"Mathematical Modeling in Epidemiology and Eco-epidemiology, Differential Equations, Dynamical Systems.","Mathematical Modeling in Epidemiology and Eco-epidemiology, Differential Equations, Dynamical Systems.",True,0,False,True,qRrZRmPBgKUsHgI7t6EG
+Dr. Pankaj Narula,Mathematics,Assistant Professor,pankaj.narula@thapar.edu,,Campus,DERABASSI,NA,NA,True,0,False,True,qfEOU4bQBsgMsZ1Vt2NX
+Mr. Anil Vashisht,CSED,Assistant Professor-II,avashisht@thapar.edu,,417,L,"Computer Networks, DBMS, System Analysis and Design","Computer Networks, DBMS, System Analysis and Design",True,0,False,True,qhiP7ZFPfnqyBYksNC5g
+Dr. Seemu Sharma,CSED,Assistant Professor (Contractual-II),seemu.sharma@thapar.edu,,123,L,"Cultural Computing, Human- Centered Computing","Cultural Computing, Human- Centered Computing",True,0,False,True,qrjT9GubAPzK5TmgUG4u
+Dr. Mily Bhattacharya,Chemistry & Biochemistry,Asstt. Professor,mily.bhattacharya@thapar.edu,,102,FC,"Biophysical chemistry, Spectroscopy, Protein and peptide-based supramolecular","Biophysical chemistry, Spectroscopy, Protein and peptide-based supramolecular",True,0,False,True,rA2MyzhWlnmVUfOTWnnh
+Mr. Paramjeet,Physics & Material Science,Lab Technician,NA,,324,G,NA,NA,True,0,False,True,rSctIgbICnXyILA2PcOX
+Dr. Sukhdev Singh,Mathematics,Assistant Professor (Contractual-II),sukhdev.singh@thapar.edu,,302A,G,"Statistical Inference, Sampling Plan, Record Values,Censored Data","Statistical Inference, Sampling Plan, Record Values,Censored Data",True,0,False,True,rUJ9URrwl5V0Cl5djcrA
+Dr. Anamika Sharma,CSED,Assistant Professor-I,anamika.sharma@thapar.edu,,539,L,Wireless Sensor Networks,Wireless Sensor Networks,True,0,False,True,rflNcdjg1Mvkjt3408CN
+Saima Ashraf,DEIE,Assistant Professor (Contractual-I),NA,,201,H,NA,NA,True,0,False,True,rnjiU3WPad24JbH4RdIA
+Gaganpreet Kaur,ECED,Associate Professor-3,gaganpreet.kaur@thapar.edu,,305,C,Optical Communication,Optical Communication,True,0,False,True,s0ZP3flcVIKnk7VeoNqx
+Kulbir Singh,ECED,Professor and Head,ksingh@thapar.edu,,205,BC,Signal Processing and Image Forensics,Signal Processing and Image Forensics,True,0,False,True,se3U8cgWHNLS4mqujSyf
+Jitendra Singh,DEIE,Assistant Professor (Contractual-I),NA,,207,CD,NA,NA,True,0,False,True,sp0dCb0Vd2Blsvya4Cgz
+Dr. Simran Setia,CSED,Assistant Professor-I,simran.setia@thapar.edu,,716,L,Human Computer Interaction and Data Science,Human Computer Interaction and Data Science,True,0,False,True,sugEb2UAGrTCNC7eYrnV
+Dr. Amit Kumar Trivedi,CSED,Assistant Professor-I,amitkumar.trivedi@thapar.edu,,548,L,"Computer Vision(Biometric), Machine Learning","Computer Vision(Biometric), Machine Learning",True,0,False,True,t3tbaxdRhiMaGCbON1B7
+Gagandeep Kaur,DEIE,Associate Prof.,gagandeep@thapar.edu,,116,C,Instrumentation,Instrumentation,True,0,False,True,t99zaowPTUI2wv7soJKv
+Dr. Sapna Sharma,Mathematics,Associate Professor,sapna.sharma@thapar.edu,,212,G,"Computational fluid dynamics, Traffic flow modeling,Finite Element Method","Computational fluid dynamics, Traffic flow modeling,Finite Element Method",True,0,False,True,tHH1uZmqX3nIhWAJTnun
+Surya Prakash,DEIE,Associate Prof.,surya.prakash@thapar.edu,,107,BC,"Renewable Energy, Distributed Generation, Micro-grid, Power system operation and","Renewable Energy, Distributed Generation, Micro-grid, Power system operation and",True,0,False,True,tazrOMwUGausaUHc4uPe
+Janardan Kundu,DEIE,(Research Faculty) Assistant Prof. Cont. I,janardan.kundu@thapar.edu,,624,L,"Control Systems, Instrumentation, Electromagnetic Suspension, AMB","Control Systems, Instrumentation, Electromagnetic Suspension, AMB",True,0,False,True,tbujtYVlhBG74hGAUXeA
+Dr. Nidhi Chakravarty,CSED,Assistant Professor (Term),nidhi.chakravarty@thapar.edu,,739,L,AIML,AIML,True,0,False,True,trnyRIEHh5m19FVyfbvC
+Dr. Tina Verma,Mathematics,Assistant Professor,tina.verma1@thapar.edu,,723,L,"Mathematical modelling of epidemiology classes, Nonlinear dynamics and fuzzy","Mathematical modelling of epidemiology classes, Nonlinear dynamics and fuzzy",True,0,False,True,tuqudIK3oEevTGmYDAWt
+Dr. Shashank Sheshar Singh,CSED,Assistant Professor-I,shashank.sheshar@thapar.edu,,309,L,Social Network Analysis,Social Network Analysis,True,0,False,True,u2oRYcuMP9Lzi9e9Hy4I
+Sanjay Kumar,ECED,Associate Professor,sanjay.kumar@thapar.edu,,312,C,Mathematical aspects of Signal Processing,Mathematical aspects of Signal Processing,True,0,False,True,u90K0PedoWEFXMdmoJWu
+Saurabh Bhardwaj,DEIE,Professor,saurabh.bhardwaj@thapar.edu,,115,C,Statistical and machine learning based solutions for the problems which involves,Statistical and machine learning based solutions for the problems which involves,True,0,False,True,u9ZXhIF4MjVkHPiOzmr5
+Vinay Kumar,ECED,Professor,vinay.kumar@thapar.edu,,336,C,"Deep Learning, Image and Video Processing","Deep Learning, Image and Video Processing",True,0,False,True,uJAeqayZg5kZOp1zomBH
+Dipjyoti Das,DEIE,(Research Faculty) Assistant Prof. Cont. I,dipjyoti.das@thapar.edu,,626,L,"Control System, Process Control & Instrumentation, Fractional Control, Load Frequency Control, Time-delayed System","Control System, Process Control & Instrumentation, Fractional Control, Load Frequency Control, Time-delayed System",True,0,False,True,uQUeaP7nEzzZvNB0lEwz
+Dr. Manoj Kumar Sharma,Physics & Material Science,Professor,msharma@thapar.edu,,229,G,Theoretical Nuclear Physics,Theoretical Nuclear Physics,True,0,False,True,uSxwg9p09RFGGj4qnvEp
+Rupali Singh,DEIE,Assistant Professor (Contractual-I),NA,,109,C,NA,NA,True,0,False,True,ubKYqwf6TlZs7ZDbbgR4
+Gagandeep Singh Brar,DEIE,Assistant Professor (Contractual-I),NA,,322,C,NA,NA,True,0,False,True,ujp19Pqn9fb9VekSh3QA
+Dr. Harkiran Kaur,CSED,Assistant Professor (Contractual-II),harkiran.kaur@thapar.edu,,525,L,"Software Engineering, Cultural Computing, Intelligent Databases, Information Retrieval Systems and Machine Learning","Software Engineering, Cultural Computing, Intelligent Databases, Information Retrieval Systems and Machine Learning",True,0,False,True,v54CpnLkRrEnu1vNWIjo
+Dr. Tirthankar Chakraborty,Physics & Material Science,Assistant Professor,tirthankar@thapar.edu,,L-729,,Experimental Condensed Matter Physics,Experimental Condensed Matter Physics,True,0,False,True,vAuMCBTNa2G8p7kFpmHs
+Dr. Neeraj Kumar,CSED,Professor (Head of CSED),neeraj.kumar@thapar.edu,,212,L,Computer Networks and Cryptograph,Computer Networks and Cryptograph,True,0,False,True,vLzKXBJQlWGCH8tuoVzL
+Gurpreet Kaur,ECED,Associate Professor(Contractual-2),NA,,NA,,Optical Communication,Optical Communication,True,0,False,True,vQODo7QidX0DesGm3a3O
+Manoj Badoni,DEIE,Associate Prof.,manoj.badoni@thapar.edu,,320,C,"Power Electronics, Active Power Filters, Renewable Energy Sources","Power Electronics, Active Power Filters, Renewable Energy Sources",True,0,False,True,vTkPTHZc6DJnVdUh8FTS
+Dr. RajKumar Tekchandani,CSED,Assistant Professor-III,rtekchandani@thapar.edu,,504,L,Software Engineering and Data Mining,Software Engineering and Data Mining,True,0,False,True,vtY4IkuDgamH9YAxnaah
+Dr. Sangita Roy,CSED,Assistant Professor-II,sangita.roy@thapar.edu,,514,L,"Network Security, Cryptography, Steganography, IoT, Image Processing","Network Security, Cryptography, Steganography, IoT, Image Processing",True,0,False,True,vxQPHjFsjdWSIu396WBQ
+Shakti Singh,DEIE,Assistant Prof.,shakti.singh@thapar.edu,,204,H,"Renewable Energy systems, Electrical Engineering","Renewable Energy systems, Electrical Engineering",True,0,False,True,w4FN3IvIMRXi8xW8XSDf
+Dr. Paramjeet Singh,Mathematics,Associate Professor,paramjeet.singh@thapar.edu,,254,G,Numerical Partial Differential Equations,Numerical Partial Differential Equations,True,0,False,True,w4hwl84BVG9jbr61ECtk
+Ms. Jaskiran Kaur,Physics & Material Science,Lab Technician,NA,,310,G,NA,NA,True,0,False,True,wAKhcq1OdEPouPvBbDca
+Dr. Amrita Dahiya,CSED,Assistant Professor-I,amrita.dahiya@thapar.edu,,435,L,"Cyber Security, Network Security, Intrusion Detection","Cyber Security, Network Security, Intrusion Detection",True,0,False,True,wKYRJQp0Uz8isE7u85uk
+Dr. Ashish Bajaj,CSED,Assistant Professor (Term),ashish.bajaj@thapar.edu,,608,L,AI & Machine learning,AI & Machine learning,True,0,False,True,wUIs238GYsGT7clHW91Q
+Dr. Apurva Bakshi,Humanities & Social Sciences,Associate Professor,abakshi@thapar.edu,,NA,,"Marketing Management, Intellectual Property Rights, Human Values and Ethics","Marketing Management, Intellectual Property Rights, Human Values and Ethics",True,0,False,True,wW57TgjyEZQrTaXdNlSo
+Gagan Devgan,CSED,PCO,NA,,211,L,NA,NA,True,0,False,True,wkkD0eYTldh64pqZM5XO
+Dr. Amjad Ali,Chemistry & Biochemistry,Professor,amjadali@thapar.edu,,107,G,"Bioinorganic Chemistry, Heterogeneous Catalysis, Biofuels, Diesel fuel additives from","Bioinorganic Chemistry, Heterogeneous Catalysis, Biofuels, Diesel fuel additives from",True,0,False,True,wnJ0gDN5nAJ44zTe2Gpq
+Mr. V. Kothari,Physics & Material Science,Sr. Lab Attendant,NA,,321,G,NA,NA,True,0,False,True,wxsVSvllkrCc6qyIfJd5
+Chandramohan Dhasarathan,ECED,Associate Professor-1,chandramohan@thapar.edu,,631,L,"Pervasive and Ubiquitous Computing, Blockchain Technology, Cyber Security","Pervasive and Ubiquitous Computing, Blockchain Technology, Cyber Security",True,0,False,True,x1RMfhKZBLLNmcs6jtho
+Krishna Kumar Gupta,DEIE,Associate Prof.,krishna.gupta@thapar.edu,,321,C,Power Electronics,Power Electronics,True,0,False,True,x9QEyvnzI9UTgMWAmvkO
+Dr. Rinkle Rani,CSED,Professor,raggarwal@thapar.edu,,544,L,"Big Data Analytics, Machine Learning","Big Data Analytics, Machine Learning",True,0,False,True,x9Sa3be3yEAJF2WcgBFS
+Dr. Ranjana Prakash,Chemistry & Biochemistry,Professor,rprakash@thapar.edu,,106,G,Biotransformations and Biocatalysis,Biotransformations and Biocatalysis,True,0,False,True,x9xdOK1mb0JIc7HtkkOC
+Dr. Satbir Singh,CSED,Assistant Professor (C-II) (Research),satbir.techy@gmail.com,,647,L,"Computer Vision, AI and Information fusion","Computer Vision, AI and Information fusion",True,0,False,True,xBDoDW6xaYIYSoz16iSq
+Mr. Neelam Sadana,Physics & Material Science,Stenographer (Sr. Scale),NA,,223,G,NA,NA,True,0,False,True,xGNiAq8vTRSbh75Oh5El
+Dr. Sharad Saxena,CSED,Associate Professor,sharad.saxena@thapar.edu,,122,L,"Wireless Sensor Networks, IoT, Ad-hoc Networks","Wireless Sensor Networks, IoT, Ad-hoc Networks",True,0,False,True,xNB5pAFYU7AOZtpzfQPM
+Mukesh Dalal,DEIE,Assistant Prof.,mukesh.dalal@thapar.edu,,211,CD,Information Security,Information Security,True,0,False,True,xYa1fXULVokrdsn81AaD
+Sandeep Pnadey,DEIE,Assistant Prof.,sandeep.pandey@thapar.edu,,211,BC,Control systems,Control systems,True,0,False,True,xnGloLJpYyVpkyDsaj8r
+Saurabh Sharma,ECED,Associate Professor-1,saurabh.sharma@thapar.edu,,337,C,"Information Retrieval, Natural Language Processing","Information Retrieval, Natural Language Processing",True,0,False,True,yNL3MtsE1veKH2xmixCV
+Dr. Karamjeet Singh,CSED,Assistant Professor-II,karamjeet.singh@thapar.edu,,538,L,"Medical Image Processing, Machine Learning, IoT","Medical Image Processing, Machine Learning, IoT",True,0,False,True,yTdMxBa96tbrimAreOFe
+Ms. Gursimran Kaur,CSED,Assistant Professor (Contractual-I),gursimran.kaur@thapar.edu,,649,L,Natural Language Processing AI/ML,Natural Language Processing AI/ML,True,0,False,True,yZJuqXbb3wm8jteDUptr
+Anuj Sachan,DEIE,Assistant Prof. Contract II,anujsachan@thapar.edu,,NA,,NA,NA,True,0,False,True,yf7M9RWURk5aJkNpBtr3
+Dr. Mahak Gambhir,CSED,Assistant Professor (Term),mahak.gambhir@thapar.edu,,502,L,NLP,NLP,True,0,False,True,yxjZ4o2oyYwNNwNiddcp
+Dr. Anuj Kumar,Mathematics,Assistant Professor,anuj.kumar@thapar.edu,,258,G,Mathematical Modeling in Epidemiology and Ecology,Mathematical Modeling in Epidemiology and Ecology,True,0,False,True,zDwkzk476KnO8tqOZOUe
+Gaurav Kumar,DEIE,Prog Coodinator,gaurav.kumar@thapar.edu,,NA,,NA,NA,True,0,False,True,zHmRLgEQhsrBtbTkj0yO
+Dr. Ashima Anand,CSED,Assistant Professor-II,ashima.anand@thapar.edu,,540,L,"Data Hiding Methods, Digital Image Processing, Information Security","Data Hiding Methods, Digital Image Processing, Information Security",True,0,False,True,zsYzX0q65XNY8tDzNiMh
+Test Faculty,CSED,Professor,raushanraaj98718@gmail.com,TF-101,L- 502,CSED,Expert AI Professor dedicated to teaching.,Machine Learning; RAG; Langchain,True,5,True,,119a325a-402b-4d5b-bf34-70096c86c2e3

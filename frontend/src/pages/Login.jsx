@@ -1,5 +1,14 @@
 import { useState, useMemo } from "react";
+import { CircleAlert, CircleCheck, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { APP_NAME, DISCLAIMER, LOGO_SRC } from "../brand";
+import { PASSWORD_MIN, isFacultyFormatEmail, isValidFullName } from "../utils/authValidation";
+import { cn } from "@/lib/utils";
+import { FlutedGlass } from "@/components/surfaces";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 // Simple client-side sanitizer to prevent XSS / malicious injection before sending
 function sanitizeInput(str) {
@@ -8,7 +17,7 @@ function sanitizeInput(str) {
 }
 
 function calculatePasswordStrength(pass) {
-  if (!pass) return { score: 0, label: "", color: "" };
+  if (!pass) return { score: 0, label: "", tone: "" };
   let score = 0;
   if (pass.length >= 6) score += 1;
   if (pass.length >= 10) score += 1;
@@ -16,10 +25,10 @@ function calculatePasswordStrength(pass) {
   if (/[0-9]/.test(pass)) score += 1;
   if (/[^A-Za-z0-9]/.test(pass)) score += 1;
 
-  if (score <= 2) return { score: 1, label: "Weak", color: "#ef4444" };
-  if (score <= 3) return { score: 2, label: "Fair", color: "#f59e0b" };
-  if (score <= 4) return { score: 3, label: "Good", color: "#3b82f6" };
-  return { score: 4, label: "Strong", color: "#10b981" };
+  if (score <= 2) return { score: 1, label: "Weak", tone: "bg-danger" };
+  if (score <= 3) return { score: 2, label: "Fair", tone: "bg-warning" };
+  if (score <= 4) return { score: 3, label: "Good", tone: "bg-info" };
+  return { score: 4, label: "Strong", tone: "bg-success" };
 }
 
 function Login() {
@@ -37,7 +46,6 @@ function Login() {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
 
   // Register state
-  const [regRole, setRegRole] = useState("student"); // "student" | "faculty"
   const [regFullName, setRegFullName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
@@ -110,13 +118,8 @@ function Login() {
       return;
     }
 
-    if (!nameClean || nameClean.length < 2) {
-      setError("Please enter your full name (at least 2 characters).");
-      return;
-    }
-
-    if (!/^[a-zA-Z\s.'-]+$/.test(nameClean)) {
-      setError("Name may only contain letters, spaces, dots, and hyphens.");
+    if (!isValidFullName(nameClean)) {
+      setError("Please enter your full name: letters, spaces, apostrophes, dots and hyphens (2-70 characters).");
       return;
     }
 
@@ -125,8 +128,13 @@ function Login() {
       return;
     }
 
-    if (!pass || pass.length < 6) {
-      setError("Password must be at least 6 characters long.");
+    if (isFacultyFormatEmail(emailClean)) {
+      setError("Faculty accounts are created by an admin.");
+      return;
+    }
+
+    if (pass.length < PASSWORD_MIN) {
+      setError(`Password must be at least ${PASSWORD_MIN} characters long.`);
       return;
     }
 
@@ -142,7 +150,7 @@ function Login() {
 
     setLoading(true);
     try {
-      await register(nameClean, emailClean, pass, regRole);
+      await register(nameClean, emailClean, pass);
     } catch (err) {
       setError(err.message || "Account creation failed. Please try again.");
     } finally {
@@ -150,460 +158,249 @@ function Login() {
     }
   };
 
-  return (
-    <div className="auth-page">
-      {/* GLOWING AMBIENT BACKGROUND ORBS */}
-      <div className="auth-backdrop-shapes" aria-hidden="true">
-        <div className="shape shape-1"></div>
-        <div className="shape shape-2"></div>
-        <div className="shape shape-3"></div>
-      </div>
+  const switchTab = (tab) => {
+    setActiveTab(tab);
+    setError("");
+    setSuccessMsg("");
+  };
+  const tooShort = regPassword && regPassword.trim().length < PASSWORD_MIN;
+  const regEmailValid = isThaparEmail(regEmail);
 
-      <div className="auth-card-container">
-        {/* BRAND HEADER */}
-        <header className="auth-header">
-          <div className="auth-brand-logo">
-            <span className="brand-mark">U</span>
-          </div>
-          <h1>UNI CAMPUS</h1>
-          <p className="auth-subtitle">Thapar Institute of Engineering &amp; Technology</p>
-          <div className="auth-badge-wrapper">
-            <span className="badge auth-badge">
-              <span className="badge-pulse-dot"></span>
-              THAPAR CAMPUS PORTAL
+  return (
+    <div className="ui relative isolate min-h-dvh overflow-hidden bg-wine-950 text-cream-50">
+      <FlutedGlass className="[--flute-mask:linear-gradient(180deg,#000_0,#000_18%,transparent_46%)] lg:[--flute-mask:linear-gradient(90deg,#000_0%,#000_28%,transparent_60%)]" />
+
+      <div className="page-container grid min-h-dvh gap-10 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-center lg:gap-16 lg:py-16">
+        {/* Brand column */}
+        <div className="flex flex-col gap-6 lg:gap-8 lg:self-stretch lg:py-4">
+          <div className="flex items-center gap-3 motion-safe:animate-enter">
+            <span className="grid shrink-0 place-items-center rounded-field bg-cream-50 p-1.5 shadow-2">
+              <img src={LOGO_SRC} alt="" className="h-11 w-auto" width="54" height="44" />
+            </span>
+            <span className="font-display text-[22px] leading-tight font-semibold text-cream-50 [font-variation-settings:'opsz'_36]">
+              {APP_NAME}
             </span>
           </div>
-        </header>
 
-        {/* TAB SWITCHER */}
-        <div className="auth-tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "login"}
-            className={`auth-tab ${activeTab === "login" ? "active" : ""}`}
-            onClick={() => {
-              setActiveTab("login");
-              setError("");
-              setSuccessMsg("");
-            }}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "register"}
-            className={`auth-tab ${activeTab === "register" ? "active" : ""}`}
-            onClick={() => {
-              setActiveTab("register");
-              setError("");
-              setSuccessMsg("");
-            }}
-          >
-            Create Account
-          </button>
+          <div className="flex max-w-[34rem] flex-col gap-4 lg:my-auto">
+            <h1 className="font-display text-[40px] leading-[1.05] font-semibold tracking-[-0.02em] text-cream-50 [font-variation-settings:'opsz'_144] motion-safe:animate-enter motion-safe:[animation-delay:60ms] sm:text-h1 lg:text-display">
+              Your day at Thapar, <em className="font-normal text-rose-300">in one place.</em>
+            </h1>
+            <p className="max-w-[30rem] text-lead text-cream-50/85 motion-safe:animate-enter motion-safe:[animation-delay:120ms]">
+              Your timetable and today&apos;s classes, faculty appointments, societies, the campus map and lost &amp; found.
+            </p>
+          </div>
+
+          <p className="hidden max-w-[30rem] text-small text-cream-50/75 lg:block">{DISCLAIMER}</p>
         </div>
 
-        {/* FEEDBACK NOTICES */}
-        {error && (
-          <div className="auth-alert auth-alert-error" role="alert">
-            <svg
-              className="alert-svg-icon"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              width="18"
-              height="18"
-              aria-hidden="true"
-            >
-              <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <span>{error}</span>
-          </div>
-        )}
+        {/* Form card */}
+        <div className="w-full max-w-[480px] rounded-modal bg-cream-50 p-6 text-ink-900 shadow-3 motion-safe:animate-rise motion-safe:[animation-delay:100ms] sm:p-8">
+          <Tabs value={activeTab} onValueChange={switchTab} className="flex flex-col gap-6">
+            <TabsList className="w-full" aria-label="Sign in or create an account">
+              <TabsTrigger value="login">Sign in</TabsTrigger>
+              <TabsTrigger value="register">Create account</TabsTrigger>
+            </TabsList>
 
-        {successMsg && (
-          <div className="auth-alert auth-alert-success" role="alert">
-            <svg
-              className="alert-svg-icon"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              width="18"
-              height="18"
-              aria-hidden="true"
-            >
-              <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zM13.78 8.22a.75.75 0 00-1.06-1.06L9 10.94l-1.72-1.72a.75.75 0 10-1.06 1.06l2.25 2.25a.75.75 0 001.06 0l4.25-4.25z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <span>{successMsg}</span>
-          </div>
-        )}
+            {error && <Notice tone="error">{error}</Notice>}
+            {successMsg && <Notice tone="success">{successMsg}</Notice>}
 
-        {/* SIGN IN FORM */}
-        {activeTab === "login" && (
-          <form className="auth-form" onSubmit={handleLoginSubmit} noValidate>
-            <div className="role-selector-group">
-              <span className="role-selector-label">Select Login Portal</span>
-              <div className="role-selector" role="radiogroup" aria-label="Login account type">
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={loginRole === "student"}
-                  className={`role-option ${loginRole === "student" ? "active" : ""}`}
-                  onClick={() => {
-                    setLoginRole("student");
-                    setError("");
-                  }}
-                >
-                  <span className="role-icon" aria-hidden="true"></span>
-                  <span>Student Login</span>
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={loginRole === "faculty"}
-                  className={`role-option ${loginRole === "faculty" ? "active" : ""}`}
-                  onClick={() => {
-                    setLoginRole("faculty");
-                    setError("");
-                  }}
-                >
-                  <span className="role-icon" aria-hidden="true"></span>
-                  <span>Faculty Login</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="login-email">
-                {loginRole === "faculty" ? "Official Faculty Thapar Email" : "Official Student Thapar Email"}
-              </label>
-              <div className="input-wrapper">
-                {!loginEmail && (
-                  <svg
-                    className="input-svg-icon"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                  >
-                    <path d="M2.5 5.5A2 2 0 014.5 3.5h11a2 2 0 012 2v9a2 2 0 01-2 2h-11a2 2 0 01-2-2v-9z" />
-                    <path d="M3 6l7 5 7-5" />
-                  </svg>
-                )}
-                <input
-                  id="login-email"
-                  type="email"
-                  className={`auth-input ${!loginEmail ? "with-icon" : ""}`}
-                  placeholder=""
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  autoComplete="username"
-                  required
-                />
-              </div>
-              <small className="field-hint">
-                <span className="hint-shield">🛡️</span> Only authorized @thapar.edu emails can sign in
-              </small>
-            </div>
-
-            <div className="form-group">
-              <div className="label-row">
-                <label htmlFor="login-password">Password</label>
-                <button
-                  type="button"
-                  className="toggle-password-btn"
-                  onClick={() => setShowLoginPassword(!showLoginPassword)}
-                  aria-label={showLoginPassword ? "Hide password" : "Show password"}
-                >
-                  {showLoginPassword ? "Hide" : "Show"}
-                </button>
-              </div>
-              <div className="input-wrapper">
-                {!loginPassword && (
-                  <svg
-                    className="input-svg-icon"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                  >
-                    <rect x="4" y="8.5" width="12" height="9" rx="2" />
-                    <path d="M7 8.5V6a3 3 0 116 0v2.5" />
-                  </svg>
-                )}
-                <input
-                  id="login-password"
-                  type={showLoginPassword ? "text" : "password"}
-                  className={`auth-input ${!loginPassword ? "with-icon" : ""}`}
-                  placeholder=""
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  autoComplete="current-password"
-                  required
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="primary-btn auth-submit-btn"
-              disabled={loading}
-            >
-              {loading ? (
-                <span className="btn-loading-flex">
-                  <span className="btn-spinner"></span> Signing in...
-                </span>
-              ) : (
-                `Sign In as ${loginRole === "faculty" ? "Faculty" : "Student"}`
-              )}
-            </button>
-
-            <div className="auth-footer-switch">
-              <span>New student or faculty? </span>
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => {
-                  setActiveTab("register");
-                  setError("");
-                }}
-              >
-                Create Account
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* CREATE ACCOUNT FORM */}
-        {activeTab === "register" && (
-          <form className="auth-form" onSubmit={handleRegisterSubmit} noValidate>
-            <div className="role-selector-group">
-              <span className="role-selector-label">Account Type</span>
-              <div className="role-selector" role="radiogroup" aria-label="Account role">
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={regRole === "student"}
-                  className={`role-option ${regRole === "student" ? "active" : ""}`}
-                  onClick={() => {
-                    setRegRole("student");
-                    setError("");
-                  }}
-                >
-                  <span className="role-icon" aria-hidden="true"></span>
-                  <span>Student</span>
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={regRole === "faculty"}
-                  className={`role-option ${regRole === "faculty" ? "active" : ""}`}
-                  onClick={() => {
-                    setRegRole("faculty");
-                    setError("");
-                  }}
-                >
-                  <span className="role-icon" aria-hidden="true"></span>
-                  <span>Faculty</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="reg-fullname">Full Name</label>
-              <div className="input-wrapper">
-                {!regFullName && (
-                  <svg
-                    className="input-svg-icon"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                  >
-                    <path d="M10 10a4 4 0 100-8 4 4 0 000 8z" />
-                    <path d="M3 18v-1a6 6 0 0112 0v1" />
-                  </svg>
-                )}
-                <input
-                  id="reg-fullname"
-                  type="text"
-                  className={`auth-input ${!regFullName ? "with-icon" : ""}`}
-                  placeholder=""
-                  value={regFullName}
-                  onChange={(e) => setRegFullName(e.target.value)}
-                  maxLength={70}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="reg-email">Official Thapar Email</label>
-              <div className="input-wrapper">
-                {!regEmail && (
-                  <svg
-                    className="input-svg-icon"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                  >
-                    <path d="M2.5 5.5A2 2 0 014.5 3.5h11a2 2 0 012 2v9a2 2 0 01-2 2h-11a2 2 0 01-2-2v-9z" />
-                    <path d="M3 6l7 5 7-5" />
-                  </svg>
-                )}
-                <input
-                  id="reg-email"
-                  type="email"
-                  className={`auth-input ${!regEmail ? "with-icon" : ""}`}
-                  placeholder=""
-                  value={regEmail}
-                  onChange={(e) => setRegEmail(e.target.value)}
-                  autoComplete="email"
-                  required
-                />
-                {regEmail && (
-                  <span
-                    className={`domain-indicator ${
-                      isThaparEmail(regEmail) ? "valid" : "invalid"
-                    }`}
-                  >
-                    {isThaparEmail(regEmail) ? " @thapar.edu" : "Needs @thapar.edu"}
-                  </span>
-                )}
-              </div>
-              <small className="field-hint">
-                Strictly enforced: only valid @thapar.edu addresses are accepted.
-              </small>
-            </div>
-
-            <div className="form-group">
-              <div className="label-row">
-                <label htmlFor="reg-password">Password</label>
-                <button
-                  type="button"
-                  className="toggle-password-btn"
-                  onClick={() => setShowRegPassword(!showRegPassword)}
-                  aria-label={showRegPassword ? "Hide password" : "Show password"}
-                >
-                  {showRegPassword ? "Hide" : "Show"}
-                </button>
-              </div>
-              <div className="input-wrapper">
-                {!regPassword && (
-                  <svg
-                    className="input-svg-icon"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                  >
-                    <rect x="4" y="8.5" width="12" height="9" rx="2" />
-                    <path d="M7 8.5V6a3 3 0 116 0v2.5" />
-                  </svg>
-                )}
-                <input
-                  id="reg-password"
-                  type={showRegPassword ? "text" : "password"}
-                  className={`auth-input ${!regPassword ? "with-icon" : ""}`}
-                  placeholder=""
-                  value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
-                  autoComplete="new-password"
-                  maxLength={128}
-                  required
-                />
-              </div>
-
-              {/* LIVE PASSWORD STRENGTH METER */}
-              {regPassword && (
-                <div className="password-meter-container">
-                  <div className="password-meter-bar">
-                    <div
-                      className="password-meter-fill"
-                      style={{
-                        width: `${(passwordStrength.score / 4) * 100}%`,
-                        backgroundColor: passwordStrength.color,
-                      }}
-                    ></div>
+            <TabsContent value="login" tabIndex={-1}>
+              <form className="flex flex-col gap-5" onSubmit={handleLoginSubmit} noValidate>
+                <fieldset>
+                  <legend className="mb-2 text-small font-medium text-ink-900">Sign in as</legend>
+                  <div className="grid grid-cols-2 gap-1 rounded-pill bg-blush-100 p-1">
+                    {["student", "faculty"].map((role) => (
+                      <label
+                        key={role}
+                        className={cn(
+                          "relative flex min-h-11 items-center justify-center rounded-pill text-small font-semibold transition-colors",
+                          "has-[:focus-visible]:shadow-[0_0_0_2px_var(--color-cream-50),0_0_0_4px_var(--color-burgundy-700)]",
+                          loginRole === role ? "bg-white text-wine-900 shadow-1" : "text-ink-600 hover:text-wine-900"
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="login-role"
+                          value={role}
+                          checked={loginRole === role}
+                          onChange={() => {
+                            setLoginRole(role);
+                            setError("");
+                          }}
+                          className="sr-only"
+                        />
+                        {role === "student" ? "Student" : "Faculty"}
+                      </label>
+                    ))}
                   </div>
-                  <span
-                    className="password-meter-label"
-                    style={{ color: passwordStrength.color }}
-                  >
-                    Strength: {passwordStrength.label}
-                  </span>
+                </fieldset>
+
+                <Field id="login-email" label={loginRole === "faculty" ? "Faculty email" : "Student email"} hint="Only @thapar.edu accounts can sign in.">
+                  <Input
+                    type="email"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    autoComplete="username"
+                    placeholder="name@thapar.edu"
+                    maxLength={100}
+                    required
+                  />
+                </Field>
+
+                <Field id="login-password" label="Password">
+                  <PasswordInput
+                    shown={showLoginPassword}
+                    onToggle={() => setShowLoginPassword(!showLoginPassword)}
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    autoComplete="current-password"
+                    required
+                  />
+                </Field>
+
+                <Button type="submit" size="lg" className="mt-1 w-full" loading={loading}>
+                  {loading ? "Signing in…" : `Sign in as ${loginRole}`}
+                </Button>
+
+                <p className="text-center text-small text-ink-600">
+                  New student?{" "}
+                  <Button type="button" variant="link" className="text-small" onClick={() => switchTab("register")}>
+                    Create an account
+                  </Button>
+                </p>
+              </form>
+            </TabsContent>
+
+            <TabsContent value="register" tabIndex={-1}>
+              <form className="flex flex-col gap-5" onSubmit={handleRegisterSubmit} noValidate>
+                <Field id="reg-fullname" label="Full name">
+                  <Input value={regFullName} onChange={(e) => setRegFullName(e.target.value)} autoComplete="name" maxLength={70} required />
+                </Field>
+
+                <Field
+                  id="reg-email"
+                  label="Thapar email"
+                  hint="Only @thapar.edu addresses are accepted. Faculty accounts are created by an admin."
+                  labelAside={
+                    regEmail && (
+                      <span className={cn("inline-flex items-center gap-1 text-caption font-semibold", regEmailValid ? "text-success" : "text-danger")}>
+                        {regEmailValid ? <CircleCheck aria-hidden="true" className="size-3.5" /> : <CircleAlert aria-hidden="true" className="size-3.5" />}
+                        {regEmailValid ? "@thapar.edu" : "Needs @thapar.edu"}
+                      </span>
+                    )
+                  }
+                >
+                  <Input
+                    type="email"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    autoComplete="email"
+                    placeholder="name@thapar.edu"
+                    maxLength={100}
+                    required
+                  />
+                </Field>
+
+                <div className="flex flex-col gap-2">
+                  <Field id="reg-password" label="Password">
+                    <PasswordInput
+                      shown={showRegPassword}
+                      onToggle={() => setShowRegPassword(!showRegPassword)}
+                      value={regPassword}
+                      onChange={(e) => setRegPassword(e.target.value)}
+                      autoComplete="new-password"
+                      maxLength={128}
+                      aria-describedby="reg-password-min"
+                      required
+                    />
+                  </Field>
+                  {/* Shown while typing, not only after submit */}
+                  <p id="reg-password-min" className={cn("flex items-center gap-1.5 text-small", tooShort ? "font-medium text-danger" : "text-ink-600")}>
+                    {tooShort && <CircleAlert aria-hidden="true" className="size-4 shrink-0" />}
+                    {tooShort
+                      ? `Too short: at least ${PASSWORD_MIN} characters (${PASSWORD_MIN - regPassword.trim().length} more)`
+                      : `At least ${PASSWORD_MIN} characters.`}
+                  </p>
+                  {regPassword && (
+                    <div className="flex items-center gap-3">
+                      <div className="grid flex-1 grid-cols-4 gap-1" aria-hidden="true">
+                        {[1, 2, 3, 4].map((step) => (
+                          <span
+                            key={step}
+                            className={cn("h-1.5 rounded-pill transition-colors", step <= passwordStrength.score ? passwordStrength.tone : "bg-blush-200")}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-small font-medium text-ink-900">Strength: {passwordStrength.label}</span>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            <div className="form-group">
-              <label htmlFor="reg-confirm-password">Confirm Password</label>
-              <div className="input-wrapper">
-                {!regConfirmPassword && (
-                  <svg
-                    className="input-svg-icon"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                  >
-                    <rect x="4" y="8.5" width="12" height="9" rx="2" />
-                    <path d="M7 8.5V6a3 3 0 116 0v2.5" />
-                  </svg>
-                )}
-                <input
-                  id="reg-confirm-password"
-                  type={showRegPassword ? "text" : "password"}
-                  className={`auth-input ${!regConfirmPassword ? "with-icon" : ""}`}
-                  placeholder=""
-                  value={regConfirmPassword}
-                  onChange={(e) => setRegConfirmPassword(e.target.value)}
-                  autoComplete="new-password"
-                  maxLength={128}
-                  required
-                />
-              </div>
-            </div>
+                <Field id="reg-confirm-password" label="Confirm password">
+                  <Input
+                    type={showRegPassword ? "text" : "password"}
+                    value={regConfirmPassword}
+                    onChange={(e) => setRegConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                    maxLength={128}
+                    required
+                  />
+                </Field>
 
-            <button
-              type="submit"
-              className="primary-btn auth-submit-btn"
-              disabled={loading}
-            >
-              {loading ? (
-                <span className="btn-loading-flex">
-                  <span className="btn-spinner"></span> Creating account...
-                </span>
-              ) : (
-                "Create Account & Enter System"
-              )}
-            </button>
+                <Button type="submit" size="lg" className="mt-1 w-full" loading={loading}>
+                  {loading ? "Creating account…" : "Create account"}
+                </Button>
 
-            <div className="auth-footer-switch">
-              <span>Already registered with Thapar? </span>
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => {
-                  setActiveTab("login");
-                  setError("");
-                }}
-              >
-                Sign In
-              </button>
-            </div>
-          </form>
-        )}
+                <p className="text-center text-small text-ink-600">
+                  Already registered?{" "}
+                  <Button type="button" variant="link" className="text-small" onClick={() => switchTab("login")}>
+                    Sign in
+                  </Button>
+                </p>
+              </form>
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        <p className="text-small text-cream-50/75 lg:hidden">{DISCLAIMER}</p>
       </div>
+    </div>
+  );
+}
+
+/** Form-level message: icon, text and tint, announced to screen readers. */
+function Notice({ tone, children }) {
+  const error = tone === "error";
+  const Icon = error ? CircleAlert : CircleCheck;
+  return (
+    <div
+      role="alert"
+      className={cn(
+        "flex items-start gap-2.5 rounded-field border px-4 py-3 text-small font-medium text-ink-900",
+        error ? "border-danger/35 bg-danger/8" : "border-success/35 bg-success/8"
+      )}
+    >
+      <Icon aria-hidden="true" className={cn("mt-px size-[18px] shrink-0", error ? "text-danger" : "text-success")} />
+      <span>{children}</span>
+    </div>
+  );
+}
+
+/** Password input with a show/hide toggle inside it. */
+function PasswordInput({ shown, onToggle, ...props }) {
+  return (
+    <div className="relative">
+      <Input {...props} type={shown ? "text" : "password"} className="pr-14" />
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={shown ? "Hide password" : "Show password"}
+        aria-pressed={shown}
+        className="focus-ring absolute top-1/2 right-0.5 grid size-11 -translate-y-1/2 place-items-center rounded-pill text-ink-600 hover:text-wine-900"
+      >
+        {shown ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
+      </button>
     </div>
   );
 }

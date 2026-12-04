@@ -1,0 +1,6 @@
+before login     performance=73 accessibility=96 best-practices=100 seo=83 FCP 4.2 s LCP 4.7 s TBT 0 ms CLS 0
+before home      performance=71 accessibility=93 best-practices=100 seo=83 FCP 4.2 s LCP 5.0 s TBT 0 ms CLS 0.065
+before timetable performance=79 accessibility=96 best-practices=100 seo=83 FCP 3.3 s LCP 4.2 s TBT 0 ms CLS 0
+after login     performance=70 accessibility=100 best-practices=100 seo=92 FCP 4.4 s LCP 5.3 s TBT 40 ms CLS 0.009
+after home      performance=66 accessibility=100 best-practices=100 seo=92 FCP 4.4 s LCP 6.0 s TBT 130 ms CLS 0.016
+after timetable performance=68 accessibility=96 best-practices=100 seo=92 FCP 4.4 s LCP 5.8 s TBT 70 ms CLS 0.002

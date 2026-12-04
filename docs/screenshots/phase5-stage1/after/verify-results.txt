@@ -1,0 +1,93 @@
+PASS  [375] login: no horizontal overflow                                   
+PASS  [375] login: axe clean                                                
+PASS  [375] login: no console errors                                        
+PASS  [375] register: axe clean                                             
+PASS  [375] register with errors: axe clean                                 
+PASS  [375] home: no horizontal overflow                                    
+PASS  [375] home: axe clean                                                 
+PASS  [375] home: no console errors                                         
+PASS  [375] home-faculty: no horizontal overflow                            
+PASS  [375] home-faculty: axe clean                                         
+PASS  [375] home-faculty: no console errors                                 
+PASS  [375] dev-components: no horizontal overflow                          
+PASS  [375] dev-components: axe clean                                       
+PASS  [375] dev-components: no console errors                               
+PASS  [768] login: no horizontal overflow                                   
+PASS  [768] login: no console errors                                        
+PASS  [768] home: no horizontal overflow                                    
+PASS  [768] home: no console errors                                         
+PASS  [768] home-faculty: no horizontal overflow                            
+PASS  [768] home-faculty: no console errors                                 
+PASS  [768] dev-components: no horizontal overflow                          
+PASS  [768] dev-components: no console errors                               
+PASS  [1280] login: no horizontal overflow                                  
+PASS  [1280] login: axe clean                                               
+PASS  [1280] login: no console errors                                       
+PASS  [1280] register: axe clean                                            
+PASS  [1280] register with errors: axe clean                                
+PASS  [1280] home: no horizontal overflow                                   
+PASS  [1280] home: axe clean                                                
+PASS  [1280] home: no console errors                                        
+PASS  [1280] home-faculty: no horizontal overflow                           
+PASS  [1280] home-faculty: axe clean                                        
+PASS  [1280] home-faculty: no console errors                                
+PASS  [1280] dev-components: no horizontal overflow                         
+PASS  [1280] dev-components: axe clean                                      
+PASS  [1280] dev-components: no console errors                              
+PASS  auth keyboard: first Tab lands on the active tab                      
+PASS  auth keyboard: ArrowRight switches to Create account                  
+PASS  auth keyboard: Tab reaches the role radio with a visible ring         
+PASS  auth keyboard: role option shows the focus ring                       
+PASS  auth keyboard: ArrowRight picks Faculty                               
+PASS  auth keyboard: order email, password, show, submit, create link       
+PASS  auth keyboard: Enter submits and the error is announced               
+PASS  [1280] login with error: axe clean                                    
+PASS  navbar keyboard: first Tab shows the skip link                        
+PASS  navbar keyboard: skip link moves focus to main                        
+PASS  navbar keyboard: order skip, brand, Academics, Campus, bell, account  
+PASS  navbar keyboard: Enter opens Academics, focus on first item           
+PASS  navbar keyboard: ArrowDown moves to Academic Calendar                 
+PASS  navbar keyboard: Escape closes and returns focus to the trigger       
+PASS  navbar keyboard: Enter on Timetable navigates                         
+PASS  user menu (student): My appointments, Profile, Sign out               
+PASS  bell: opens from the keyboard with focus inside                       
+PASS  [1280] notifications menu open: axe clean                             
+PASS  navbar: no console errors                                             
+PASS  user menu (faculty): Requests, Availability, Profile, Sign out        
+PASS  faculty: Availability opens Requests at the availability section      
+PASS  user menu (admin): My appointments, Profile, Admin, Sign out          
+PASS  mobile: Enter opens the full-height sheet                             
+PASS  mobile: focus moves into the sheet                                    
+PASS  mobile: Tab stays inside the sheet                                    
+PASS  mobile: sheet has the same groups                                     
+PASS  [375] mobile sheet open: axe clean                                    
+PASS  mobile: Escape closes and focus returns to the menu button            
+PASS  mobile: a link navigates and closes the sheet                         
+PASS  [375] long name: header stays 72px (+1px border), no overflow         
+PASS  [375] long name: account trigger stays compact                        
+PASS  [768] long name: header stays 72px (+1px border), no overflow         
+PASS  [768] long name: account trigger stays compact                        
+PASS  [1280] long name: header stays 72px (+1px border), no overflow        
+PASS  [1280] long name: account trigger stays compact                       
+PASS  dialog: focus moves inside                                            
+PASS  dialog: focus is trapped                                              
+PASS  [1280] dialog open: axe clean                                         
+PASS  dialog: Escape closes and focus returns to the trigger                
+PASS  toast: shows and is in a live region                                  
+PASS  combobox: arrows + Enter pick an option                               
+PASS  reduced motion: hero entrance is off                                  
+PASS  reduced transparency: grain becomes a solid fill                      
+PASS  [375] legacy timetable: renders, no overflow, no errors               
+PASS  [1280] legacy timetable: renders, no overflow, no errors              
+PASS  [375] legacy faculty: renders, no overflow, no errors                 
+PASS  [1280] legacy faculty: renders, no overflow, no errors                
+PASS  [375] legacy lost-found: renders, no overflow, no errors              
+PASS  [1280] legacy lost-found: renders, no overflow, no errors             
+PASS  [375] legacy requests: renders, no overflow, no errors                
+PASS  [1280] legacy requests: renders, no overflow, no errors               
+PASS  [375] legacy admin: renders, no overflow, no errors                   
+PASS  [1280] legacy admin: renders, no overflow, no errors                  
+PASS  [375] legacy set-password: renders, no overflow, no errors            
+PASS  [1280] legacy set-password: renders, no overflow, no errors           
+
+91/91 passed

@@ -1,75 +1,26 @@
-import { Link } from "react-router-dom";
+import { APP_NAME, DISCLAIMER, LOGO_SRC } from "../brand";
+import { Stipple } from "@/components/surfaces";
 
 function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="container footer-grid">
-
-        {/* BRAND */}
-        <div className="footer-brand">
-          <Link to="/" className="footer-logo">
-            <span className="footer-logo-mark">U</span>
-
-            <span>
-              <strong>UNI CAMPUS</strong>
-              <small>Your Digital Campus Companion</small>
-            </span>
-          </Link>
-
-          <p>
-            A unified digital platform designed to make
-            campus life simpler, smarter and more connected.
-          </p>
-        </div>
-
-
-        {/* CAMPUS */}
-        <div className="footer-column">
-          <h3>Campus</h3>
-
-          <Link to="/campus-map">Campus Map</Link>
-          <Link to="/campus-info">Campus Info</Link>
-          <Link to="/professors">Professors</Link>
-          <Link to="/calendar">Academic Calendar</Link>
-        </div>
-
-
-        {/* COMMUNITY */}
-        <div className="footer-column">
-          <h3>Community</h3>
-
-          <Link to="/societies">Societies</Link>
-          <Link to="/lost-found">Lost &amp; Found</Link>
-        </div>
-
-
-        {/* PROJECT */}
-        <div className="footer-column">
-          <h3>UNI CAMPUS</h3>
-
-          <p>
-            Your digital companion for everyday
-            university life.
-          </p>
-
-          <span className="footer-status">
-            ● Campus Portal
+    <footer className="ui relative isolate overflow-hidden bg-wine-950 text-cream-50 print:hidden">
+      <Stipple className="-z-10 opacity-70 [--stipple-x:100%] [--stipple-y:100%]" />
+      <div className="page-container flex flex-col gap-8 py-12 md:flex-row md:items-end md:justify-between md:py-14">
+        <div className="flex items-center gap-4">
+          <span className="grid shrink-0 place-items-center rounded-field bg-cream-50 p-2 shadow-1">
+            <img src={LOGO_SRC} alt="" className="h-12 w-auto" width="59" height="48" />
           </span>
+          <div>
+            <p className="font-display text-h3 font-semibold text-cream-50">{APP_NAME}</p>
+            <p className="text-small text-champagne-200">Patiala, Punjab, India</p>
+          </div>
         </div>
-
-      </div>
-
-
-      <div className="container footer-bottom">
-
-        <span>
-          © {new Date().getFullYear()} UNI CAMPUS
-        </span>
-
-        <span>
-          Built for the campus community
-        </span>
-
+        <div className="max-w-md text-small text-cream-50/80 md:text-right">
+          <p>{DISCLAIMER}</p>
+          <p className="mt-1 tabular-nums">
+            © {new Date().getFullYear()} {APP_NAME}
+          </p>
+        </div>
       </div>
     </footer>
   );

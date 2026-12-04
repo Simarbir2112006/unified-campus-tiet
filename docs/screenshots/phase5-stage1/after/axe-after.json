@@ -1,0 +1,72 @@
+{
+ "login-375": [],
+ "register-375": [],
+ "register-errors-375": [],
+ "home-375": [],
+ "home-faculty-375": [],
+ "dev-components-375": [],
+ "login-1280": [],
+ "register-1280": [],
+ "register-errors-1280": [],
+ "home-1280": [],
+ "home-faculty-1280": [],
+ "dev-components-1280": [],
+ "login-error-1280": [],
+ "notifications-open-1280": [],
+ "mobile-sheet-375": [],
+ "dialog-open-1280": [],
+ "legacy-timetable-1280": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "nodes": [
+    ".tt-grid-cell:nth-child(20) > .tt-card-lecture.tt-card > .tt-badge-lecture.tt-badge",
+    ".tt-grid-cell:nth-child(20) > .tt-card-lecture.tt-card > .tt-time",
+    ".tt-grid-cell:nth-child(21) > .tt-card-lecture.tt-card > .tt-badge-lecture.tt-badge",
+    ".tt-grid-cell:nth-child(21) > .tt-card-lecture.tt-card > .tt-time"
+   ]
+  }
+ ],
+ "legacy-faculty-1280": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "nodes": [
+    ".professor-results > span",
+    "a[href=\"/faculty/346\"] > .professor-top > .professor-title > span",
+    "a[href=\"/faculty/346\"] > .professor-details > .professor-detail:nth-child(1) > div > small",
+    "a[href=\"/faculty/346\"] > .professor-details > .professor-detail:nth-child(2) > div > small"
+   ]
+  },
+  {
+   "id": "select-name",
+   "impact": "critical",
+   "nodes": [
+    "select"
+   ]
+  }
+ ],
+ "legacy-lost-found-1280": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "nodes": [
+    "a[href=\"/lost-found/10\"] > .lf-card-body > .lf-card-meta > span:nth-child(1)",
+    "a[href=\"/lost-found/10\"] > .lf-card-body > .lf-card-meta > span:nth-child(2)",
+    "a[href$=\"lost-found/9\"] > .lf-card-body > .lf-card-meta > span:nth-child(1)",
+    "a[href$=\"lost-found/9\"] > .lf-card-body > .lf-card-meta > span:nth-child(2)"
+   ]
+  }
+ ],
+ "legacy-requests-1280": [
+  {
+   "id": "color-contrast",
+   "impact": "serious",
+   "nodes": [
+    ".lf-status-pending"
+   ]
+  }
+ ],
+ "legacy-admin-1280": [],
+ "legacy-set-password-1280": []
+}

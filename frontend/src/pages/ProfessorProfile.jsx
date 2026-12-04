@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchProfessor } from "../api/professors";
+import { fetchAllLocations } from "../api/campus";
+import { findLocation } from "../utils/rooms";
+import BookingWidget from "../components/BookingWidget";
+import { CreateFacultyAccount } from "../components/FacultyAccountForms";
+import { useAuth } from "../context/AuthContext";
 
 const LINK_LABELS = {
   google_scholar_url: "Google Scholar",
@@ -20,11 +25,18 @@ function initialsFor(name) {
 
 function ProfessorProfile() {
   const { id } = useParams();
+  const { user, token } = useAuth();
+  const [creatingAccount, setCreatingAccount] = useState(false);
 
   const [professor, setProfessor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState(null);
+  const [locations, setLocations] = useState([]);
+
+  useEffect(() => {
+    fetchAllLocations().then(setLocations).catch(() => {}); // links are a bonus; the profile works without them
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -89,7 +101,7 @@ function ProfessorProfile() {
                 : error}
             </p>
 
-            <Link to="/professors" className="btn primary">
+            <Link to="/faculty" className="btn primary">
               ← Back to Professors
             </Link>
           </div>
@@ -106,6 +118,8 @@ function ProfessorProfile() {
       .filter((link) => link && link.url)
       .map((link) => ({ label: link.label || "Link", url: link.url })),
   ];
+
+  const cabinLocation = findLocation(locations, professor.cabin);
 
   return (
     <main>
@@ -127,7 +141,7 @@ function ProfessorProfile() {
       <section className="section professors-section">
         <div className="container">
 
-          <Link to="/professors" className="profile-back-link">
+          <Link to="/faculty" className="profile-back-link">
             ← Back to all professors
           </Link>
 
@@ -152,16 +166,18 @@ function ProfessorProfile() {
 
             <div className="professor-details">
 
-              <div className="professor-detail">
-                <span className="detail-icon">✉</span>
+              {professor.official_email && (
+                <div className="professor-detail">
+                  <span className="detail-icon">✉</span>
 
-                <div>
-                  <small>Official Email</small>
-                  <a href={`mailto:${professor.official_email}`}>
-                    {professor.official_email}
-                  </a>
+                  <div>
+                    <small>Official Email</small>
+                    <a href={`mailto:${professor.official_email}`}>
+                      {professor.official_email}
+                    </a>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {professor.phone && (
                 <div className="professor-detail">
@@ -181,7 +197,11 @@ function ProfessorProfile() {
                   <div>
                     <small>Cabin / Office</small>
                     <strong>{professor.cabin}</strong>
-                    <small>Interactive campus map integration is coming soon.</small>
+                    {cabinLocation && (
+                      <Link to={`/map?code=${cabinLocation.code}`}>
+                        View on campus map →
+                      </Link>
+                    )}
                   </div>
                 </div>
               )}
@@ -214,6 +234,32 @@ function ProfessorProfile() {
                 ))}
               </div>
             )}
+
+            {/* Stays open after creation so the one-time link can be copied. */}
+            {user?.role === "admin" && (!professor.linked_user_id || creatingAccount) && (
+              <div className="profile-links">
+                {creatingAccount ? (
+                  <CreateFacultyAccount
+                    token={token}
+                    professor={professor}
+                    onCreated={(created) => setProfessor({ ...professor, linked_user_id: created.user_id })}
+                    onCancel={() => setCreatingAccount(false)}
+                  />
+                ) : (
+                  <button type="button" className="btn secondary" onClick={() => setCreatingAccount(true)}>
+                    Create faculty account
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="profile-links">
+              <BookingWidget
+                professorId={professor.id}
+                professorEmail={professor.official_email}
+                professorCabin={professor.cabin}
+              />
+            </div>
 
           </div>
 

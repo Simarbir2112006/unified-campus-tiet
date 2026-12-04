@@ -1,6 +1,9 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { login as apiLogin, register as apiRegister, getCurrentUser } from "../api/auth";
-import { DEVELOPER_CREDENTIALS } from "./authConstants";
+import { login as apiLogin, register as apiRegister, refreshSession, setPasswordWithLink } from "../api/auth";
+
+// Tokens live 24h; refreshing well inside that keeps an open tab signed in
+// (the backend caps the whole session at 7 days from sign-in).
+const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext(null);
@@ -17,50 +20,11 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem("ucms_token") || null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Validate session on load
-  useEffect(() => {
-    async function verifySession() {
-      const savedToken = localStorage.getItem("ucms_token");
-      if (!savedToken) {
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const currentUser = await getCurrentUser(savedToken);
-        setUser(currentUser);
-        setToken(savedToken);
-        localStorage.setItem("ucms_user", JSON.stringify(currentUser));
-      } catch {
-        // Token expired or invalid
-        localStorage.removeItem("ucms_token");
-        localStorage.removeItem("ucms_user");
-        setUser(null);
-        setToken(null);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    verifySession();
-  }, []);
-
-  const login = useCallback(async (email, password, role) => {
-    const res = await apiLogin({ email, password, role });
+  const persistSession = useCallback((res) => {
     setToken(res.access_token);
     setUser(res.user);
     localStorage.setItem("ucms_token", res.access_token);
     localStorage.setItem("ucms_user", JSON.stringify(res.user));
-    return res.user;
-  }, []);
-
-  const register = useCallback(async (fullName, email, password, role = "student") => {
-    const res = await apiRegister({ full_name: fullName, email, password, role });
-    setToken(res.access_token);
-    setUser(res.user);
-    localStorage.setItem("ucms_token", res.access_token);
-    localStorage.setItem("ucms_user", JSON.stringify(res.user));
-    return res.user;
   }, []);
 
   const logout = useCallback(() => {
@@ -70,9 +34,58 @@ export function AuthProvider({ children }) {
     setToken(null);
   }, []);
 
-  const loginAsDeveloper = useCallback(async () => {
-    return login(DEVELOPER_CREDENTIALS.email, DEVELOPER_CREDENTIALS.password);
-  }, [login]);
+  // Validate (and renew) the saved session on load
+  useEffect(() => {
+    async function verifySession() {
+      const savedToken = localStorage.getItem("ucms_token");
+      if (!savedToken) {
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const res = await refreshSession(savedToken);
+        if (res) persistSession(res);
+        else logout();
+      } catch {
+        // Backend unreachable or errored: same as before, start signed out
+        logout();
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    verifySession();
+  }, [persistSession, logout]);
+
+  // Keep an open tab's token fresh; sign out only when the server says the session is over.
+  useEffect(() => {
+    if (!token) return undefined;
+    const id = setInterval(() => {
+      refreshSession(token)
+        .then((res) => (res ? persistSession(res) : logout()))
+        .catch(() => {});
+    }, REFRESH_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [token, persistSession, logout]);
+
+  const login = useCallback(async (email, password, role) => {
+    const res = await apiLogin({ email, password, role });
+    persistSession(res);
+    return res.user;
+  }, [persistSession]);
+
+  const register = useCallback(async (fullName, email, password, role = "student") => {
+    const res = await apiRegister({ full_name: fullName, email, password, role });
+    persistSession(res);
+    return res.user;
+  }, [persistSession]);
+
+  const setPassword = useCallback(async (linkToken, password) => {
+    const res = await setPasswordWithLink({ token: linkToken, password });
+    persistSession(res);
+    return res.user;
+  }, [persistSession]);
 
   const value = {
     user,
@@ -81,9 +94,8 @@ export function AuthProvider({ children }) {
     isLoading,
     login,
     register,
+    setPassword,
     logout,
-    loginAsDeveloper,
-    developerCredentials: DEVELOPER_CREDENTIALS,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

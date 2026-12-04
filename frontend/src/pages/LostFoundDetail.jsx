@@ -12,7 +12,7 @@ function LostFoundDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const isDeveloper = Boolean(user?.is_developer);
+  const isAdmin = user?.role === "admin";
 
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -175,31 +175,33 @@ function LostFoundDetail() {
               </a>
             </div>
 
-            {isDeveloper && (
+            {isAdmin && (
               <div className="dev-detail-actions">
-                <span className="dev-badge">🧪 Developer Controls</span>
+                <span className="dev-badge">🧪 Admin Controls</span>
                 <div className="dev-case-actions">
-                  {report.status === "OPEN" && (
-                    <button
-                      type="button"
-                      className="btn secondary"
+                  <div className="form-group">
+                    <label htmlFor="lf-status-select">Status</label>
+                    <select
+                      id="lf-status-select"
+                      value={report.status}
                       disabled={actionBusy}
-                      onClick={async () => {
+                      onChange={async (e) => {
                         setActionBusy(true);
                         setActionError(null);
                         try {
-                          const updated = await updateReportStatus(report.id, "RESOLVED");
-                          setReport(updated);
+                          setReport(await updateReportStatus(report.id, e.target.value));
                         } catch (err) {
-                          setActionError(err.message || "Could not resolve report.");
+                          setActionError(err.message || "Could not update the status.");
                         } finally {
                           setActionBusy(false);
                         }
                       }}
                     >
-                      Mark as Resolved
-                    </button>
-                  )}
+                      <option value="OPEN">Open</option>
+                      <option value="CLAIMED">Claimed (owner found, handover pending)</option>
+                      <option value="RESOLVED">Resolved</option>
+                    </select>
+                  </div>
 
                   <button
                     type="button"
@@ -231,7 +233,7 @@ function LostFoundDetail() {
               </div>
             )}
 
-            {!isDeveloper && report.status === "OPEN" && (
+            {!isAdmin && report.status === "OPEN" && (
               <p className="lf-resolve-note">
                 Cases are reviewed and closed by the system administrator once
                 matched and claimed.

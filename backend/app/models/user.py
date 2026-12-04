@@ -11,5 +11,7 @@ class User(SQLModel, table=True):
     hashed_password: str
     full_name: str
     role: str = Field(default="student")
-    is_developer: bool = Field(default=False)
+    # Derived at signup from a student-format email (e.g. ssandhu_be23 -> "be", 2023).
+    program_code: str | None = None
+    admission_year: int | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
