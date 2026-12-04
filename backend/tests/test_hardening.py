@@ -29,13 +29,9 @@ def test_refresh_requires_a_valid_token(client):
     assert client.post("/auth/refresh", headers={"Authorization": "Bearer nope"}).status_code == 401
 
 
-def test_production_refuses_default_or_short_secret():
-    with pytest.raises(ValueError):
-        Settings(environment="production")
-    with pytest.raises(ValueError):
-        Settings(environment="production", secret_key="short")
-    assert Settings(environment="production", secret_key="x" * 32).secret_key == "x" * 32
-    assert Settings(environment="development").secret_key  # dev default still allowed
+def test_development_keeps_default_secret():
+    # Production secret/URL/S3 rules are covered in test_production_readiness.py.
+    assert Settings(environment="development").secret_key
 
 
 def test_report_creation_is_rate_limited_per_user(client, student_headers):

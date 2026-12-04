@@ -28,6 +28,12 @@ def reset_auth_rate_limiter():
     yield
 
 
+def _delete_user(email: str) -> None:
+    with Session(engine) as session:
+        session.exec(delete(User).where(User.email == email))
+        session.commit()
+
+
 @pytest.fixture()
 def client():
     with TestClient(app) as test_client:
@@ -40,6 +46,7 @@ def admin_headers(client):
     its auth header. Cleaned up afterward - never touches the real seeded
     admin account.
     """
+    _delete_user(ADMIN_FIXTURE_EMAIL)  # a row left by an aborted run must not decide the role
     with Session(engine) as session:
         session.add(
             User(
@@ -68,6 +75,7 @@ def admin_headers(client):
 def student_headers(client):
     """Registers and logs in a plain (non-admin) student, returning its auth
     header. Used for endpoints that only require login."""
+    _delete_user(STUDENT_FIXTURE_EMAIL)  # a stale row (old role/password) would make role checks flaky
     client.post(
         "/auth/register",
         json={

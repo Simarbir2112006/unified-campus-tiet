@@ -10,6 +10,7 @@ import re
 PUBLIC_ROUTES = {
     ("GET", "/"),
     ("GET", "/health"),
+    ("GET", "/uploads/{filename}"),  # images are public by design
     ("POST", "/auth/register"),
     ("POST", "/auth/login"),
     ("POST", "/auth/set-password"),  # the single-use token is the credential

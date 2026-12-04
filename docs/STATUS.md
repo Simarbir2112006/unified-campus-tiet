@@ -2,6 +2,37 @@
 
 _Last updated: 2026-12-04. This document reflects what was actually run and observed, not assumptions._
 
+## Session handoff (2026-12-04): deploy-fixes, verify merged code and prepare hosting
+
+Branch `deploy-fixes` (local commit only; nothing pushed or deployed; nothing run against Neon, Render, Vercel or Supabase).
+
+### Done
+- **Merged code verified:** backend fast suite 292 passed three times in a row (slow suite 10 passed), frontend 36 tests, lint 0 errors (2 old warnings), production build, single Alembic head `b4e1d7a2c9f0`.
+- **Merge inconsistencies fixed:** `test_hardening` still expected the old production rules (stale; production rules live in `test_production_readiness`); `/uploads/{filename}` is now a real route, so it is on the public allowlist in `test_route_allowlist`; five frontend API modules read `VITE_API_URL` directly and now use `api/base.js`; `index.html` no longer loads Inter from Google Fonts (legacy pages are gone and the inline `onload` broke the CSP).
+- **CI:** frontend build sets `VITE_API_URL=https://ci.example.com`; backend jobs now use `backend/.python-version` (3.12, was 3.11). The pasted backend log was a placeholder, so the cause is inferred: the two stale tests above fail on a clean database in about the time you saw.
+- **Availability timezone:** windows, blackout dates, max-per-day and the timetable clash check use Asia/Kolkata wall-clock; storage and comparisons stay UTC (`CAMPUS_TZ`, `to_campus_time` in `services/booking.py`). The editor and slot generator never double converted (the editor sends the typed time as is). Tests: `test_availability_timezone.py` (5) plus an IST clash test. Existing rows: `docs/AVAILABILITY_TZ_FIX.sql` (review only).
+- **Flaky `test_admin_user_list_is_admin_only`:** not reproducible on a clean database (11 full runs, plus each file paired with it). The likeliest cause is a leftover fixture user (old role or password) from an aborted run on a reused database; `student_headers` and `admin_headers` now delete their fixture user before creating it.
+- **Passwords:** bcrypt pin kept. New tests: over-long passwords return 422 on register, login and set-password; a legacy bcrypt hash verifies; the longest allowed password hashes.
+- **CSP:** `frontend/vercel.json` rewritten and checked in a real browser against the production build with the headers applied: 0 violations over every route, the PNG export, popovers, the booking sheet, dialogs, toasts, admin tabs and `/uploads/` images. Reasons are in the README.
+- **Hosting docs:** README (Render free-tier realities, migrations from your machine, CSP table) and `docs/DEPLOY_RUNBOOK.md` (ordered commands, Option A or B, uploads, env var names). New `seed/seed_timetable.py` so the published timetable can be imported without the admin UI.
+
+### Decisions made
+- Migrations run from your machine on Neon's direct URL, not in the Render start command.
+- Option A (clean seed) is recommended over copying the local database.
+- Inter was dropped; legacy-page text now falls back to the system font.
+
+### Open questions
+- Which existing availability rows used the "typed 5.5 hours early" workaround? Only you can say; the SQL needs those ids.
+- Optional item 10 (a `bookable` flag on the professor list, a "Bookable online" badge, a server-side designation filter) was not started.
+
+### Deferred: Lost & Found authorization (behaviour unchanged)
+- Reports have no owner column (no `reporter_user_id`), so a reporter cannot resolve, edit or delete their own report; status change, delete and close-case are admin-only (`require_admin`).
+- Any signed-in user can open any report's detail, which includes the reporter's name and contact number (a V1 privacy decision; the roll number is never returned).
+- `/uploads/<filename>` is public by design. Fix later: add an owner to reports, allow owner or admin to moderate, and decide whether contact details need a reveal step.
+
+### Exact next step
+Review and commit `deploy-fixes`, then follow `docs/DEPLOY_RUNBOOK.md` from step a. After that, verify `/health`, admin login, a booking and an upload by hand on the live services.
+
 ## Session handoff (2026-12-04): Phase 5 blitz, every page on the new design system
 
 Uncommitted on `simar` (the `demo-safe` tag is the fallback). The backend is unchanged.

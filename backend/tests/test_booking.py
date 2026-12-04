@@ -14,6 +14,7 @@ from app.models.booking import (
     Notification,
 )
 from app.models.professor import Professor
+from app.services.booking import CAMPUS_TZ
 from app.models.user import User
 
 
@@ -40,9 +41,9 @@ def _clean_slate_for_booking_fixtures():
 
 
 def _next_weekday_at(weekday: int, hour: int, minute: int = 0, days_ahead_min=1) -> datetime:
-    """Returns the next UTC datetime matching the given weekday/time, at
-    least `days_ahead_min` days from now - always safely in the future."""
-    now = datetime.now(timezone.utc)
+    """Returns the next IST (campus wall-clock) datetime matching the given
+    weekday/time, at least `days_ahead_min` days from now."""
+    now = datetime.now(CAMPUS_TZ)
     candidate = now.replace(hour=hour, minute=minute, second=0, microsecond=0) + timedelta(
         days=days_ahead_min
     )
@@ -202,7 +203,7 @@ def test_propose_then_accept_proposal(client, student_headers, bookable_professo
     )
     assert accept.status_code == 200
     assert accept.json()["status"] == "confirmed"
-    assert accept.json()["start_at"].startswith(alt_slot.isoformat()[:16])
+    assert datetime.fromisoformat(accept.json()["start_at"]) == alt_slot
 
 
 def test_propose_then_request_other_day_then_confirm(client, student_headers, bookable_professor):

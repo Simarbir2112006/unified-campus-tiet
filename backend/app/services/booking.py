@@ -1,4 +1,5 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -27,6 +28,20 @@ from app.services.notifications import notify
 CANCELLATION_CUTOFF_HOURS = 2
 BOOKING_HORIZON_DAYS = 14
 NO_SHOW_WINDOW_HOURS = 48
+
+# Availability windows, blackout dates, daily limits and class times are campus
+# wall-clock (IST). Appointments are stored as UTC instants; convert only at the edge.
+CAMPUS_TZ = ZoneInfo("Asia/Kolkata")
+
+
+def to_campus_time(moment: datetime) -> datetime:
+    """The instant in IST (a naive datetime is taken as UTC, as before)."""
+    return moment.replace(tzinfo=timezone.utc).astimezone(CAMPUS_TZ) if moment.tzinfo is None else moment.astimezone(CAMPUS_TZ)
+
+
+def _campus_day_bounds(day: date) -> tuple[datetime, datetime]:
+    start = datetime.combine(day, datetime.min.time(), tzinfo=CAMPUS_TZ)
+    return start, datetime.combine(day + timedelta(days=1), datetime.min.time(), tzinfo=CAMPUS_TZ)
 
 # Statuses that still occupy the student's calendar for overlap purposes -
 # only a CONFIRMED appointment actually holds time; pending/proposed don't.
@@ -123,7 +138,7 @@ def available_slots(session: Session, professor_id: int) -> list[datetime]:
     held_starts = set(_held_proposal_starts(session, professor_id))
 
     now = datetime.now(timezone.utc)
-    today = now.date()
+    today = to_campus_time(now).date()
     slots: list[datetime] = []
 
     for offset in range(BOOKING_HORIZON_DAYS):
@@ -133,12 +148,12 @@ def available_slots(session: Session, professor_id: int) -> list[datetime]:
         for window in windows:
             if window.weekday != day.weekday():
                 continue
-            slot_start = datetime.combine(day, window.start_time, tzinfo=timezone.utc)
-            window_end = datetime.combine(day, window.end_time, tzinfo=timezone.utc)
+            slot_start = datetime.combine(day, window.start_time, tzinfo=CAMPUS_TZ)
+            window_end = datetime.combine(day, window.end_time, tzinfo=CAMPUS_TZ)
             step = timedelta(minutes=window.slot_minutes)
             while slot_start + step <= window_end:
                 if slot_start > now and slot_start not in confirmed_starts and slot_start not in held_starts:
-                    slots.append(slot_start)
+                    slots.append(slot_start.astimezone(timezone.utc))
                 slot_start += step
 
     return sorted(slots)
@@ -172,16 +187,17 @@ def _held_proposal_starts(
 
 
 def _matching_window(session: Session, professor_id: int, start_at: datetime) -> AvailabilityWindow | None:
+    local = to_campus_time(start_at)
     windows = session.exec(
         select(AvailabilityWindow).where(
             AvailabilityWindow.professor_id == professor_id,
-            AvailabilityWindow.weekday == start_at.weekday(),
+            AvailabilityWindow.weekday == local.weekday(),
         )
     ).all()
     for window in windows:
-        day = start_at.date()
-        slot_start = datetime.combine(day, window.start_time, tzinfo=timezone.utc)
-        window_end = datetime.combine(day, window.end_time, tzinfo=timezone.utc)
+        day = local.date()
+        slot_start = datetime.combine(day, window.start_time, tzinfo=CAMPUS_TZ)
+        window_end = datetime.combine(day, window.end_time, tzinfo=CAMPUS_TZ)
         if slot_start <= start_at < window_end:
             offset_seconds = (start_at - slot_start).total_seconds()
             if offset_seconds % (window.slot_minutes * 60) == 0:
@@ -205,7 +221,7 @@ def _validate_requested_slot(session: Session, professor: Professor, start_at: d
     if session.exec(
         select(AvailabilityBlackout).where(
             AvailabilityBlackout.professor_id == professor.id,
-            AvailabilityBlackout.date == start_at.date(),
+            AvailabilityBlackout.date == to_campus_time(start_at).date(),
         )
     ).first():
         raise BookingError("That date is unavailable")
@@ -226,7 +242,7 @@ def _validate_proposed_slot(session: Session, professor: Professor, start_at: da
     if session.exec(
         select(AvailabilityBlackout).where(
             AvailabilityBlackout.professor_id == professor.id,
-            AvailabilityBlackout.date == start_at.date(),
+            AvailabilityBlackout.date == to_campus_time(start_at).date(),
         )
     ).first():
         raise BookingError("That date is unavailable")
@@ -235,13 +251,15 @@ def _validate_proposed_slot(session: Session, professor: Professor, start_at: da
 def _assert_max_per_day(session: Session, professor: Professor, window: AvailabilityWindow, start_at: datetime) -> None:
     if window.max_per_day is None:
         return
+    day_start, day_end = _campus_day_bounds(to_campus_time(start_at).date())
     same_day_count = session.exec(
         select(func.count())
         .select_from(Appointment)
         .where(
             Appointment.professor_id == professor.id,
             Appointment.status == AppointmentStatus.CONFIRMED,
-            func.date(Appointment.start_at) == start_at.date(),
+            Appointment.start_at >= day_start,
+            Appointment.start_at < day_end,
         )
     ).one()
     if same_day_count >= window.max_per_day:
@@ -681,9 +699,10 @@ def check_timetable_clash(session: Session, group_code: str, start_at: datetime,
     if group is None:
         return False
 
-    weekday = start_at.weekday()
-    start_t = start_at.time()
-    end_t = end_at.time()
+    local_start, local_end = to_campus_time(start_at), to_campus_time(end_at)
+    weekday = local_start.weekday()
+    start_t = local_start.time()
+    end_t = local_end.time()
 
     entries = session.exec(
         select(TimetableEntry).where(

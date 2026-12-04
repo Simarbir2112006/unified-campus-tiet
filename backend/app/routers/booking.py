@@ -41,6 +41,7 @@ from app.services.booking import (
     IllegalTransitionError,
     available_slots,
     check_timetable_clash,
+    to_campus_time,
     create_appointment,
     expire_if_due,
     is_bookable,
@@ -248,7 +249,7 @@ def clash_check(
     window = session.exec(
         select(AvailabilityWindow).where(
             AvailabilityWindow.professor_id == professor_id,
-            AvailabilityWindow.weekday == start_at.weekday(),
+            AvailabilityWindow.weekday == to_campus_time(start_at).weekday(),
         )
     ).first()
     slot_minutes = window.slot_minutes if window else 50

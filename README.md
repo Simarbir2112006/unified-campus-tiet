@@ -93,9 +93,9 @@ uptime.
    `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and
    `MAX_UPLOAD_SIZE_MB=5`. `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` are only
    needed for the one-off trusted admin seed command.
-4. Before exposing the API, use a trusted workstation with the complete production
-   environment to run `alembic upgrade head` from `backend`. Review migrations and back
-   up data first. Production startup never creates or alters the schema; Alembic is the
+4. Before exposing the API, run `alembic upgrade head` from `backend` on your own machine
+   against Neon's **direct (non-pooled)** URL (see "Migrations" below). Review migrations and
+   back up data first. Production startup never creates or alters the schema; Alembic is the
    authority. Render Free has no shell or pre-deploy command.
 5. Provision the first admin from the same trusted environment by setting `ADMIN_EMAIL`,
    `ADMIN_PASSWORD`, and `ADMIN_NAME`, then running `python -m seed.seed_admin`. This is
@@ -104,7 +104,7 @@ uptime.
 6. Import branch `dev` into Vercel with root directory `frontend`, framework preset
    Vite, build command `npm run build`, and output directory `dist`. Select Node.js
    22.x in the Vercel project settings and set `VITE_API_URL` to
-   `https://ucms-api.onrender.com`. `frontend/vercel.json` rewrites app routes to
+   `https://unified-campus-tiet-api.onrender.com`. `frontend/vercel.json` rewrites app routes to
    `index.html` and applies the security headers/CSP. Its CSP allows the configured
    Render API origin for API requests and proxied images; if your Render service uses
    a different hostname, update that origin in `frontend/vercel.json` and set the same
@@ -112,6 +112,52 @@ uptime.
 7. Set Render `CORS_ORIGINS` to the exact production Vercel origin (including any
    custom domain). Credentialed CORS is disabled;
    the API uses bearer tokens.
+
+### Render free tier realities
+
+- A free service sleeps after about 15 minutes idle; the next request cold-starts for roughly a
+  minute. Open `/health` before a demo to wake it. The frontend shows errors until it is up.
+- There is no Shell and no pre-deploy command, so migrations and seeding run from your machine.
+- The 5-minute booking-expiry sweep (`_booking_sweep_loop`) only runs while the service is awake.
+  Expiry also happens lazily whenever a booking is read, so a sleeping service never shows stale
+  state; the sweep only tidies threads nobody has opened.
+- The filesystem is ephemeral: images must live in Supabase (`IMAGE_STORAGE_BACKEND=s3`).
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`; health check path: `/health`
+  (returns 503 when the database is unreachable).
+
+### Migrations: run from your machine, not in the start command
+
+Do not put `alembic upgrade head` in the start command. It would run on every cold start
+(slower wake-ups), could run twice on a restart, and needs Neon's direct URL, while the app should
+use the pooled one. Run it once per release from `backend`, with Neon's **direct** URL:
+
+```bash
+DATABASE_URL="$NEON_DIRECT_URL" alembic upgrade head && DATABASE_URL="$NEON_DIRECT_URL" alembic current
+```
+
+The full step-by-step order is in `docs/DEPLOY_RUNBOOK.md`.
+
+### Content Security Policy (`frontend/vercel.json`)
+
+Verified against the production build with these headers applied: every route and action produced
+zero CSP violations in the browser console.
+
+| Directive | Value | Why |
+|---|---|---|
+| `default-src` | `'self'` | Everything not listed below is same-origin only. |
+| `script-src` | `'self'` | Vite emits only external module scripts; no inline scripts, no `eval`, no wildcard. |
+| `style-src` | `'self' 'unsafe-inline'` | Radix positions popovers and menus with inline `style` attributes, and the toast library (sonner) injects a `<style>` element at runtime. |
+| `font-src` | `'self'` | Fraunces and DM Sans are self-hosted (`@fontsource-variable`). |
+| `img-src` | `'self' data: blob: <API origin>` | `data:` for inline SVG and the PNG timetable export, `blob:` for photo previews, the API origin for `/uploads/` images. |
+| `connect-src` | `'self' <API origin>` | `fetch` calls to the Render API; the PNG export reads same-origin font files. |
+| `object-src` | `'none'` | No plugins. |
+| `base-uri` | `'self'` | Stops injected `<base>` tags from redirecting relative URLs. |
+| `frame-ancestors` | `'none'` | The app cannot be framed (clickjacking). |
+| `form-action` | `'self'` | Forms can only post to the app itself. |
+
+The API origin is `https://unified-campus-tiet-api.onrender.com`; change it in `vercel.json` and
+`VITE_API_URL` together if the Render hostname changes. The same file keeps the SPA rewrite
+(`/(.*)` to `/`).
 
 ### Existing image migration and verification
 

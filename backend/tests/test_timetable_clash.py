@@ -1,11 +1,11 @@
-from datetime import datetime, time
+from datetime import datetime, time, timezone
 
 import pytest
 from sqlmodel import Session, delete, select
 
 from app.db.session import engine
 from app.models.timetable import TimetableEntry, TimetableGroup, TimetableVersion
-from app.services.booking import check_timetable_clash
+from app.services.booking import CAMPUS_TZ, check_timetable_clash
 
 MONDAY = datetime(2026, 12, 7)
 
@@ -54,6 +54,17 @@ def practical_timetable():
 def test_clash_warning_sees_both_slots_of_a_practical(practical_timetable, start, end, clash):
     with Session(engine) as session:
         result = check_timetable_clash(
-            session, practical_timetable, datetime.combine(MONDAY, start), datetime.combine(MONDAY, end)
+            session, practical_timetable, datetime.combine(MONDAY, start, tzinfo=CAMPUS_TZ), datetime.combine(MONDAY, end, tzinfo=CAMPUS_TZ)
         )
     assert result is clash
+
+
+def test_clash_uses_ist_wall_clock_for_utc_instants(practical_timetable):
+    # 12:30-12:45 IST sent as a UTC instant (07:00-07:15Z) still hits the 11:20-13:00 lab.
+    with Session(engine) as session:
+        clash = check_timetable_clash(session, practical_timetable, datetime(2026, 12, 7, 7, 0, tzinfo=timezone.utc),
+                                      datetime(2026, 12, 7, 7, 15, tzinfo=timezone.utc))
+        # 11:30 UTC would be 17:00 IST: no class then.
+        no_clash = check_timetable_clash(session, practical_timetable, datetime(2026, 12, 7, 11, 30, tzinfo=timezone.utc),
+                                         datetime(2026, 12, 7, 11, 45, tzinfo=timezone.utc))
+    assert clash is True and no_clash is False
