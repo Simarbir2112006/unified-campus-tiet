@@ -59,9 +59,10 @@ link is used for admin-triggered password resets. Account actions are recorded i
 
 ## Production Deployment Preparation
 
-This repository includes configuration for Cloudflare Pages (frontend), Render
-(FastAPI), Neon (PostgreSQL), and private Supabase Storage (images via its S3 API). This is preparation;
-external services have not been configured or deployed. Render Free suspends idle
+This repository includes configuration for Vercel (frontend), Render
+(FastAPI), Neon (PostgreSQL), and private Supabase Storage (images via its S3 API).
+Verify the live service settings and complete the deployment checks below before
+treating the rollout as finished. Render Free suspends idle
 services, can take about a minute to wake, and uses ephemeral local storage. It is
 intended for testing and hobby use; it does not provide high availability or guaranteed
 uptime.
@@ -87,7 +88,7 @@ uptime.
    `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, and health path `/health`. The
    `.python-version` file pins the runtime to Python 3.12. Set `ENVIRONMENT=production`,
    `SECRET_KEY` (random, 32+ characters), `DATABASE_URL` (Neon pooled PostgreSQL URL),
-   `CORS_ORIGINS=https://<pages-domain>`, `ALLOW_SELF_REGISTRATION=false`,
+   `CORS_ORIGINS=https://<vercel-domain>`, `ALLOW_SELF_REGISTRATION=false`,
    `ACCESS_TOKEN_EXPIRE_MINUTES=1440`, `IMAGE_STORAGE_BACKEND=s3`, `S3_ENDPOINT_URL`,
    `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and
    `MAX_UPLOAD_SIZE_MB=5`. `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` are only
@@ -100,11 +101,16 @@ uptime.
    `ADMIN_PASSWORD`, and `ADMIN_NAME`, then running `python -m seed.seed_admin`. This is
    create-only: existing account data and password hashes are not overwritten. Remove
    the one-off password value afterward.
-6. In Cloudflare Pages, deploy branch `dev` with root directory `frontend`, build
-   command `npm run build`, and output directory `dist`. Set `VITE_API_URL` to the
-   HTTPS Render origin and `NODE_VERSION=22.12.0`. Replace the sample host in
-   `frontend/public/_headers` CSP `connect-src` and `img-src` with the exact API hostname.
-7. Set Render `CORS_ORIGINS` to the exact Pages origin. Credentialed CORS is disabled;
+6. Import branch `dev` into Vercel with root directory `frontend`, framework preset
+   Vite, build command `npm run build`, and output directory `dist`. Select Node.js
+   22.x in the Vercel project settings and set `VITE_API_URL` to
+   `https://ucms-api.onrender.com`. `frontend/vercel.json` rewrites app routes to
+   `index.html` and applies the security headers/CSP. Its CSP allows the configured
+   Render API origin for API requests and proxied images; if your Render service uses
+   a different hostname, update that origin in `frontend/vercel.json` and set the same
+   value for `VITE_API_URL`.
+7. Set Render `CORS_ORIGINS` to the exact production Vercel origin (including any
+   custom domain). Credentialed CORS is disabled;
    the API uses bearer tokens.
 
 ### Existing image migration and verification
@@ -118,7 +124,7 @@ and database rows are unchanged. Keep the export until you verify uploads, image
 and deletion. Do not rely on Render's ephemeral filesystem.
 
 Before calling deployment complete, verify `/health`, migrations, admin login and role
-permissions, registration policy, cross-domain API requests, Pages refresh/deep links,
+permissions, registration policy, cross-domain API requests, Vercel refresh/deep links,
 and upload/retrieve/delete against Supabase Storage. Email ownership is not verified; see the security
 notes above. No external service configuration is implied by this documentation.
 
