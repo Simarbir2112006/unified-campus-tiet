@@ -1,4 +1,4 @@
-"""Idempotently creates/updates the admin account from ADMIN_EMAIL / ADMIN_PASSWORD.
+"""Creates an admin account from ADMIN_EMAIL / ADMIN_PASSWORD without overwrites.
 
 Run with: docker compose exec backend python -m seed.seed_admin
 
@@ -17,8 +17,8 @@ from app.models.user import User
 
 settings = get_settings()
 
-# The known local-dev convenience pair. Refused in production so a stale
-# .env can never seed a guessable admin account on a real deployment.
+# The known local-dev convenience pair. Refused outside development so a stale
+# .env can never seed a guessable admin account in a deployed environment.
 _DEV_DEFAULT_EMAIL = "developer@thapar.edu"
 _DEV_DEFAULT_PASSWORD = "Developer@123"
 
@@ -28,7 +28,7 @@ class SeedConfigError(ValueError):
 
 
 def seed_admin(session: Session, email: str, password: str, name: str) -> str:
-    """Upserts the admin user by email. Returns 'created' or 'updated'."""
+    """Create a missing admin. Existing accounts and password hashes stay unchanged."""
     email_clean = email.strip().lower()
 
     if not email_clean or not password:
@@ -36,32 +36,27 @@ def seed_admin(session: Session, email: str, password: str, name: str) -> str:
             "ADMIN_EMAIL and ADMIN_PASSWORD must both be set (see backend/.env.example)."
         )
 
-    if settings.environment == "production" and (
-        email_clean == _DEV_DEFAULT_EMAIL and password == _DEV_DEFAULT_PASSWORD
+    if settings.environment != "development" and (
+        email_clean == _DEV_DEFAULT_EMAIL or password == _DEV_DEFAULT_PASSWORD
     ):
         raise SeedConfigError(
-            "Refusing to seed the default dev admin credentials with ENVIRONMENT=production."
+            "Refusing to seed the built-in development credentials outside development."
         )
 
     existing = session.exec(select(User).where(User.email == email_clean)).first()
 
-    if existing is None:
-        user = User(
-            email=email_clean,
-            full_name=name,
-            hashed_password=get_password_hash(password),
-            role="admin",
-        )
-        session.add(user)
-        session.commit()
-        return "created"
+    if existing is not None:
+        return "already exists; unchanged"
 
-    existing.role = "admin"
-    existing.full_name = name
-    existing.hashed_password = get_password_hash(password)
-    session.add(existing)
+    user = User(
+        email=email_clean,
+        full_name=name,
+        hashed_password=get_password_hash(password),
+        role="admin",
+    )
+    session.add(user)
     session.commit()
-    return "updated"
+    return "created"
 
 
 def main() -> None:

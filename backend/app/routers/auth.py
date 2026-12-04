@@ -147,6 +147,12 @@ def register(
     request: Request,
     session: Session = Depends(get_session),
 ):
+    if not get_settings().allow_self_registration:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Self-registration is disabled.",
+        )
+
     # Rate Limiting Guard
     client_ip = request.client.host if request.client else "unknown"
     if auth_limiter.is_rate_limited(f"reg_{client_ip}"):

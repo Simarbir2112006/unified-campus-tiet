@@ -57,33 +57,70 @@ link is used for admin-triggered password resets. Account actions are recorded i
 
 ---
 
-## Future Direction / Production Deployment
+## Production Deployment Preparation
 
-Everything in this section is intended future work — none of it is implemented yet.
-The current environment (Docker Compose running PostgreSQL, the FastAPI backend, and
-the React/Vite frontend together, see [Tech Stack](#tech-stack)) is local development
-only.
+This repository includes configuration for Cloudflare Pages (frontend), Render
+(FastAPI), Neon (PostgreSQL), and private Supabase Storage (images via its S3 API). This is preparation;
+external services have not been configured or deployed. Render Free suspends idle
+services, can take about a minute to wake, and uses ephemeral local storage. It is
+intended for testing and hobby use; it does not provide high availability or guaranteed
+uptime.
 
-- **Image storage:** Lost & Found photo uploads are currently written to the
-  `uploads_data` Docker volume for local development (see `docker-compose.yml`). In
-  production, uploaded images should move from this local Docker volume to persistent
-  cloud/object storage. The specific provider has **not** been decided — this is an
-  open decision, not a name to fill in later.
-- **Application data:** PostgreSQL will continue to be the store for report and
-  application data (Lost & Found reports, professor records, etc.) regardless of where
-  image binaries end up — only the images themselves would move to object storage.
-- **Public deployment:** the app is intended to eventually be made publicly
-  accessible, with the frontend potentially deployed on a platform like Vercel. Backend
-  and database hosting have not been decided.
-- **Auth:** authentication/authorization is required before production, particularly
-  to gate administrative actions such as resolving a Lost & Found report (the API
-  already supports `PATCH /lost-found/reports/{id}/status`, but nothing restricts who
-  can call it yet — see [Lost & Found](#lost--found-lost-found) above).
-- **Also future work, not currently implemented:** production deployment
-  configuration, cloud storage integration, security hardening, production CORS
-  configuration (the current `CORS_ORIGINS` is a localhost dev default), and
-  upload limits/rate limiting beyond the current per-file `MAX_UPLOAD_SIZE_MB`
-  dev default.
+### Deployment sequence
+
+1. Create a Neon PostgreSQL database and use its pooled connection URL as `DATABASE_URL`.
+   Preserve URL-encoded credentials. Alembic handles encoded percent signs.
+2. In Supabase Storage, create a **private** bucket and enable its S3 protocol in
+   Storage settings. Generate server-side S3 credentials and copy the endpoint and
+   actual project region shown on the S3 configuration page. The endpoint should be
+   `https://<project-ref>.storage.supabase.co/storage/v1/s3`. Set
+   `IMAGE_STORAGE_BACKEND=s3`, `S3_ENDPOINT_URL`, `S3_REGION`, `S3_BUCKET`,
+   `S3_ACCESS_KEY_ID`, and `S3_SECRET_ACCESS_KEY` on Render. The backend signs requests
+   with Signature Version 4 and path-style addressing. FastAPI proxies images, so no
+   public bucket access, browser credentials, bucket CORS, or public image domain is
+   required. The bucket remains private, but `/uploads/<filename>` remains publicly readable
+   to preserve the Lost & Found image workflow; do not upload sensitive images. Supabase
+   S3 keys are server-side credentials with broad storage access: keep them only in
+   Render's environment and never expose them to the frontend.
+3. Configure Render with root directory `backend`, Python 3 runtime, build command
+   `pip install -r requirements.txt`, start command
+   `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, and health path `/health`. The
+   `.python-version` file pins the runtime to Python 3.12. Set `ENVIRONMENT=production`,
+   `SECRET_KEY` (random, 32+ characters), `DATABASE_URL` (Neon pooled PostgreSQL URL),
+   `CORS_ORIGINS=https://<pages-domain>`, `ALLOW_SELF_REGISTRATION=false`,
+   `ACCESS_TOKEN_EXPIRE_MINUTES=1440`, `IMAGE_STORAGE_BACKEND=s3`, `S3_ENDPOINT_URL`,
+   `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and
+   `MAX_UPLOAD_SIZE_MB=5`. `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` are only
+   needed for the one-off trusted admin seed command.
+4. Before exposing the API, use a trusted workstation with the complete production
+   environment to run `alembic upgrade head` from `backend`. Review migrations and back
+   up data first. Production startup never creates or alters the schema; Alembic is the
+   authority. Render Free has no shell or pre-deploy command.
+5. Provision the first admin from the same trusted environment by setting `ADMIN_EMAIL`,
+   `ADMIN_PASSWORD`, and `ADMIN_NAME`, then running `python -m seed.seed_admin`. This is
+   create-only: existing account data and password hashes are not overwritten. Remove
+   the one-off password value afterward.
+6. In Cloudflare Pages, deploy branch `dev` with root directory `frontend`, build
+   command `npm run build`, and output directory `dist`. Set `VITE_API_URL` to the
+   HTTPS Render origin and `NODE_VERSION=22.12.0`. Replace the sample host in
+   `frontend/public/_headers` CSP `connect-src` and `img-src` with the exact API hostname.
+7. Set Render `CORS_ORIGINS` to the exact Pages origin. Credentialed CORS is disabled;
+   the API uses bearer tokens.
+
+### Existing image migration and verification
+
+Rows retain `/uploads/<filename>`. The API checks Supabase Storage first and falls back to same-named
+local files during migration. Export the Docker upload volume to a trusted workstation,
+configure the full production environment and local `UPLOAD_DIR`, then run
+`python -m seed.migrate_uploads_to_s3` from `backend` for a dry run and
+`python -m seed.migrate_uploads_to_s3 --apply` to upload. Existing objects are skipped
+and database rows are unchanged. Keep the export until you verify uploads, image reads,
+and deletion. Do not rely on Render's ephemeral filesystem.
+
+Before calling deployment complete, verify `/health`, migrations, admin login and role
+permissions, registration policy, cross-domain API requests, Pages refresh/deep links,
+and upload/retrieve/delete against Supabase Storage. Email ownership is not verified; see the security
+notes above. No external service configuration is implied by this documentation.
 
 ---
 
