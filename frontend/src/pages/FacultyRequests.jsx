@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { confirmAppointment, declineAppointment, fetchMyRequests, proposeReschedule } from "../api/booking";
 import { fetchMyProfessor } from "../api/professors";
@@ -32,6 +32,12 @@ function FacultyRequests() {
   const [error, setError] = useState(null);
   const [professor, setProfessor] = useState(null);
   const [proposingId, setProposingId] = useState(null);
+  const { hash } = useLocation();
+
+  // The navbar's "Availability" link lands here; the section renders once the professor loads.
+  useEffect(() => {
+    if (professor && hash === "#availability") document.getElementById("availability")?.scrollIntoView();
+  }, [professor, hash]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -100,10 +106,12 @@ function FacultyRequests() {
       <section className="section">
         <div className="container">
           {professor && (
-            <AvailabilityManager
-              professorId={professor.id}
-              initialAutoConfirm={professor.auto_confirm_bookings}
-            />
+            <div id="availability" style={{ scrollMarginTop: 88 }}>
+              <AvailabilityManager
+                professorId={professor.id}
+                initialAutoConfirm={professor.auto_confirm_bookings}
+              />
+            </div>
           )}
 
           {loading && <p>Loading…</p>}

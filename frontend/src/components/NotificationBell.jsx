@@ -1,16 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Bell, CheckCheck } from "lucide-react";
+import { toast } from "sonner";
 import { fetchMyNotifications, markAllNotificationsRead, markNotificationRead } from "../api/booking";
+import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
-function fmt(iso) {
-  return new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
-}
+const when = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 function NotificationBell() {
   const [notifications, setNotifications] = useState([]);
-  const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const ref = useRef(null);
 
   function load() {
     fetchMyNotifications().then(setNotifications).catch(() => {});
@@ -25,64 +32,76 @@ function NotificationBell() {
     };
   }, []);
 
-  useEffect(() => {
-    function onClickOutside(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    }
-    document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
-  }, []);
-
   const unreadCount = notifications.filter((n) => !n.read_at).length;
 
   async function openNotification(n) {
     if (!n.read_at) {
       await markNotificationRead(n.id).catch(() => {});
     }
-    setOpen(false);
     navigate(`/appointments/${n.appointment_id}`);
     load();
   }
 
+  function markAll() {
+    markAllNotificationsRead()
+      .then(() => {
+        toast.success("All notifications marked as read");
+        load();
+      })
+      .catch(() => toast.error("Could not mark notifications as read. Try again."));
+  }
+
   return (
-    <div className="notification-wrapper" ref={ref} style={{ position: "relative" }}>
-      <button
-        type="button"
-        className="notification-bell"
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger
+        className="focus-ring relative grid size-11 place-items-center rounded-pill text-ink-900 transition-colors hover:bg-tint data-[state=open]:bg-tint"
         aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
-        onClick={() => setOpen((v) => !v)}
       >
-        🔔
-        {unreadCount > 0 && <span className="notification-badge">{unreadCount}</span>}
-      </button>
-      {open && (
-        <div className="notification-dropdown" role="menu">
-          <div className="admin-list-row-actions">
-            <button
-              type="button"
-              className="btn secondary"
-              onClick={() => markAllNotificationsRead().then(load)}
-              disabled={unreadCount === 0}
-            >
+        <Bell aria-hidden="true" className="size-[22px]" />
+        {unreadCount > 0 && (
+          <span
+            aria-hidden="true"
+            className="absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-pill bg-primary px-1 text-[11px] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-cream-50"
+          >
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </span>
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-[min(380px,calc(100vw-24px))] max-h-[min(70vh,520px)]">
+        <DropdownMenuLabel className="flex items-baseline justify-between gap-3">
+          <span className="text-body font-semibold text-ink-900">Notifications</span>
+          {unreadCount > 0 && <span className="tabular-nums">{unreadCount} unread</span>}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {notifications.length === 0 && <p className="px-3 py-6 text-center text-small text-ink-600">No notifications yet.</p>}
+        {notifications.map((n) => (
+          <DropdownMenuItem key={n.id} onSelect={() => openNotification(n)} className="items-start gap-3 py-2.5">
+            <span
+              aria-hidden="true"
+              className={cn("mt-2 size-2 shrink-0 rounded-pill", n.read_at ? "bg-transparent" : "bg-primary")}
+            />
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className={cn("text-small", n.read_at ? "text-ink-600" : "font-semibold text-ink-900")}>
+                {!n.read_at && <span className="sr-only">Unread: </span>}
+                {n.message}
+              </span>
+              <time dateTime={n.created_at} className="text-caption text-ink-600">
+                {when.format(new Date(n.created_at))}
+              </time>
+            </span>
+          </DropdownMenuItem>
+        ))}
+        {notifications.length > 0 && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem disabled={unreadCount === 0} onSelect={markAll}>
+              <CheckCheck aria-hidden="true" />
               Mark all read
-            </button>
-          </div>
-          {notifications.length === 0 && <p>No notifications yet.</p>}
-          {notifications.map((n) => (
-            <button
-              type="button"
-              key={n.id}
-              className={`notification-item ${n.read_at ? "" : "unread"}`}
-              style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer" }}
-              onClick={() => openNotification(n)}
-            >
-              {n.message}
-              <div className="tt-meta">{fmt(n.created_at)}</div>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

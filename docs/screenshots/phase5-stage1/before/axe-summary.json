@@ -1,0 +1,416 @@
+{
+ "login": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 1,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "register": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 1,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "set-password": {
+  "violations": [],
+  "nodes": 0,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "home": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 4
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 5,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "timetable": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 50
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 51,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "faculty": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 75
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 77,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "faculty-profile": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 6
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 7,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "societies": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 3,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "society-detail": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 5
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 6,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "lost-found": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 22
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 23,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "lost-found-detail": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 6
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 7,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "map": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 51
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 52,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "calendar": {
+  "violations": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "nodes": 1
+   },
+   {
+    "id": "aria-required-parent",
+    "impact": "critical",
+    "nodes": 38
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 42,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "appointments": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 3,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "appointment-detail": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 3
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 4,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "profile": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 4
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 5,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "requests": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 3
+   }
+  ],
+  "nodes": 3,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "home-faculty": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 4
+   }
+  ],
+  "nodes": 4,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "admin-professors": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 3,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "admin-societies": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 3,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "admin-calendar": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 3,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "admin-map": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 3,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "admin-timetable": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   },
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 1
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 4,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "admin-appointments": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 3
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 4,
+  "errors": [],
+  "overflow_1280": 0
+ },
+ "admin-users": {
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "nodes": 3,
+  "errors": [],
+  "overflow_1280": 0
+ }
+}

@@ -1,0 +1,394 @@
+/* The one stylesheet entry. Tokens come from DESIGN.md (do not add hex values
+   anywhere else). See docs/UI_FOUNDATION.md.
+
+   Coexistence: the old stylesheets (index.css, App.css) live in the lowest
+   layer, "legacy". Tailwind's global reset (preflight) is NOT loaded; a reset
+   scoped to `.ui` (the new shell, new pages and every portal) sits in "base".
+   So legacy pages render as before, and new components win over legacy
+   element rules because any layer beats a lower one. */
+@layer legacy, theme, base, components, utilities;
+
+/* shortcut: Inter (legacy pages only) loads from index.html without blocking; drop it when the last legacy page is migrated. */
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/fraunces/opsz-italic.css";
+@import "@fontsource-variable/dm-sans/index.css";
+
+@import "tailwindcss/theme.css" layer(theme);
+/* Utilities are generated ONLY from new-system files. Legacy markup uses class
+   names Tailwind also owns (container, hidden, ...), so scanning it would
+   restyle old pages. Add a file here when you migrate it. */
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../components/ui";
+@source "../components/surfaces";
+@source "../components/Navbar.jsx";
+@source "../components/Footer.jsx";
+@source "../components/NotificationBell.jsx";
+@source "../components/Dashboard.jsx";
+@source "../pages/Login.jsx";
+@source "../pages/Home.jsx";
+@source "../dev";
+@source "../App.jsx";
+/* Never generate utilities that share a name with a legacy class (checked by
+   scripts/check-css-collisions.mjs). */
+@source not inline("container");
+@import "tw-animate-css";
+
+@import "../index.css" layer(legacy);
+@import "../App.css" layer(legacy);
+
+@theme {
+  /* Colour: DESIGN.md section 2. The default Tailwind palette is removed so
+     only these tokens exist. */
+  --color-*: initial;
+  --color-white: #fff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-wine-950: #2b0812;
+  --color-wine-900: #4a0e1c;
+  --color-burgundy-700: #800020;
+  --color-burgundy-800: #5e0017;
+  --color-garnet-500: #c2415c;
+  --color-rose-300: #f6c9d1;
+  --color-blush-100: #f3d9dc;
+  --color-blush-200: #e8c9d0;
+  --color-cream-50: #faf6f1;
+  --color-ink-900: #1e1417;
+  --color-ink-600: #5e4a50;
+  --color-champagne-400: #c8a46a;
+  --color-champagne-200: #eac9a0;
+  --color-success: #1f7a4d;
+  --color-warning: #b7791f;
+  --color-info: #1f5fa8;
+  --color-danger: #b42318;
+  --color-neutral: #6b6064; /* declined / cancelled badges */
+  --color-practical: #e6e1de; /* DESIGN.md section 4, practical fill */
+
+  /* Roles used by the components (shadcn names mapped onto our palette). */
+  --color-background: var(--color-cream-50);
+  --color-foreground: var(--color-ink-900);
+  --color-muted-foreground: var(--color-ink-600);
+  --color-primary: var(--color-burgundy-700);
+  --color-primary-hover: var(--color-burgundy-800);
+  --color-primary-foreground: var(--color-cream-50);
+  --color-surface: var(--color-white);
+  --color-tint: var(--color-blush-100);
+  --color-border: var(--color-blush-200);
+  --color-ring: var(--color-burgundy-700);
+
+  /* Type: DESIGN.md section 3. */
+  --font-*: initial;
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --text-*: initial;
+  --text-display: 68px;
+  --text-display--line-height: 1.03;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: 48px;
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: 32px;
+  --text-h2--line-height: 1.2;
+  --text-h3: 24px;
+  --text-h3--line-height: 1.25;
+  --text-lead: 18px;
+  --text-lead--line-height: 1.55;
+  --text-body: 16px;
+  --text-body--line-height: 1.55;
+  --text-nav: 15px;
+  --text-nav--line-height: 1.4;
+  --text-small: 14px;
+  --text-small--line-height: 1.45;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.4;
+  --tracking-caption: 0.14em;
+  --tracking-eyebrow: 0.18em;
+
+  /* Shape and depth: DESIGN.md sections 4 and 6. Spacing keeps Tailwind's
+     4px base, so p-1 = 4px, p-6 = 24px, p-24 = 96px. */
+  --radius-chip: 8px;
+  --radius-field: 12px;
+  --radius-card: 16px;
+  --radius-modal: 24px;
+  --radius-pill: 999px;
+  --shadow-*: initial;
+  --shadow-1: 0 1px 2px rgba(74, 14, 28, 0.08);
+  --shadow-2: 0 10px 30px rgba(128, 0, 32, 0.1);
+  --shadow-3: 0 30px 60px rgba(74, 14, 28, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* Motion: short, eased, always behind prefers-reduced-motion. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+  --animate-enter: enter 520ms var(--ease-out) both;
+  --animate-rise: rise 520ms var(--ease-out) both;
+
+  /* No fade on enter: it runs on headlines, and opacity 0 would delay or hide LCP. */
+  @keyframes enter {
+    from { transform: translateY(10px); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  }
+}
+
+/* hover / active / focus can also be forced by an ancestor's data-force
+   attribute, so /dev/components shows every state side by side. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  :where([data-force="hover"]) & {
+    @slot;
+  }
+}
+@custom-variant focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  :where([data-force="focus"]) & {
+    @slot;
+  }
+}
+@custom-variant active {
+  &:active {
+    @slot;
+  }
+  :where([data-force="active"]) & {
+    @slot;
+  }
+}
+
+/* The page width: 1200px content, 20px side padding on mobile, 56px on desktop. */
+@utility page-container {
+  width: 100%;
+  max-width: calc(1200px + 2 * 56px);
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 64rem) {
+    padding-inline: 56px;
+  }
+}
+
+/* 12px uppercase eyebrow. Use only where the label carries information. */
+@utility eyebrow-text {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+/* Two-ring focus from DESIGN.md: 2px cream inside, 2px burgundy outside. */
+@utility focus-ring {
+  outline: none;
+  &:focus-visible,
+  :where([data-force="focus"]) & {
+    box-shadow: 0 0 0 2px var(--color-cream-50), 0 0 0 4px var(--color-burgundy-700);
+  }
+}
+@utility focus-ring-dark {
+  outline: none;
+  &:focus-visible,
+  :where([data-force="focus"]) & {
+    box-shadow: 0 0 0 2px var(--color-wine-950), 0 0 0 4px var(--color-champagne-200);
+  }
+}
+
+@layer base {
+  /* Tailwind's preflight, scoped: only the new system is reset. */
+  :where(.ui, .ui *, .ui ::before, .ui ::after) {
+    box-sizing: border-box;
+    border: 0 solid var(--color-border);
+    margin: 0;
+    padding: 0;
+  }
+  :where(.ui) {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  :where(.ui) :where(h1, h2, h3, h4, h5, h6) {
+    font-size: inherit;
+    font-weight: inherit;
+    text-wrap: balance;
+  }
+  :where(.ui) :where(a) {
+    color: inherit;
+    text-decoration: inherit;
+  }
+  :where(.ui) :where(ol, ul, menu) {
+    list-style: none;
+  }
+  :where(.ui) :where(img, svg, video, canvas) {
+    display: block;
+    vertical-align: middle;
+  }
+  :where(.ui) :where(img, video) {
+    max-width: 100%;
+    height: auto;
+  }
+  :where(.ui) :where(button, input, select, textarea) {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background-color: transparent;
+    border-radius: 0;
+  }
+  :where(.ui) :where(button, [role="button"], [role="tab"], [role="menuitem"], [role="option"], label[for]) {
+    cursor: pointer;
+  }
+  :where(.ui) :where(:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+  :where(.ui) ::placeholder {
+    color: var(--color-ink-600);
+    opacity: 1;
+  }
+  :where(.ui) :where(table) {
+    border-collapse: collapse;
+    text-indent: 0;
+  }
+  :where(.ui) [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+  :where(.ui) :where(time, .tabular) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Reduced motion: every new-system animation and transition becomes instant. */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.ui, .ui *, .ui ::before, .ui ::after) {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Signature surfaces (DESIGN.md section 6). Decorative only: aria-hidden,
+   pointer-events none, never behind dense data. One per viewport region. */
+@layer components {
+  /* 1. Grainy gradient: a burgundy orb on cream with SVG fractal noise. */
+  .surface-grain {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 70% at var(--orb-x, 82%) var(--orb-y, 22%), #f3c3b8 0%, rgba(194, 65, 92, 0.55) 34%, rgba(128, 0, 32, 0.38) 58%, rgba(74, 14, 28, 0) 78%),
+      var(--color-cream-50);
+  }
+  /* The noise is an inline <svg> (see GrainBackground): a CSS background image
+     would count as the page's largest contentful paint. */
+  .surface-grain > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: var(--grain-opacity, 0.42);
+    mix-blend-mode: overlay;
+  }
+
+  /* 2. Fluted glass (login and register only): ribs over a dark gradient. */
+  .surface-fluted {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(42% 55% at 18% 30%, rgba(194, 65, 92, 0.75), rgba(194, 65, 92, 0) 70%),
+      radial-gradient(38% 48% at 62% 78%, rgba(234, 201, 160, 0.28), rgba(234, 201, 160, 0) 70%),
+      radial-gradient(50% 60% at 88% 12%, rgba(128, 0, 32, 0.9), rgba(128, 0, 32, 0) 72%),
+      linear-gradient(160deg, var(--color-wine-900) 0%, var(--color-wine-950) 70%);
+  }
+  .surface-fluted::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.17) 0, rgba(255, 255, 255, 0.04) 8px, rgba(0, 0, 0, 0.16) 17px, rgba(255, 255, 255, 0) 20px);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    backdrop-filter: blur(12px) saturate(135%);
+    /* --flute-mask lets a page keep the ribs away from its form. */
+    -webkit-mask-image: var(--flute-mask, linear-gradient(90deg, transparent 0%, #000 70%));
+    mask-image: var(--flute-mask, linear-gradient(90deg, transparent 0%, #000 70%));
+  }
+
+  /* 3. Stipple: three dot grids, fading out from one corner. */
+  .surface-stipple {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle, rgba(200, 164, 106, 0.55) 0 1px, transparent 1.6px),
+      radial-gradient(circle, rgba(246, 201, 209, 0.5) 0 1px, transparent 1.6px),
+      radial-gradient(circle, rgba(194, 65, 92, 0.35) 0 1px, transparent 1.6px);
+    background-size: 8px 8px, 13px 13px, 18px 18px;
+    -webkit-mask-image: radial-gradient(70% 90% at var(--stipple-x, 100%) var(--stipple-y, 0%), #000 0%, transparent 70%);
+    mask-image: radial-gradient(70% 90% at var(--stipple-x, 100%) var(--stipple-y, 0%), #000 0%, transparent 70%);
+  }
+
+  /* Frosted cards that sit on a signature surface. */
+  .glass-light {
+    background: rgba(255, 255, 255, 0.66);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .glass-dark {
+    background: rgba(43, 8, 18, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+
+  /* Phones: lighter noise, no backdrop blur. */
+  @media (width < 40rem) {
+    .surface-grain {
+      --grain-opacity: 0.28;
+    }
+    .surface-fluted::after {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .glass-light {
+      background: rgba(255, 255, 255, 0.86);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Solid fallbacks. */
+  @media (prefers-reduced-transparency: reduce) {
+    .surface-grain {
+      background: var(--color-blush-100);
+    }
+    .surface-grain > svg,
+    .surface-fluted::after,
+    .surface-stipple {
+      display: none;
+    }
+    .surface-fluted {
+      background: var(--color-wine-900);
+    }
+    .glass-light {
+      background: var(--color-white);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .glass-dark {
+      background: var(--color-wine-950);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

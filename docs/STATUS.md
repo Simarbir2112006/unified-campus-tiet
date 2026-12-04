@@ -2,9 +2,108 @@
 
 _Last updated: 2026-12-04. This document reflects what was actually run and observed, not assumptions._
 
+## Session handoff (2026-12-04): Phase 5 stage 1, UI audit and foundation
+
+Phase 5 stage 1 is uncommitted on `simar`, with nothing staged; the user commits. The backend is untouched. Stage 1 is the foundation plus three rebuilt surfaces: login and register, Home, and the navbar and footer. Every other page is still on the old CSS, now inside the new shell.
+
+### Done
+- **Audit (stage 1A)**
+  - Styling: plain CSS, 2 files with 5,543 lines (`App.css` 5,504, `index.css` 39).
+    - 513 hex colour literals (127 distinct), 68 `rgb()`/`rgba()`, 126 `var()` uses, 4 `!important`, 37 media queries, 19 top-level selectors defined twice.
+    - 17 inline `style={{}}` objects in 5 files, and 5 hex literals in JSX.
+  - Size: 17 pages and 15 components. 22 `<Route>` entries, of which 4 are redirects and 1 is the catch-all, plus `/set-password` outside the router and 7 admin tabs.
+  - Screenshots: all 25 views at 375 and 1280, in `docs/screenshots/phase5-stage1/before/`.
+  - axe baseline (WCAG 2.2 AA): 24 of 25 views had violations, 317 nodes in all.
+    - Mostly `color-contrast`.
+    - `target-size` on 18 views, from the old navbar.
+    - `aria-required-parent` ×38 on Calendar, `select-name` on Faculty, `label` on Admin → Timetable.
+    - Details: `before/axe-summary.json`.
+  - Lighthouse baseline (production build, mobile, performance/accessibility/best practices/SEO): login 73/96/100/83, home 71/93/100/83, timetable 79/96/100/83. Raw numbers in `docs/screenshots/phase5-stage1/lighthouse.txt`.
+- **Foundation (stage 1B)**, explained in `docs/UI_FOUNDATION.md`:
+  - Tailwind 4.3.5 through `@tailwindcss/vite`, and shadcn/ui components on Radix, rewritten on DESIGN.md tokens. The tokens live in `src/styles/ui.css` (`@theme`), and Tailwind's default palette, sizes, fonts and shadows are removed.
+  - Fraunces (optical sizes, plus italic) and DM Sans are self-hosted through `@fontsource-variable`.
+  - Coexistence:
+    - The old CSS sits in the lowest cascade layer, `legacy`.
+    - There is no global preflight; a reset scoped to `.ui` is used instead.
+    - Utilities are generated only from the files listed with `@source`.
+    - `scripts/check-css-collisions.mjs` guards against shared class names.
+    - Verified: legacy pages were pixel-identical after Tailwind was added, on 10 routes at two widths.
+  - Components, each with all its states, at `/dev/components`; that page is dev only and confirmed absent from `dist`:
+    - Inputs: Button, Field, Input, Textarea, Select, Combobox (the group-search behaviour, made generic), Checkbox, Switch.
+    - Display: Badge (class types and every appointment status, each an icon plus a word), Card, Tabs, Avatar, Skeleton, Empty state, Table (with a compact admin variant and a sortable head).
+    - Overlays: Dialog, Sheet, Dropdown menu, Tooltip, Toast (sonner).
+  - Signature surfaces: `GrainBackground` (an inline SVG noise pattern), `FlutedGlass` (login only) and `Stipple`. They have solid fallbacks under `prefers-reduced-transparency`, lighter noise and no blur on phones, and no animated blur.
+  - Motion: one entrance per page, press feedback, and a route fade (WAAPI, which keeps page state). All of it is off under reduced motion. No motion library was added.
+  - Shell:
+    - Navbar: logo and name; Academics (Timetable, Academic Calendar, Faculty) and Campus (Societies, Campus Map, Lost & Found) dropdowns; bell; user menu. The user menu shows My appointments, or Requests and Availability for faculty, then Profile, Admin (admins only) and Sign out.
+    - Mobile: a full-height sheet with the same groups, below 768.
+    - There is a skip link.
+    - Footer: logo, the Patiala line and the disclaimer, over stipple.
+  - Rebuilt pages:
+    - Login and register: fluted glass. The ribs stay away from the form.
+    - Home: a greeting, a one-line day summary, and the Today card with the next class, today's classes, rooms, badges and "Book a professor". Below it, the activity panels and an "Around campus" index.
+    - The loading screen now shows a skeleton.
+- **Quality**:
+  - axe is clean on every touched page at 375 and 1280: login, register, register with errors, login with an error, home (student and faculty), the open menus, the mobile sheet, the dialog and the dev gallery.
+  - Verification: `docs/screenshots/phase5-stage1/after/verify-results.txt`, 91/91 checks. They cover:
+    - Keyboard: tab order and focus rings, the menus (open, arrow, Escape, focus return), the sheet focus trap and an Escape dialog.
+    - Layout: long names at 375, 768 and 1280.
+    - Preferences: reduced motion and reduced transparency.
+    - Old pages: they still work inside the shell.
+  - After the shell swap, axe across all 25 views is down to 13 views with violations and 247 nodes, all of it content on old pages (`after/axe-all-routes.json`).
+- **Tests**:
+  - Frontend: `npm test` 14 passed (new: `utils/today.test.js`, `lib/utils.test.js`); lint has 0 errors (2 pre-existing warnings); the build passes; the collision check is OK.
+  - Backend: fast 257 passed, slow 10 passed.
+
+### Bundle and performance
+- **Main JS:** 356 KB → 454 KB (gzip 100 → 142 KB), after splitting the old pages into lazy chunks. Before splitting it was 548 KB (gzip 161).
+- **CSS:** 68 → 123 KB (gzip 13 → 23).
+- **Fonts:** 8 woff2 files, but only the Latin subsets download: about 180 KB, and the italic loads only where it is used.
+- **Lighthouse after:**
+  - login 70/100/100/92;
+  - home 66/100/100/92;
+  - timetable 68/96/100/92.
+  - Accessibility and SEO went up; performance went down 3 to 11 points.
+- **Causes, measured:**
+  - The bigger main script: React plus Radix, sonner and tailwind-merge.
+  - The brand fonts, which re-render the LCP headline.
+- **Fixed on the way:**
+  - The grain noise had become the LCP element as a CSS background image, so it is now inline SVG.
+  - Text entrances no longer start at opacity 0.
+  - The Inter `@import` no longer blocks rendering.
+  - The footer moved inside Suspense, so the timetable CLS is 0.002.
+- **Tried and reverted:** a font preload, because it measured as noise.
+
+### Decisions to review
+- Copy changes, with behaviour the same:
+  - The tabs read "Sign in" / "Create account". The role choice is native radios ("Student"/"Faculty") with arrow keys.
+  - The register button reads "Create account" (it was "Create Account & Enter System").
+  - The new hero copy, and Home's "Your campus, simplified" band and badges are removed.
+  - The footer link columns are removed; those links now live in the navbar.
+- **The navbar follows the brief:** faculty see Requests and Availability, but no longer "My appointments" (the old navbar showed it to everyone). Home is reached through the logo, and through "Home" in the mobile sheet.
+- **Availability** links to `/requests#availability`. `FacultyRequests` scrolls there once the section loads (an anchor `div` and an effect; the only change to an old page).
+- **Lazy loading:** the old pages are now lazy chunks with a skeleton fallback. Routes and pages are unchanged.
+- **Legacy footer rules:** the bare `footer {}` rules in `App.css` became `footer:where(.site-footer)`, with the same specificity, so they do not style the new footer.
+- **Dev-gallery hooks:** a `data-force="hover|active|focus"` attribute forces those states for `/dev/components`. It adds a few selectors to production CSS.
+- **The frontend-design plugin** is installed at user scope, which the user allowed mid-session. Its guidance was applied by hand this session: no tracked caps eyebrows except "Today", no `→` link arrows, no middle-dot meta strings, and the services shown as a typographic index instead of identical cards.
+
+### Open questions
+- No git tag was found at HEAD (`git tag` lists nothing), but the brief said a checkpoint was tagged.
+- `docs/screenshots/phase5-stage1/` is 27 MB (11 MB before, 16 MB after). Keep all of it, or prune before committing?
+- Performance: accept the current numbers for stage 1, or make a perf pass first? A perf pass would mean lazy overlays, possibly a lighter toast, and font subsetting.
+
+### Exact next step
+Wait for the user's go-ahead on stage 2. The proposed order:
+1. Timetable.
+2. Faculty directory and profile, with booking.
+3. Appointments and Requests.
+4. Calendar, map, societies, and lost & found.
+5. Admin, Profile and Set password.
+6. Cleanup and perf.
+
 ## Session handoff (2026-12-04): Batch 2 (faculty accounts, PNG export, timetable review file)
 
-Batch 2 is uncommitted on `simar` (batch 1 is in `b0188bf`); nothing staged. Migration `b4e1d7a2c9f0` is applied to the dev DB.
+Batch 2 is committed in `6f3aa44` (batch 1 in `b0188bf`). Migration `b4e1d7a2c9f0` is applied to the dev DB.
 
 ### Done
 - **Admin-created faculty accounts**

@@ -1,5 +1,4 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root{
   --primary:#3155f5;
@@ -207,10 +206,10 @@ display:grid;place-items:center;box-shadow:0 12px 30px rgba(49,85,245,.3);z-inde
 .info-item{background:white;border:1px solid var(--border);border-radius:20px;padding:25px}
 .info-item strong{display:block;margin-bottom:5px}.info-item span{font-size:13px;color:var(--muted)}
 
-footer{background:#0b1220;color:#cbd5e1;padding:50px 0 25px;margin-top:0}
+footer:where(.site-footer){background:#0b1220;color:#cbd5e1;padding:50px 0 25px;margin-top:0}
 .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:35px}
-footer h3{color:white;margin-bottom:12px}footer p,footer a{font-size:13px;color:#94a3b8}
-footer a{display:block;margin:6px 0}.footer-bottom{border-top:1px solid #1e293b;margin-top:35px;padding-top:20px;font-size:12px;color:#64748b}
+footer:where(.site-footer) h3{color:white;margin-bottom:12px}footer:where(.site-footer) p,footer:where(.site-footer) a{font-size:13px;color:#94a3b8}
+footer:where(.site-footer) a{display:block;margin:6px 0}.footer-bottom{border-top:1px solid #1e293b;margin-top:35px;padding-top:20px;font-size:12px;color:#64748b}
 
 .modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:2000;place-items:center;padding:20px}
 .modal.show{display:grid}.modal-card{background:white;width:min(430px,100%);border-radius:20px;padding:28px;position:relative}
