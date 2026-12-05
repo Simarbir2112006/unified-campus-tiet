@@ -1,6 +1,5 @@
 // Shared by the Timetable page and the dashboard.
 export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-export const STORAGE_KEY = "ucms_timetable_group";
 const PERIOD_MINUTES = 50;
 const ORDINAL = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th" };
 

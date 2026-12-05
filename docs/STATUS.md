@@ -2,6 +2,23 @@
 
 _Last updated: 2026-12-05. This document reflects what was actually run and observed, not assumptions._
 
+## Session handoff (2026-12-05): per-user saved state, local-time greeting, favicon
+
+Uncommitted on `simar`, frontend only.
+
+### Done
+- **Saved state:** `lib/userStorage.js` scopes saved values to `ucms:<userId>:<name>`. Guests use an in-memory map only and never touch storage. `logout()` (which guest expiry and 401 also call) runs `clearSaved()`. The old unscoped `ucms_timetable_group` is never read and is deleted on first load. Used by Home, Timetable, BookingCard and SlotPicker.
+- **Greeting:** `lib/greeting.js` (`greetingForHour`, `useHour`) uses the device's local hour, rechecked every minute and on focus. Replaces the old `greeting()` in `utils/today.js`.
+- **Favicon:** icons generated from the cropped "ti" mark of `src/assets/thapar-logo.png` on cream; `index.html` updated, theme-color `#800020`. Removed the Vite `favicon.svg` and unused `src/assets/vite.svg`.
+- **Verified:** 44 tests pass, lint 0 errors (2 old warnings), build passes with an HTTPS `VITE_API_URL`.
+
+### Open questions
+- `public/icons.svg` is unreferenced (left alone). The logo is raster, so there is no SVG icon.
+- Not checked in a browser: rendered guest timetable page, tab icon.
+
+### Exact next step
+Review in a browser (sign in as a student, then a guest, on the same browser), then commit.
+
 ## Session handoff (2026-12-05): read-only guest login
 
 Uncommitted on `simar`. No migration: the guest is a plain `users` row with role `"guest"`.

@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { login as apiLogin, register as apiRegister, guestLogin, refreshSession, setPasswordWithLink } from "../api/auth";
+import { clearSaved, dropLegacy } from "../lib/userStorage";
 import { GUEST_ENDED, isGuest, tokenExpiresAt } from "../lib/guest";
 
 // Tokens live 24h; refreshing well inside that keeps an open tab signed in
@@ -39,6 +40,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     localStorage.removeItem("ucms_token");
     localStorage.removeItem("ucms_user");
+    clearSaved();
     setUser(null);
     setToken(null);
   }, []);
@@ -50,6 +52,7 @@ export function AuthProvider({ children }) {
 
   // Validate (and renew) the saved session on load
   useEffect(() => {
+    dropLegacy();
     async function verifySession() {
       const savedToken = localStorage.getItem("ucms_token");
       if (!savedToken) {

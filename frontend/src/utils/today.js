@@ -1,9 +1,3 @@
-/** "Good morning" / "Good afternoon" / "Good evening" for a local time. */
-export function greeting(now = new Date()) {
-  const hour = now.getHours();
-  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-}
-
 /** The one-line summary under the dashboard greeting. */
 export function daySummary({ group, todaysClasses, todaysClosures = [] }) {
   if (!group) return "Choose your group on the timetable to see your classes here.";

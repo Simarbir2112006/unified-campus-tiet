@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarX2, TriangleAlert } from "lucide-react";
 import { fetchAvailableSlots } from "../../api/booking";
 import { fetchGroupSchedule } from "../../api/timetable";
-import { STORAGE_KEY } from "../../utils/timetable";
+import { useAuth } from "../../context/AuthContext";
+import { GROUP_KEY, readSaved } from "../../lib/userStorage";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -30,7 +31,8 @@ export function SlotPicker({ professorId, max = 1, selected, onChange, onQuickBo
   const [focusIdx, setFocusIdx] = useState(null);
   const [now] = useState(() => Date.now());
   const chipRefs = useRef([]);
-  const group = groupCode ?? localStorage.getItem(STORAGE_KEY);
+  const { user } = useAuth();
+  const group = groupCode ?? readSaved(user, GROUP_KEY);
 
   useEffect(() => {
     let cancelled = false;

@@ -7,8 +7,10 @@ import { fetchElectiveChoices, fetchGroupSchedule } from "../api/timetable";
 import { DashboardPanels, TodayCard } from "../components/Dashboard";
 import { useAuth } from "../context/AuthContext";
 import { isoDate } from "../utils/dates";
-import { STORAGE_KEY, buildDisplayEntries, computeToday } from "../utils/timetable";
-import { daySummary, greeting } from "../utils/today";
+import { GROUP_KEY, readSaved } from "../lib/userStorage";
+import { greetingForHour, useHour } from "../lib/greeting";
+import { buildDisplayEntries, computeToday } from "../utils/timetable";
+import { daySummary } from "../utils/today";
 import { GrainBackground } from "@/components/surfaces";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,10 +28,10 @@ const CLOSURE_CATEGORIES = ["holiday", "break"];
 
 /** Loads everything the dashboard shows. Each source fails independently,
  * so one broken module never blanks the whole page. */
-function useDashboardData(isFaculty) {
+function useDashboardData(isFaculty, user) {
   const [state, setState] = useState({
     loading: true,
-    group: localStorage.getItem(STORAGE_KEY),
+    group: readSaved(user, GROUP_KEY),
     entries: [],
     events: [],
     appointments: [],
@@ -40,7 +42,7 @@ function useDashboardData(isFaculty) {
   useEffect(() => {
     let cancelled = false;
     const today = isoDate(new Date());
-    const group = localStorage.getItem(STORAGE_KEY);
+    const group = readSaved(user, GROUP_KEY);
 
     const schedule = group
       ? Promise.all([fetchGroupSchedule(group), fetchElectiveChoices(group).catch(() => ({}))]).then(([sched, choices]) =>
@@ -78,7 +80,7 @@ function useDashboardData(isFaculty) {
     return () => {
       cancelled = true;
     };
-  }, [isFaculty]);
+  }, [isFaculty, user]);
 
   return state;
 }
@@ -86,7 +88,7 @@ function useDashboardData(isFaculty) {
 function Home() {
   const { user } = useAuth();
   const isFaculty = user?.role === "faculty";
-  const { loading, group, entries, events, appointments, notifications, errors } = useDashboardData(isFaculty);
+  const { loading, group, entries, events, appointments, notifications, errors } = useDashboardData(isFaculty, user);
 
   const todayIso = isoDate(new Date());
   const today = {
@@ -96,6 +98,7 @@ function Home() {
   };
   const upcomingEvents = events.slice(0, 5);
 
+  const hour = useHour();
   const firstName = (user?.full_name || "").split(" ")[0];
 
   return (
@@ -106,7 +109,7 @@ function Home() {
         <div className="page-container grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-16 lg:py-24">
           <div className="flex max-w-[640px] flex-col gap-5">
             <h1 className="font-display text-[44px] leading-[1.05] font-semibold tracking-[-0.02em] text-wine-900 [font-variation-settings:'opsz'_144] motion-safe:animate-enter sm:text-h1 lg:text-display">
-              {greeting()}
+              {greetingForHour(hour)}
               {firstName && (
                 <>
                   , <span className="font-normal italic text-burgundy-700">{firstName}.</span>

@@ -7,7 +7,8 @@ import { fetchAllLocations } from "../api/campus";
 import { chooseElective, fetchElectiveChoices, fetchGroupSchedule } from "../api/timetable";
 import { useAuth } from "../context/AuthContext";
 import { APP_NAME } from "../brand";
-import { STORAGE_KEY, buildDisplayEntries } from "../utils/timetable";
+import { GROUP_KEY, readSaved, writeSaved } from "../lib/userStorage";
+import { buildDisplayEntries } from "../utils/timetable";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EmptyState, ErrorState, InlineAlert, PageBody, PageHeader, PageShell } from "@/components/patterns";
@@ -32,8 +33,12 @@ function Timetable() {
   const { group: groupParam } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const userRef = useRef(user); // read inside the fetch effect without refetching on every token refresh
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
-  const [groupInput, setGroupInput] = useState(groupParam || localStorage.getItem(STORAGE_KEY) || "");
+  const [groupInput, setGroupInput] = useState(groupParam || readSaved(user, GROUP_KEY) || "");
   // Pre-selected from the student's batch (derived from their email) when known.
   const [year, setYear] = useState(user?.year_of_study ?? null);
   const [printedAt, setPrintedAt] = useState(null);
@@ -74,7 +79,7 @@ function Timetable() {
           }
           setSchedule(sched);
           setChoices(ch);
-          localStorage.setItem(STORAGE_KEY, sched.group.code);
+          writeSaved(userRef.current, GROUP_KEY, sched.group.code);
         })
         .catch((err) => setError(err.message || "Couldn't load this timetable."))
         .finally(() => setLoading(false));

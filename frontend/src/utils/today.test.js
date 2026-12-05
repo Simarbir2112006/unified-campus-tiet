@@ -1,12 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { daySummary, greeting } from "./today.js";
-
-test("greeting follows the clock", () => {
-  assert.equal(greeting(new Date(2026, 11, 4, 8, 0)), "Good morning");
-  assert.equal(greeting(new Date(2026, 11, 4, 12, 0)), "Good afternoon");
-  assert.equal(greeting(new Date(2026, 11, 4, 17, 0)), "Good evening");
-});
+import { daySummary } from "./today.js";
 
 test("daySummary covers no group, closures, none, one and many classes", () => {
   assert.match(daySummary({ group: null, todaysClasses: [] }), /Choose your group/);

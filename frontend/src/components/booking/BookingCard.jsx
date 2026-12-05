@@ -6,7 +6,7 @@ import { bookAppointment, checkBookable, checkTimetableClash } from "../../api/b
 import { useAuth } from "../../context/AuthContext";
 import { bookingAction } from "../../lib/guest";
 import { GuestLocked } from "../GuestMode";
-import { STORAGE_KEY } from "../../utils/timetable";
+import { GROUP_KEY, readSaved } from "../../lib/userStorage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
@@ -38,8 +38,9 @@ function Summary({ professor, slot, onBack, onBooked }) {
   const [clash, setClash] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
-  const group = localStorage.getItem(STORAGE_KEY);
-  const canBook = bookingAction(useAuth().user) === "book";
+  const { user } = useAuth();
+  const group = readSaved(user, GROUP_KEY);
+  const canBook = bookingAction(user) === "book";
 
   useEffect(() => {
     if (!group) return;
