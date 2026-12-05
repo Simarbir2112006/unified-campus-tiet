@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlmodel import Session
 
 from app.core.config import get_settings
+from app.core.security import is_guest_token
 from app.core.storage import get_photo
 from app.db.session import engine
 from app.routers import auth, booking, calendar, campus_map, lost_found, professors, societies, timetable, users
@@ -53,6 +54,20 @@ app = FastAPI(
     redoc_url=None if settings.environment == "production" else "/redoc",
     openapi_url=None if settings.environment == "production" else "/openapi.json",
 )
+
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+GUEST_READ_ONLY_DETAIL = "Guests have read-only access. Sign in to do this."
+
+
+# Default-deny for guests: runs before routing and before any request body is
+# read, so every route (present and future) is covered without per-route code.
+# Registered before add_security_headers and CORS so both still wrap the 403.
+@app.middleware("http")
+async def guests_are_read_only(request: Request, call_next):
+    if request.method not in SAFE_METHODS and is_guest_token(request.headers.get("authorization")):
+        return JSONResponse(status_code=403, content={"detail": GUEST_READ_ONLY_DETAIL})
+    return await call_next(request)
+
 
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):

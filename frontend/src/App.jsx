@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import { GuestBanner } from "./components/GuestMode";
 import ScrollToTop from "./components/ScrollToTop";
 import ErrorBoundary from "./components/account/ErrorBoundary";
 
@@ -51,7 +52,7 @@ function PageFallback() {
 }
 
 function AppContent() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isGuest, isLoading } = useAuth();
   const { pathname } = useLocation();
   const mainRef = useEnterOnChange(pathname);
 
@@ -89,10 +90,14 @@ function AppContent() {
     return <Login />;
   }
 
+  // Personal, faculty and admin pages: guests are sent home instead.
+  const signedIn = (page) => (isGuest ? <Navigate to="/" replace /> : page);
+
   return (
     <div className="app-layout">
       <ScrollToTop />
       <Navbar />
+      <GuestBanner />
 
       <div id="main" ref={mainRef} tabIndex={-1} className="outline-none">
       <ErrorBoundary resetKey={pathname}>
@@ -109,17 +114,17 @@ function AppContent() {
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/schedule" element={<Timetable />} />
         <Route path="/schedule/:group" element={<Timetable />} />
-        <Route path="/appointments" element={<MyAppointments />} />
+        <Route path="/appointments" element={signedIn(<MyAppointments />)} />
         {/* Old paths from before the route freeze, kept so saved links still work. */}
         <Route path="/campus-map" element={<Navigate to="/map" replace />} />
         <Route path="/campus-info" element={<Navigate to="/map" replace />} />
         <Route path="/professors" element={<Navigate to="/faculty" replace />} />
         <Route path="/professors/:id" element={<ProfessorProfile />} />
         <Route path="/my-appointments" element={<Navigate to="/appointments" replace />} />
-        <Route path="/appointments/:id" element={<AppointmentDetail />} />
-        <Route path="/requests" element={<FacultyRequests />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/profile" element={<Profile />} />
+        <Route path="/appointments/:id" element={signedIn(<AppointmentDetail />)} />
+        <Route path="/requests" element={signedIn(<FacultyRequests />)} />
+        <Route path="/admin" element={signedIn(<Admin />)} />
+        <Route path="/profile" element={signedIn(<Profile />)} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       {/* Inside Suspense so the footer arrives with the page and nothing shifts. */}

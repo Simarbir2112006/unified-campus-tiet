@@ -206,6 +206,8 @@ Names only. Never commit values; `.env` files are gitignored.
 | `ALLOW_SELF_REGISTRATION` | Lets students create accounts | No | Defaults to `true` in development and `false` in production when unset |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime | No | Default `1440` (24 hours) |
 | `MAX_SESSION_DAYS` | Longest a session can be refreshed | No | Default `7` |
+| `ALLOW_GUEST_LOGIN` | Shows "Continue as guest" and enables `POST /auth/guest` | No | Default `false`; see [Guest access](#guest-access) |
+| `GUEST_SESSION_MINUTES` | Guest session length | No | Default `60`; must be above 0. Guest sessions are never refreshed |
 | `IMAGE_STORAGE_BACKEND` | `local` or `s3` | Yes in production | Must be `s3` |
 | `UPLOAD_DIR` | Folder for local uploads | Local only | Not used with `s3` (except as a fallback while migrating old files) |
 | `MAX_UPLOAD_SIZE_MB` | Photo size limit | No | Default `5` |
@@ -315,6 +317,31 @@ frontend/    React app (src/), Vercel config (vercel.json), Vite and ESLint conf
 ```
 
 `DESIGN.md` at the root holds the UI design rules.
+
+## Guest access
+
+Visitors can browse the live site read-only without an account. It is off by default.
+
+- **Enable it:** set `ALLOW_GUEST_LOGIN=true` on the API (on Render: the service's Environment
+  tab, then let it redeploy). `GUEST_SESSION_MINUTES` sets the session length (default 60).
+  The frontend asks `GET /auth/guest-status` and shows "Continue as guest" on the sign-in and
+  create-account page only when it is on. No frontend variable is needed.
+- **Guests can** view everything a student can: the faculty directory and profiles, open
+  booking slots, the timetable, the academic calendar, the campus map, societies, and the
+  Lost & Found list and photos.
+- **Guests cannot** change anything. Booking, Lost & Found reports and uploads, elective
+  choices, notifications, profile and password changes are disabled with a sign-in prompt,
+  and admin, faculty and personal pages send guests home.
+- **How it is enforced:** the API refuses every request from a guest token that is not
+  `GET`, `HEAD` or `OPTIONS` with 403 ("Guests have read-only access. Sign in to do this."),
+  in one middleware in `app/main.py` that covers future routes too. Admin and faculty
+  endpoints refuse guests through their existing role checks, and personal endpoints return
+  empty lists for the shared guest account.
+- **The guest account** is one shared row (`guest@ucms.invalid`, role `guest`), created on the
+  first guest sign-in. It has no usable password; sign-in, registration and admin password
+  resets cannot reach it. Guest sign-ins are rate-limited per client IP like normal sign-in
+  and are counted in the API log, not in the database.
+- When the guest session ends (expiry or a 401), the app returns to sign-in and says so.
 
 ## Security notes
 

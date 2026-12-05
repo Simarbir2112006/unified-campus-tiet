@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60 * 24
     max_session_days: int = 7
 
+    # Read-only guest sessions (POST /auth/guest). Off unless explicitly enabled.
+    allow_guest_login: bool = False
+    guest_session_minutes: int = Field(default=60, gt=0)
+
     # Set only for the explicit seed.seed_admin command.
     admin_email: str = ""
     admin_password: str = ""

@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { InlineAlert } from "@/components/patterns";
+import { useAuth } from "@/context/AuthContext";
+import { GUEST_READ_ONLY } from "@/lib/guest";
 
 const KIND_STYLE = {
   lecture: "border border-blush-200 bg-blush-100",
@@ -123,8 +125,10 @@ function ElectiveCard({ entry, dayName, onSave, className }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const { isGuest } = useAuth();
 
   async function handlePick(option) {
+    if (isGuest) return;
     setSaving(true);
     setError(null);
     try {
@@ -160,7 +164,7 @@ function ElectiveCard({ entry, dayName, onSave, className }) {
             <li key={option.course_code}>
               <button
                 type="button"
-                disabled={saving}
+                disabled={saving || isGuest}
                 onClick={() => handlePick(option)}
                 className="focus-ring flex min-h-11 w-full flex-col items-start gap-1 rounded-field border border-border bg-white px-4 py-3 text-left transition-colors hover:border-primary hover:bg-tint disabled:opacity-45"
               >
@@ -173,6 +177,7 @@ function ElectiveCard({ entry, dayName, onSave, className }) {
             </li>
           ))}
         </ul>
+        {isGuest && <InlineAlert tone="info">{GUEST_READ_ONLY}</InlineAlert>}
         {error && <InlineAlert>{error}</InlineAlert>}
         <DialogFooter>
           <DialogClose asChild>

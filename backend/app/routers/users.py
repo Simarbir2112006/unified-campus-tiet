@@ -101,5 +101,7 @@ def reset_password(
     user = session.get(User, user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
+    if user.role == "guest":
+        raise HTTPException(status_code=400, detail="The guest account cannot have a password.")
     path, expires_at = issue_set_password_link(session, user, "reset", admin)
     return SetPasswordLinkResponse(user_id=user.id, email=user.email, set_password_path=path, expires_at=expires_at)

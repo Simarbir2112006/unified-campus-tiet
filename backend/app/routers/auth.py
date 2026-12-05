@@ -1,17 +1,19 @@
+import secrets
 import unicodedata
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import func
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, select
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from app.core.config import get_settings
 from app.core.email_rules import email_format, parse_student_email
 from app.core.security import (
     auth_limiter,
+    guest_limiter,
     write_limiter,
     contains_injection_payload,
     create_access_token,
@@ -357,6 +359,62 @@ def refresh(
         extra_data={"email": current_user.email, "role": current_user.role, "auth_time": auth_time},
     )
     return TokenResponse(access_token=new_token, token_type="bearer", user=UserRead.model_validate(current_user))
+
+
+# The shared read-only guest account. The .invalid TLD is reserved (RFC 2606):
+# never a real mailbox, never @thapar.edu, so login, register and faculty
+# account creation all reject it before any lookup.
+GUEST_EMAIL = "guest@ucms.invalid"
+_guest_logins = 0  # per process; counted to stdout, never stored
+
+
+def _get_or_create_guest(session: Session) -> User:
+    guest = session.exec(select(User).where(User.email == GUEST_EMAIL)).first()
+    if guest is None:
+        # Random unknown password, the same "unusable" pattern as new faculty accounts.
+        guest = User(email=GUEST_EMAIL, full_name="Guest", role="guest",
+                     hashed_password=get_password_hash(secrets.token_urlsafe(32)))
+        session.add(guest)
+        try:
+            session.commit()
+            session.refresh(guest)
+        except IntegrityError:  # another first request created it at the same moment
+            session.rollback()
+            guest = session.exec(select(User).where(User.email == GUEST_EMAIL)).one()
+    if guest.role != "guest":
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Guest access is unavailable.")
+    return guest
+
+
+@router.get("/guest-status")
+def guest_status():
+    return {"enabled": get_settings().allow_guest_login}
+
+
+@router.post("/guest", response_model=TokenResponse)
+def guest_login(request: Request, session: Session = Depends(get_session)):
+    """A short read-only session. No refresh: the token simply expires."""
+    settings = get_settings()
+    if not settings.allow_guest_login:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    # Own limiter, not login's. Client IP is the socket peer; forwarded headers
+    # are not trusted, a client could set them to dodge the limit.
+    client_ip = request.client.host if request.client else "unknown"
+    if guest_limiter.is_rate_limited(f"guest_{client_ip}"):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many guest sign-ins. Please wait a minute before trying again.",
+        )
+    guest = _get_or_create_guest(session)
+    global _guest_logins
+    _guest_logins += 1
+    print(f"guest login: {_guest_logins} since start", flush=True)
+    token = create_access_token(
+        subject=guest.id,
+        extra_data={"email": guest.email, "role": "guest"},
+        expires_delta=timedelta(minutes=settings.guest_session_minutes),
+    )
+    return TokenResponse(access_token=token, token_type="bearer", user=UserRead.model_validate(guest))
 
 
 @router.get("/me", response_model=UserRead)

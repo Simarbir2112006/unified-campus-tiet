@@ -159,6 +159,8 @@ class AuthRateLimiter:
 
 
 auth_limiter = AuthRateLimiter(max_requests=15, window_seconds=60)
+# POST /auth/guest has its own bucket so guest sign-ins never use up real logins.
+guest_limiter = AuthRateLimiter(max_requests=15, window_seconds=60)
 # Per-user cap on writes that create rows or files (reports with photo
 # uploads, booking requests). shortcut: in-memory and per-process, so each
 # uvicorn worker counts separately; move to Redis if running multiple workers.
@@ -215,3 +217,12 @@ def decode_access_token(token: str) -> dict[str, Any] | None:
         return payload
     except JWTError:
         return None
+
+
+def is_guest_token(authorization: str | None) -> bool:
+    """True for an Authorization header carrying a valid, unexpired guest token."""
+    scheme, _, token = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not token.strip():
+        return False
+    payload = decode_access_token(token.strip())
+    return bool(payload) and payload.get("role") == "guest"

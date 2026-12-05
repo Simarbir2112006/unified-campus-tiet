@@ -1,12 +1,15 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { CircleAlert, CircleCheck, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { fetchGuestStatus } from "../api/auth";
+import { WAKE_HINT_DELAY_MS, guestButtonVisible } from "../lib/guest";
 import { APP_NAME, DISCLAIMER, LOGO_SRC } from "../brand";
 import { PASSWORD_MIN, isFacultyFormatEmail, isValidFullName } from "../utils/authValidation";
 import { cn } from "@/lib/utils";
 import { FlutedGlass } from "@/components/surfaces";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { InlineAlert } from "@/components/patterns";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -32,7 +35,7 @@ function calculatePasswordStrength(pass) {
 }
 
 function Login() {
-  const { login, register } = useAuth();
+  const { login, register, loginAsGuest, notice } = useAuth();
 
   const [activeTab, setActiveTab] = useState("login"); // "login" | "register"
   const [error, setError] = useState("");
@@ -51,6 +54,37 @@ function Login() {
   const [regPassword, setRegPassword] = useState("");
   const [regConfirmPassword, setRegConfirmPassword] = useState("");
   const [showRegPassword, setShowRegPassword] = useState(false);
+
+  // Guest access: the button appears only when the backend has it switched on.
+  const [guestStatus, setGuestStatus] = useState(null);
+  const [guestLoading, setGuestLoading] = useState(false);
+  const [waking, setWaking] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchGuestStatus()
+      .then((status) => !cancelled && setGuestStatus(status))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleGuest = async () => {
+    setError("");
+    setSuccessMsg("");
+    setGuestLoading(true);
+    const hint = setTimeout(() => setWaking(true), WAKE_HINT_DELAY_MS);
+    try {
+      await loginAsGuest();
+    } catch (err) {
+      setError(err.message || "Couldn't start a guest session. Please try again.");
+    } finally {
+      clearTimeout(hint);
+      setWaking(false);
+      setGuestLoading(false);
+    }
+  };
 
   const isThaparEmail = (email) => {
     if (!email) return false;
@@ -202,6 +236,7 @@ function Login() {
               <TabsTrigger value="register">Create account</TabsTrigger>
             </TabsList>
 
+            {notice && !error && <InlineAlert tone="info">{notice}</InlineAlert>}
             {error && <Notice tone="error">{error}</Notice>}
             {successMsg && <Notice tone="success">{successMsg}</Notice>}
 
@@ -361,6 +396,17 @@ function Login() {
               </form>
             </TabsContent>
           </Tabs>
+
+          {guestButtonVisible(guestStatus) && (
+            <div className="mt-6 flex flex-col gap-2 border-t border-border pt-6">
+              <Button type="button" variant="secondary" size="lg" className="w-full" loading={guestLoading} disabled={loading} onClick={handleGuest}>
+                {guestLoading ? "Starting guest session…" : "Continue as guest"}
+              </Button>
+              <p className="text-center text-small text-ink-600" aria-live="polite">
+                {waking ? "Waking up the server… This can take up to a minute." : "Browse everything read-only. No account needed."}
+              </p>
+            </div>
+          )}
         </div>
 
         <p className="text-small text-cream-50/75 lg:hidden">{DISCLAIMER}</p>

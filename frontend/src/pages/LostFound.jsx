@@ -10,6 +10,7 @@ import {
 } from "../api/lostFound";
 import { useAuth } from "../context/AuthContext";
 import { ReportDialog } from "../components/lost-found/ReportDialog";
+import { GuestLocked } from "../components/GuestMode";
 import { formatReportDate } from "../components/lost-found/report";
 import { useReturnFocus } from "../components/lost-found/useReturnFocus";
 import {
@@ -94,7 +95,7 @@ function ItemCard({ report, onDelete }) {
 }
 
 function LostFound() {
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const isAdmin = user?.role === "admin";
 
   const [reports, setReports] = useState([]);
@@ -197,7 +198,9 @@ function LostFound() {
     setTypeFilter("All");
     setStatusFilter("");
   };
-  const reportButton = (variant = "primary") => (
+  const reportButton = (variant = "primary") => isGuest ? (
+    <GuestLocked label="Sign in to report" className="max-w-sm" />
+  ) : (
     <Button
       variant={variant}
       onClick={() => {

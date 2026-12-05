@@ -14,6 +14,8 @@ PUBLIC_ROUTES = {
     ("POST", "/auth/register"),
     ("POST", "/auth/login"),
     ("POST", "/auth/set-password"),  # the single-use token is the credential
+    ("GET", "/auth/guest-status"),
+    ("POST", "/auth/guest"),  # 404 unless ALLOW_GUEST_LOGIN; issues a read-only token
     # FastAPI's own auto-generated docs - not application data.
     ("GET", "/docs"),
     ("GET", "/docs/oauth2-redirect"),

@@ -200,6 +200,8 @@ def link_professor_to_user(
     user = session.get(User, payload.user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
+    if user.role == "guest":
+        raise HTTPException(status_code=400, detail="The guest account cannot be linked to a professor.")
 
     already_linked = session.exec(
         select(Professor).where(Professor.linked_user_id == payload.user_id)

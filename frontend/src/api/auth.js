@@ -56,3 +56,15 @@ export async function setPasswordWithLink({ token, password }) {
   });
   return parseResponse(response);
 }
+
+/** { enabled } from the backend; guest login is off unless the server enables it. */
+export async function fetchGuestStatus() {
+  const response = await fetch(`${API_URL}/auth/guest-status`);
+  return parseResponse(response);
+}
+
+/** A short read-only guest session (no refresh). */
+export async function guestLogin() {
+  const response = await fetch(`${API_URL}/auth/guest`, { method: "POST" });
+  return parseResponse(response);
+}

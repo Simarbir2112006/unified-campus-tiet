@@ -1,6 +1,31 @@
 # UCMS — Status
 
-_Last updated: 2026-12-04. This document reflects what was actually run and observed, not assumptions._
+_Last updated: 2026-12-05. This document reflects what was actually run and observed, not assumptions._
+
+## Session handoff (2026-12-05): read-only guest login
+
+Uncommitted on `simar`. No migration: the guest is a plain `users` row with role `"guest"`.
+
+### Done
+- **Backend:** `ALLOW_GUEST_LOGIN` (default false) and `GUEST_SESSION_MINUTES` (default 60) in `core/config.py`. `GET /auth/guest-status` and `POST /auth/guest` (404 when off; rate-limited per IP with `auth_limiter`; the count goes to stdout only) in `routers/auth.py`. The shared guest row `guest@ucms.invalid` is created on first use with a random unknown password. Admin password reset and professor link-user refuse the guest row.
+- **Default-deny:** the `guests_are_read_only` middleware in `main.py` returns 403 for any guest-token request that is not GET, HEAD or OPTIONS, before routing and before the body is read. There is no allowlist, because no server-side logout exists. Admin and faculty GETs refuse guests through the existing `require_admin`, `get_own_professor` and own-professor checks; personal GETs are scoped to the guest's own id, so they come back empty.
+- **Frontend:** `lib/guest.js` holds the rules (tested). The sign-in page shows "Continue as guest" when the status endpoint says it is on, and "Waking up the server…" after 3 s. `GuestBanner` (dismissed per session) and `GuestLocked` live in `components/GuestMode.jsx`. Booking shows "Sign in to book"; Lost & Found shows "Sign in to report"; elective picks are disabled. The navbar hides the bell and the account pages. `/admin`, `/requests`, `/appointments`, `/appointments/:id` and `/profile` redirect guests home. Guests never refresh their token; at expiry or on a 401 the app signs out and shows "Your guest session ended".
+- **Tests:** `backend/tests/test_guest_access.py` (12 tests; the write check walks `app.routes`); `test_route_allowlist.py` lists the two new public routes; `frontend/src/lib/guest.test.js` (4).
+- **Docs:** README env table and a "Guest access" section; `backend/.env.example`. `docs/README.md` is unchanged because no file was added under `docs/`.
+
+### Verified
+- Frontend: 40 tests pass, lint has 0 errors (2 old warnings), the build passes with an HTTPS `VITE_API_URL` and fails with an `http://` one.
+- Backend on PostgreSQL (Docker): fast suite 305 passed, 10 deselected; slow suite 10 passed (3m51s). Guest sign-in now has its own `guest_limiter` (a test shows an exhausted guest bucket does not block `/auth/login`).
+- Smoke test (flag on, second uvicorn inside the backend container, test rows deleted): guest login 200; guest POST /bookings 403; guest GET /professors 200; guest GET /admin/users 403; guest POST /admin/users/faculty 403; student register and login 200; flag off: guest-status `enabled: false`, POST /auth/guest 404. Not verified: a successful student booking (no professor in the dev DB is bookable online; the booking POST got the handler's 400, not the guest 403).
+
+### Open questions
+- On Render, `request.client.host` is probably Render's proxy rather than the visitor (uvicorn trusts `X-Forwarded-For` only from 127.0.0.1). The guest limit (15/min) is then shared by all visitors, which is stricter, not weaker; the login limiter behaves the same today. Trusting a forwarded header would need Render's exact header semantics confirmed first.
+- The guest email is `guest@ucms.invalid`: a reserved domain that can never be a real address. It deliberately fails the `@thapar.edu` check, so sign-in cannot reach it. Confirm this matches "passes the app's email validation".
+- The frontend tests cover the guest rules (`lib/guest.js`), not rendered components: the repo has no DOM test setup and none was added.
+
+### Exact next step
+Update WSL and start Docker Desktop. Run `docker compose exec backend pytest -m "not slow"` and expect 292 + 12 = 304 passed. Then review and commit, and set `ALLOW_GUEST_LOGIN=true` on Render to turn it on.
+
 
 ## Session handoff (2026-12-04): README rewrite and commit-history audit
 

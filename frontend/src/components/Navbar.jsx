@@ -51,6 +51,7 @@ const GROUPS = [
 ];
 
 function accountLinks(role) {
+  if (role === "guest") return []; // guests have no personal pages
   return [
     ...(role === "faculty"
       ? [
@@ -136,10 +137,10 @@ function UserMenu({ user, logout, pathname }) {
             </Link>
           </DropdownMenuItem>
         ))}
-        <DropdownMenuSeparator />
+        {user.role !== "guest" && <DropdownMenuSeparator />}
         <DropdownMenuItem onSelect={logout}>
           <LogOut aria-hidden="true" />
-          Sign out
+          {user.role === "guest" ? "Sign in" : "Sign out"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -163,7 +164,7 @@ function SheetLink({ to, label, Icon, pathname }) {
 }
 
 function MobileMenu({ user, logout, pathname }) {
-  const sections = [...GROUPS, ...(user ? [{ label: "Account", links: accountLinks(user.role) }] : [])];
+  const sections = [...GROUPS, ...(user && user.role !== "guest" ? [{ label: "Account", links: accountLinks(user.role) }] : [])];
   return (
     <Sheet>
       <SheetTrigger className="focus-ring grid size-11 place-items-center rounded-pill text-ink-900 hover:bg-tint md:hidden">
@@ -213,7 +214,7 @@ function MobileMenu({ user, logout, pathname }) {
                 className="focus-ring flex min-h-12 w-full items-center gap-3 rounded-field px-3 text-body text-ink-900 hover:bg-tint"
               >
                 <LogOut aria-hidden="true" className="size-5 text-ink-600" />
-                Sign out
+                {user.role === "guest" ? "Sign in" : "Sign out"}
               </button>
             </SheetClose>
           </div>
@@ -244,7 +245,7 @@ function Navbar() {
           ))}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          {user && <NotificationBell />}
+          {user && user.role !== "guest" && <NotificationBell />}
           {user && (
             <div className="hidden md:block">
               <UserMenu user={user} logout={logout} pathname={pathname} />

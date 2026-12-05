@@ -3,6 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, CalendarCheck2, Mail, MapPin, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { bookAppointment, checkBookable, checkTimetableClash } from "../../api/booking";
+import { useAuth } from "../../context/AuthContext";
+import { bookingAction } from "../../lib/guest";
+import { GuestLocked } from "../GuestMode";
 import { STORAGE_KEY } from "../../utils/timetable";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,6 +39,7 @@ function Summary({ professor, slot, onBack, onBooked }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const group = localStorage.getItem(STORAGE_KEY);
+  const canBook = bookingAction(useAuth().user) === "book";
 
   useEffect(() => {
     if (!group) return;
@@ -50,6 +54,7 @@ function Summary({ professor, slot, onBack, onBooked }) {
 
   async function submit(event) {
     event.preventDefault();
+    if (!canBook) return; // guests never send a booking request
     if (!purpose.trim()) return setError("Add a short purpose so the professor can prepare.");
     setSubmitting(true);
     setError(null);
@@ -98,11 +103,15 @@ function Summary({ professor, slot, onBack, onBooked }) {
           {error}
         </p>
       )}
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" loading={submitting} className="flex-1">
-          <CalendarCheck2 aria-hidden="true" />
-          Confirm request
-        </Button>
+      <div className="flex flex-wrap items-start gap-3">
+        {canBook ? (
+          <Button type="submit" loading={submitting} className="flex-1">
+            <CalendarCheck2 aria-hidden="true" />
+            Confirm request
+          </Button>
+        ) : (
+          <GuestLocked label="Sign in to book" className="flex-1" />
+        )}
         <Button type="button" variant="ghost" onClick={onBack}>
           <ArrowLeft aria-hidden="true" />
           Change time
