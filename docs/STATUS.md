@@ -2,6 +2,21 @@
 
 _Last updated: 2026-12-23. This document reflects what was actually run and observed, not assumptions._
 
+## Session handoff (2026-12-23): 3D 404 page
+
+On `simar`, frontend only, no new dependency.
+
+### Done
+- `pages/NotFound.jsx` shows a miniature red-stone campus whose buildings spell 404. A map pin follows the pointer and lights the windows near it. `components/account/campusModel.js` is plain WebGL2: it reads its colours from the DESIGN.md tokens and draws only while something moves.
+- Reduced motion shows the finished model without the opening animation or camera tilt; without WebGL2 a plain "404" is shown.
+- `styles/ui.css` uses `@theme static`, so every colour token is available to the model.
+
+### Verified
+- Headless Chrome at 1280px and 375px, reduced motion, no WebGL2, leaving the page; one mesh test. Not checked on a real phone or in Safari.
+
+### Exact next step
+Push `simar`, fast-forward `dev`, then open any unknown address on the live site.
+
 ## Session handoff (2026-12-23): project-wide bug audit
 
 On `simar`. No migration, no new dependency, no config change.

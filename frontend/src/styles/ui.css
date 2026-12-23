@@ -53,7 +53,8 @@
 @import "../index.css" layer(legacy);
 @import "../App.css" layer(legacy);
 
-@theme {
+/* static: emit every token, because the 404 model reads colours that no class uses. */
+@theme static {
   /* Colour: DESIGN.md section 2. The default Tailwind palette is removed so
      only these tokens exist. */
   --color-*: initial;
