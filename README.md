@@ -328,7 +328,7 @@ Visitors can browse the live site read-only without an account. It is off by def
   create-account page only when it is on. No frontend variable is needed.
 - **Guests can** view everything a student can: the faculty directory and profiles, open
   booking slots, the timetable, the academic calendar, the campus map, societies, and the
-  Lost & Found list and photos.
+  Lost & Found list and photos. The API leaves out a reporter's name and phone number for guests.
 - **Guests cannot** change anything. Booking, Lost & Found reports and uploads, elective
   choices, notifications, profile and password changes are disabled with a sign-in prompt,
   and admin, faculty and personal pages send guests home.

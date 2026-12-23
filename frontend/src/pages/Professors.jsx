@@ -36,20 +36,25 @@ function Professors() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const timeout = setTimeout(() => {
       setLoading(true);
       setError(null);
 
       fetchProfessors({ search, department, page })
         .then((data) => {
+          if (cancelled) return;
           setProfessors(data.items);
           setTotal(data.total);
         })
-        .catch(() => setError("Couldn't load professors. Check your connection and try again."))
-        .finally(() => setLoading(false));
+        .catch(() => !cancelled && setError("Couldn't load professors. Check your connection and try again."))
+        .finally(() => !cancelled && setLoading(false));
     }, 300);
 
-    return () => clearTimeout(timeout);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [search, department, page, reload]);
 
   const pageCount = Math.max(1, Math.ceil(total / PROFESSORS_PAGE_SIZE));

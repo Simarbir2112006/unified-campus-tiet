@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, or_, select
 
 from app.db.session import get_session
@@ -117,6 +117,9 @@ def update_society(
         session.add(society)
         session.commit()
         session.refresh(society)
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(status_code=400, detail="That name is already used by another society, or a required field is empty.")
     except SQLAlchemyError:
         session.rollback()
         raise HTTPException(status_code=500, detail="Could not update society")

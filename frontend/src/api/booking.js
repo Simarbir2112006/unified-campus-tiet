@@ -8,6 +8,7 @@ async function parseResponse(response) {
     try {
       const body = await response.json();
       if (typeof body.detail === "string") detail = body.detail;
+      else if (Array.isArray(body.detail) && body.detail[0]?.msg) detail = body.detail[0].msg;
     } catch {
       // no JSON body
     }

@@ -48,3 +48,8 @@ def test_cors_allows_only_configured_origin(client):
     assert allowed.headers.get("access-control-allow-origin") == origin
     blocked = client.options("/auth/me", headers={"Origin": "http://evil.example", **preflight})
     assert "access-control-allow-origin" not in blocked.headers
+
+
+def test_unreadable_workbook_is_a_400(client, admin_headers):
+    response = client.post("/timetable/admin/upload", files={"file": ("a.xlsx", b"not a workbook")}, headers=admin_headers)
+    assert response.status_code == 400

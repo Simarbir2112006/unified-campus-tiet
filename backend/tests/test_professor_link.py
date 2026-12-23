@@ -96,3 +96,23 @@ def test_cannot_link_same_user_to_two_professors(
     assert response.status_code == 400
 
     client.delete(f"/professors/{sample_professors[0].id}/link-user", headers=admin_headers)
+
+
+def test_linking_an_admin_keeps_their_admin_role(client, admin_headers, sample_professors):
+    professor_id = sample_professors[0].id
+    admin_id = client.get("/auth/me", headers=admin_headers).json()["id"]
+    assert client.post(f"/professors/{professor_id}/link-user", json={"user_id": admin_id}, headers=admin_headers).status_code == 200
+    assert client.get("/auth/me", headers=admin_headers).json()["role"] == "admin"
+    # A linked professor can be neither re-linked to someone else nor deleted.
+    assert client.delete(f"/professors/{professor_id}", headers=admin_headers).status_code == 400
+    assert client.delete(f"/professors/{professor_id}/link-user", headers=admin_headers).status_code == 200
+    assert client.get("/auth/me", headers=admin_headers).json()["role"] == "admin"
+
+
+def test_linked_professor_cannot_be_relinked_to_another_account(client, admin_headers, linkable_user, sample_professors):
+    user_id, _token = linkable_user
+    url = f"/professors/{sample_professors[0].id}/link-user"
+    admin_id = client.get("/auth/me", headers=admin_headers).json()["id"]
+    client.post(url, json={"user_id": user_id}, headers=admin_headers)
+    assert client.post(url, json={"user_id": admin_id}, headers=admin_headers).status_code == 400
+    client.delete(url, headers=admin_headers)

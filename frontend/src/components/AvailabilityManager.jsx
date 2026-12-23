@@ -233,7 +233,7 @@ function AvailabilityManager({ professorId, initialAutoConfirm = false, onBlacko
                         {WEEKDAYS[w.weekday]}, <span className="whitespace-nowrap">{clock(w.start_time)} to {clock(w.end_time)}</span>
                       </>
                     }
-                    meta={`${w.slot_minutes}-minute slots, up to ${w.max_per_day} a day`}
+                    meta={`${w.slot_minutes}-minute slots${w.max_per_day ? `, up to ${w.max_per_day} a day` : ""}`}
                     removeLabel={`Remove ${windowLabel(w)}`}
                     confirm={{
                       title: "Remove this window?",

@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { CircleAlert, CircleCheck, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { fetchGuestStatus } from "../api/auth";
-import { WAKE_HINT_DELAY_MS, guestButtonVisible } from "../lib/guest";
+import { STATUS_RETRY_MS, WAKE_HINT_DELAY_MS, guestButtonVisible } from "../lib/guest";
 import { APP_NAME, DISCLAIMER, LOGO_SRC } from "../brand";
 import { PASSWORD_MIN, isFacultyFormatEmail, isValidFullName } from "../utils/authValidation";
 import { cn } from "@/lib/utils";
@@ -62,11 +62,26 @@ function Login() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchGuestStatus()
-      .then((status) => !cancelled && setGuestStatus(status))
-      .catch(() => {});
+    let retry;
+    const hint = setTimeout(() => setWaking(true), WAKE_HINT_DELAY_MS);
+    // Keep asking: a sleeping server can fail the first request, and giving up
+    // would hide the guest button until a page reload.
+    const check = () =>
+      fetchGuestStatus()
+        .then((status) => {
+          if (cancelled) return;
+          clearTimeout(hint);
+          setWaking(false);
+          setGuestStatus(status);
+        })
+        .catch(() => {
+          if (!cancelled) retry = setTimeout(check, STATUS_RETRY_MS);
+        });
+    check();
     return () => {
       cancelled = true;
+      clearTimeout(hint);
+      clearTimeout(retry);
     };
   }, []);
 
@@ -104,7 +119,7 @@ function Login() {
     setSuccessMsg("");
 
     const emailClean = sanitizeInput(loginEmail).toLowerCase();
-    const pass = loginPassword.trim();
+    const pass = loginPassword;
 
     // Prevent malicious payload injection
     if (/[<>'";]|--|\/\*/.test(emailClean)) {
@@ -144,7 +159,7 @@ function Login() {
 
     const nameClean = sanitizeInput(regFullName);
     const emailClean = sanitizeInput(regEmail).toLowerCase();
-    const pass = regPassword.trim();
+    const pass = regPassword;
 
     // Injection protection
     if (/[<>'";]|--|\/\*/.test(emailClean) || /[<>{}[\];/\\]/.test(nameClean)) {
@@ -197,7 +212,7 @@ function Login() {
     setError("");
     setSuccessMsg("");
   };
-  const tooShort = regPassword && regPassword.trim().length < PASSWORD_MIN;
+  const tooShort = regPassword && regPassword.length < PASSWORD_MIN;
   const regEmailValid = isThaparEmail(regEmail);
 
   return (
@@ -354,7 +369,7 @@ function Login() {
                   <p id="reg-password-min" className={cn("flex items-center gap-1.5 text-small", tooShort ? "font-medium text-danger" : "text-ink-600")}>
                     {tooShort && <CircleAlert aria-hidden="true" className="size-4 shrink-0" />}
                     {tooShort
-                      ? `Too short: at least ${PASSWORD_MIN} characters (${PASSWORD_MIN - regPassword.trim().length} more)`
+                      ? `Too short: at least ${PASSWORD_MIN} characters (${PASSWORD_MIN - regPassword.length} more)`
                       : `At least ${PASSWORD_MIN} characters.`}
                   </p>
                   {regPassword && (
@@ -397,11 +412,13 @@ function Login() {
             </TabsContent>
           </Tabs>
 
-          {guestButtonVisible(guestStatus) && (
+          {(guestButtonVisible(guestStatus) || waking) && (
             <div className="mt-6 flex flex-col gap-2 border-t border-border pt-6">
-              <Button type="button" variant="secondary" size="lg" className="w-full" loading={guestLoading} disabled={loading} onClick={handleGuest}>
-                {guestLoading ? "Starting guest session…" : "Continue as guest"}
-              </Button>
+              {guestButtonVisible(guestStatus) && (
+                <Button type="button" variant="secondary" size="lg" className="w-full" loading={guestLoading} disabled={loading} onClick={handleGuest}>
+                  {guestLoading ? "Starting guest session…" : "Continue as guest"}
+                </Button>
+              )}
               <p className="text-center text-small text-ink-600" aria-live="polite">
                 {waking ? "Waking up the server… This can take up to a minute." : "Browse everything read-only. No account needed."}
               </p>

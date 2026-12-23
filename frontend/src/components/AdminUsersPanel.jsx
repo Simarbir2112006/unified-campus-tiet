@@ -185,6 +185,7 @@ function AdminUsersPanel({ token }) {
   ];
 
   function rowActions(u) {
+    if (u.role === "guest") return []; // the shared guest account can't be reset or linked
     const actions = [{ label: "Reset password", icon: KeyRound, disabled: busy, onSelect: () => resetPassword(u) }];
     if (u.linked_professor_id) {
       actions.push({

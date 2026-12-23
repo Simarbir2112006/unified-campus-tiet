@@ -179,17 +179,21 @@ function LostFound() {
   };
 
   useEffect(() => {
+    let cancelled = false;
     const timeout = setTimeout(() => {
       setLoading(true);
       setError(null);
 
       fetchReports({ type: typeFilter, search, status: statusFilter })
-        .then(setReports)
-        .catch((err) => setError(err.message || "Couldn't load reports."))
-        .finally(() => setLoading(false));
+        .then((items) => !cancelled && setReports(items))
+        .catch((err) => !cancelled && setError(err.message || "Couldn't load reports."))
+        .finally(() => !cancelled && setLoading(false));
     }, 300);
 
-    return () => clearTimeout(timeout);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [search, typeFilter, statusFilter, refreshKey]);
 
   const hasFilters = Boolean(search) || typeFilter !== "All" || Boolean(statusFilter);

@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -127,19 +128,18 @@ def available_slots(session: Session, professor_id: int) -> list[datetime]:
             select(AvailabilityBlackout.date).where(AvailabilityBlackout.professor_id == professor_id)
         ).all()
     )
-    confirmed_starts = set(
-        session.exec(
-            select(Appointment.start_at).where(
-                Appointment.professor_id == professor_id,
-                Appointment.status == AppointmentStatus.CONFIRMED,
-            )
-        ).all()
-    )
+    confirmed = session.exec(
+        select(Appointment.start_at, Appointment.end_at).where(
+            Appointment.professor_id == professor_id,
+            Appointment.status == AppointmentStatus.CONFIRMED,
+        )
+    ).all()
+    confirmed_per_day = Counter(to_campus_time(start).date() for start, _ in confirmed)
     held_starts = set(_held_proposal_starts(session, professor_id))
 
     now = datetime.now(timezone.utc)
     today = to_campus_time(now).date()
-    slots: list[datetime] = []
+    slots: set[datetime] = set()  # a set: windows may overlap
 
     for offset in range(BOOKING_HORIZON_DAYS):
         day = today + timedelta(days=offset)
@@ -148,12 +148,15 @@ def available_slots(session: Session, professor_id: int) -> list[datetime]:
         for window in windows:
             if window.weekday != day.weekday():
                 continue
+            if window.max_per_day is not None and confirmed_per_day[day] >= window.max_per_day:
+                continue
             slot_start = datetime.combine(day, window.start_time, tzinfo=CAMPUS_TZ)
             window_end = datetime.combine(day, window.end_time, tzinfo=CAMPUS_TZ)
             step = timedelta(minutes=window.slot_minutes)
             while slot_start + step <= window_end:
-                if slot_start > now and slot_start not in confirmed_starts and slot_start not in held_starts:
-                    slots.append(slot_start.astimezone(timezone.utc))
+                taken = any(start < slot_start + step and end > slot_start for start, end in confirmed)
+                if slot_start > now and not taken and slot_start not in held_starts:
+                    slots.add(slot_start.astimezone(timezone.utc))
                 slot_start += step
 
     return sorted(slots)
@@ -198,7 +201,7 @@ def _matching_window(session: Session, professor_id: int, start_at: datetime) ->
         day = local.date()
         slot_start = datetime.combine(day, window.start_time, tzinfo=CAMPUS_TZ)
         window_end = datetime.combine(day, window.end_time, tzinfo=CAMPUS_TZ)
-        if slot_start <= start_at < window_end:
+        if slot_start <= start_at and start_at + timedelta(minutes=window.slot_minutes) <= window_end:
             offset_seconds = (start_at - slot_start).total_seconds()
             if offset_seconds % (window.slot_minutes * 60) == 0:
                 return window
@@ -266,11 +269,10 @@ def _assert_max_per_day(session: Session, professor: Professor, window: Availabi
         raise BookingError("This professor has no more slots available that day")
 
 
-def _assert_slot_free(
+def _professor_is_busy(
     session: Session, professor_id: int, start_at: datetime, end_at: datetime, exclude_appointment_id: int | None = None
-) -> None:
-    """Slot occupancy: no other CONFIRMED appointment with this professor
-    overlaps, and the slot isn't held by another student's live proposal."""
+) -> bool:
+    """Another CONFIRMED appointment with this professor overlaps the slot."""
     query = select(Appointment.id).where(
         Appointment.professor_id == professor_id,
         Appointment.status == AppointmentStatus.CONFIRMED,
@@ -279,9 +281,17 @@ def _assert_slot_free(
     )
     if exclude_appointment_id is not None:
         query = query.where(Appointment.id != exclude_appointment_id)
-    if session.exec(query).first() is not None or start_at in _held_proposal_starts(
-        session, professor_id, exclude_appointment_id
-    ):
+    return session.exec(query).first() is not None
+
+
+def _assert_slot_free(
+    session: Session, professor_id: int, start_at: datetime, end_at: datetime, exclude_appointment_id: int | None = None
+) -> None:
+    """Slot occupancy: the professor isn't busy, and the slot isn't held by
+    another student's live proposal."""
+    if _professor_is_busy(
+        session, professor_id, start_at, end_at, exclude_appointment_id
+    ) or start_at in _held_proposal_starts(session, professor_id, exclude_appointment_id):
         raise BookingError("That slot is no longer available")
 
 
@@ -368,10 +378,11 @@ def create_appointment(
 
     faculty_user = session.get(User, professor.linked_user_id) if professor.linked_user_id else None
     if faculty_user:
+        when = to_campus_time(start_at).strftime("%a %d %b, %I:%M %p")
         message = (
-            f"New appointment confirmed with {student.full_name} for {start_at.isoformat()}."
+            f"New appointment confirmed with {student.full_name} for {when}."
             if auto_confirm
-            else f"New appointment request from {student.full_name} for {start_at.isoformat()}."
+            else f"New appointment request from {student.full_name} for {when}."
         )
         notify(session, faculty_user, appointment, message)
 
@@ -580,6 +591,9 @@ def transition_appointment(
         ).first()
         if proposal is None:
             raise BookingError("That is not one of the proposed slots")
+        # The unique index only catches an identical start; this also catches a partial overlap.
+        if _professor_is_busy(session, professor.id, proposal.start_at, proposal.end_at, appointment.id):
+            raise BookingError("That slot was just taken - ask the professor to propose another time")
         _assert_no_student_overlap(session, appointment.student_user_id, proposal.start_at, proposal.end_at, appointment.id)
         appointment.start_at = proposal.start_at
         appointment.end_at = proposal.end_at

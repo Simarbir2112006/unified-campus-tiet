@@ -1,9 +1,7 @@
-import { parseIsoDate } from "../../utils/dates.js";
+import { isoDate, parseIsoDate } from "../../utils/dates.js";
 
-// Same as the old form: the date default and max come from the UTC day.
-export function today() {
-  return new Date().toISOString().split("T")[0];
-}
+/** The date default and max: the local calendar day (the UTC day is still yesterday until 5:30 AM IST). */
+export const today = () => isoDate(new Date());
 
 export function emptyReport(type = "LOST") {
   return { type, name: "", roll: "", contact: "", item: "", location: "", date: today(), description: "" };

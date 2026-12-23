@@ -3,6 +3,9 @@
 
 export const GUEST_READ_ONLY = "Guests have read-only access. Sign in to do this.";
 export const GUEST_ENDED = "Your guest session ended. Sign in, or continue as a guest again.";
+export const SESSION_ENDED = "Your session ended. Please sign in again.";
+// How often the sign-in page asks again when the server didn't answer.
+export const STATUS_RETRY_MS = 4000;
 export const BANNER_DISMISSED_KEY = "ucms_guest_banner_dismissed";
 // Render's free tier can take 30-60 s to wake; say so once a request is slow.
 export const WAKE_HINT_DELAY_MS = 3000;

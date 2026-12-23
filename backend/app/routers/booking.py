@@ -8,6 +8,7 @@ from app.models.booking import (
     Appointment,
     AppointmentEvent,
     AppointmentProposal,
+    AppointmentStatus,
     AvailabilityBlackout,
     AvailabilityWindow,
     Notification,
@@ -424,7 +425,7 @@ def mark_no_show(
 
 @router.get("/bookings/admin", response_model=list[AppointmentRead])
 def admin_all_appointments(
-    status: str | None = Query(default=None),
+    status: AppointmentStatus | None = Query(default=None),
     professor_id: int | None = Query(default=None),
     session: Session = Depends(get_session),
     _admin: User = Depends(require_admin),

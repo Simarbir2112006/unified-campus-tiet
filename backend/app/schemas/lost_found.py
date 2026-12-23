@@ -24,10 +24,11 @@ class LostFoundReportSummary(SQLModel):
 class LostFoundReportDetail(LostFoundReportSummary):
     """Detail shape. Adds reporter_name + contact_number so a finder/owner can
     be reached, per the V1 privacy decision - but still never roll_number.
+    Both are null for guests, who are anonymous visitors.
     """
 
-    reporter_name: str
-    contact_number: str
+    reporter_name: str | None
+    contact_number: str | None
 
 
 class StatusUpdate(SQLModel):

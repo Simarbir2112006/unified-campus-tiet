@@ -565,3 +565,10 @@ def test_email_format_is_fast_on_adversarial_input(payload):
     email_format(payload)
     parse_student_email(payload)
     assert time.perf_counter() - start < 0.1
+
+
+def test_password_may_contain_any_ordinary_symbol(client):
+    """Regression: "#" and "--" were refused as an injection payload."""
+    credentials = {"email": "psymbol_be23@thapar.edu", "password": "Str#ng--Pass;1"}
+    assert client.post("/auth/register", json={"full_name": "Pass Symbol", **credentials}).status_code == 201
+    assert client.post("/auth/login", json=credentials).status_code == 200

@@ -9,6 +9,7 @@ import {
   updateReportStatus,
 } from "../api/lostFound";
 import { useAuth } from "../context/AuthContext";
+import { GuestLocked } from "../components/GuestMode";
 import { formatReportDate } from "../components/lost-found/report";
 import { useReturnFocus } from "../components/lost-found/useReturnFocus";
 import { DetailLayout, EmptyState, ErrorState, FormDialog, PageBody, PageHeader, PageShell, StatusBadge } from "@/components/patterns";
@@ -43,7 +44,7 @@ function Detail({ icon: Icon, label, children }) {
 function LostFoundDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const isAdmin = user?.role === "admin";
 
   const [report, setReport] = useState(null);
@@ -211,12 +212,16 @@ function LostFoundDetail() {
                   <Detail icon={CalendarDays} label="Date">
                     <time dateTime={report.date} className="tabular-nums">{formatReportDate(report.date)}</time>
                   </Detail>
-                  <Detail icon={UserRound} label="Reported by">{report.reporter_name}</Detail>
-                  <Detail icon={Phone} label="Contact number">
-                    <a href={`tel:${report.contact_number}`} className="focus-ring rounded-chip text-primary tabular-nums underline-offset-4 hover:underline">
-                      {report.contact_number}
-                    </a>
-                  </Detail>
+                  {!isGuest && (
+                    <>
+                      <Detail icon={UserRound} label="Reported by">{report.reporter_name}</Detail>
+                      <Detail icon={Phone} label="Contact number">
+                        <a href={`tel:${report.contact_number}`} className="focus-ring rounded-chip text-primary tabular-nums underline-offset-4 hover:underline">
+                          {report.contact_number}
+                        </a>
+                      </Detail>
+                    </>
+                  )}
                 </dl>
               </CardContent>
             </Card>
@@ -233,6 +238,9 @@ function LostFoundDetail() {
                   <StatusBadge status={report.type} />
                   <StatusBadge status={report.status} />
                 </div>
+                {isGuest ? (
+                  <GuestLocked label="Sign in to contact the reporter" />
+                ) : (
                 <div className="flex flex-col gap-3">
                   <p className="text-small text-ink-600">
                     {isLost ? `Found it? Get in touch with ${firstName}.` : `Is it yours? Get in touch with ${firstName}.`}
@@ -250,6 +258,7 @@ function LostFoundDetail() {
                     </a>
                   </Button>
                 </div>
+                )}
                 {!isAdmin && report.status === "OPEN" && (
                   <p className="flex items-start gap-2 text-small text-ink-600">
                     <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

@@ -13,8 +13,7 @@ import { ACTION_LABELS, formatTime, formatWhen } from "@/components/appointments
 // Events that describe the appointment itself rather than a person's action.
 const PASSIVE = new Set(["auto_declined", "expired", "completed", "marked_no_show", "migrated"]);
 
-function AppointmentDetail() {
-  const { id } = useParams();
+function AppointmentThread({ id }) {
   const { user } = useAuth();
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState(null);
@@ -230,4 +229,8 @@ function AppointmentDetail() {
   );
 }
 
-export default AppointmentDetail;
+/** Keyed by id: opening another appointment (from a notification) never shows the previous one's data. */
+export default function AppointmentDetail() {
+  const { id } = useParams();
+  return <AppointmentThread key={id} id={id} />;
+}

@@ -121,3 +121,9 @@ def test_admin_can_create_update_delete_professor(client, admin_headers):
 
     get_res = client.get(f"/professors/{professor_id}", headers=admin_headers)
     assert get_res.status_code == 404
+
+
+def test_editing_to_a_duplicate_email_is_a_400(client, admin_headers, sample_professors):
+    first, second = sample_professors
+    response = client.patch(f"/professors/{second.id}", json={"official_email": first.official_email}, headers=admin_headers)
+    assert response.status_code == 400

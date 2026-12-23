@@ -15,6 +15,7 @@ export function GroupSearch({ inputId, value, onChange, onSelect, year, onYearCh
   const needle = normalizeGroupCode(value);
 
   useEffect(() => {
+    let cancelled = false;
     const timeout = setTimeout(() => {
       if (!needle && !year) {
         setStatus("idle");
@@ -23,12 +24,16 @@ export function GroupSearch({ inputId, value, onChange, onSelect, year, onYearCh
       setStatus("loading");
       searchGroups(needle, year)
         .then((groups) => {
+          if (cancelled) return;
           setResults(groups);
           setStatus("done");
         })
-        .catch(() => setStatus("error"));
+        .catch(() => !cancelled && setStatus("error"));
     }, 200);
-    return () => clearTimeout(timeout);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [needle, year]);
 
   // Display order: by year/section heading, then code.

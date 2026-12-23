@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, or_, select
 
 from app.db.session import get_session
@@ -139,6 +139,9 @@ def update_professor(
         session.add(professor)
         session.commit()
         session.refresh(professor)
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(status_code=400, detail="That email is already used by another professor, or a required field is empty.")
     except SQLAlchemyError:
         session.rollback()
         raise HTTPException(status_code=500, detail="Could not update professor")
@@ -155,10 +158,17 @@ def delete_professor(
     professor = session.get(Professor, professor_id)
     if professor is None:
         raise HTTPException(status_code=404, detail="Professor not found")
+    if professor.linked_user_id is not None:
+        raise HTTPException(status_code=400, detail="Unlink this professor's account before deleting them.")
 
     try:
         session.delete(professor)
         session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(
+            status_code=400, detail="This professor has availability or appointments, so they can't be deleted."
+        )
     except SQLAlchemyError:
         session.rollback()
         raise HTTPException(status_code=500, detail="Could not delete professor")
@@ -203,6 +213,9 @@ def link_professor_to_user(
     if user.role == "guest":
         raise HTTPException(status_code=400, detail="The guest account cannot be linked to a professor.")
 
+    if professor.linked_user_id not in (None, user.id):
+        raise HTTPException(status_code=400, detail="This professor is already linked to another account. Unlink it first.")
+
     already_linked = session.exec(
         select(Professor).where(Professor.linked_user_id == payload.user_id)
     ).first()
@@ -212,7 +225,8 @@ def link_professor_to_user(
         )
 
     professor.linked_user_id = user.id
-    user.role = "faculty"
+    if user.role != "admin":  # linking must never take away admin rights
+        user.role = "faculty"
     session.add(professor)
     session.add(user)
     session.commit()

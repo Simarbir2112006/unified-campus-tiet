@@ -65,6 +65,7 @@ function Timetable() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const timeout = setTimeout(() => {
       if (!groupParam) return;
       setLoading(true);
@@ -72,6 +73,7 @@ function Timetable() {
       setNotFound(false);
       Promise.all([fetchGroupSchedule(groupParam), fetchElectiveChoices(groupParam).catch(() => ({}))])
         .then(([sched, ch]) => {
+          if (cancelled) return; // another group was opened meanwhile
           if (!sched) {
             setNotFound(true);
             setSchedule(null);
@@ -81,10 +83,13 @@ function Timetable() {
           setChoices(ch);
           writeSaved(userRef.current, GROUP_KEY, sched.group.code);
         })
-        .catch((err) => setError(err.message || "Couldn't load this timetable."))
-        .finally(() => setLoading(false));
+        .catch((err) => !cancelled && setError(err.message || "Couldn't load this timetable."))
+        .finally(() => !cancelled && setLoading(false));
     }, 0);
-    return () => clearTimeout(timeout);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [groupParam, reloadKey]);
 
   const displayEntries = useMemo(

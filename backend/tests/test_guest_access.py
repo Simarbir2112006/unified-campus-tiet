@@ -6,7 +6,7 @@ editing this file.
 
 import re
 import time
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 from sqlmodel import Session, delete
@@ -15,6 +15,7 @@ from app.core.config import Settings
 from app.core.security import create_access_token, decode_access_token, guest_limiter, is_guest_token
 from app.db.session import engine
 from app.main import GUEST_READ_ONLY_DETAIL, SAFE_METHODS, app
+from app.models.lost_found import LostFoundReport, ReportType
 from app.models.user import User
 from app.routers import auth
 from app.routers.auth import GUEST_EMAIL, require_admin
@@ -214,3 +215,22 @@ def test_is_guest_token_only_matches_valid_guest_bearer_tokens():
     assert is_guest_token(f"bearer {guest}")
     for header in [None, "", "Bearer", f"Basic {guest}", f"Bearer {student}", "Bearer not-a-jwt"]:
         assert not is_guest_token(header)
+
+
+def test_guest_never_sees_a_reporters_contact_details(client, guest_headers, student_headers):
+    with Session(engine) as session:
+        report = LostFoundReport(type=ReportType.LOST, item_name="Guest test bag", description="x", location="Library",
+                                 date=date(2026, 9, 1), reporter_name="Private Person", roll_number="1",
+                                 contact_number="9999999999")
+        session.add(report)
+        session.commit()
+        report_id = report.id
+    try:
+        seen = client.get(f"/lost-found/reports/{report_id}", headers=guest_headers)
+        assert seen.status_code == 200
+        assert "9999999999" not in seen.text and "Private Person" not in seen.text
+        assert client.get(f"/lost-found/reports/{report_id}", headers=student_headers).json()["contact_number"] == "9999999999"
+    finally:
+        with Session(engine) as session:
+            session.exec(delete(LostFoundReport).where(LostFoundReport.id == report_id))
+            session.commit()

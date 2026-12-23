@@ -67,20 +67,25 @@ function Societies() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const timeout = setTimeout(() => {
       setLoading(true);
       setError(null);
 
       fetchSocieties({ search, category, page })
         .then((data) => {
+          if (cancelled) return;
           setSocieties(data.items);
           setTotal(data.total);
         })
-        .catch(() => setError("Couldn't load societies. Check your connection and try again."))
-        .finally(() => setLoading(false));
+        .catch(() => !cancelled && setError("Couldn't load societies. Check your connection and try again."))
+        .finally(() => !cancelled && setLoading(false));
     }, 300);
 
-    return () => clearTimeout(timeout);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [search, category, page, retryKey]);
 
   const pageCount = Math.max(1, Math.ceil(total / SOCIETIES_PAGE_SIZE));

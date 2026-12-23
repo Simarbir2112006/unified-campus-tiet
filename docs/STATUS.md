@@ -1,6 +1,33 @@
 # UCMS — Status
 
-_Last updated: 2026-12-05. This document reflects what was actually run and observed, not assumptions._
+_Last updated: 2026-12-23. This document reflects what was actually run and observed, not assumptions._
+
+## Session handoff (2026-12-23): project-wide bug audit
+
+On `simar`. No migration, no new dependency, no config change.
+
+### Done
+- **Guest login:** the sign-in page keeps asking `GET /auth/guest-status` until the API answers (one failed request used to hide "Continue as guest" until a reload) and shows the "Waking up the server" hint meanwhile. A late 401 from an earlier session no longer ends the new one. Tabs follow the shared session through the `storage` event, so an old tab's expiry timer can't sign out a newer session.
+- **Sessions (all users):** any 401 returns to sign-in with "Your session ended"; a backend outage during a reload no longer signs people out.
+- **Passwords:** `#` and `--` are accepted (the injection scan no longer covers passwords, which are only hashed), and the sign-in form no longer trims them.
+- **Booking:** no duplicate or overlapping slots, full days are hidden, a slot must end inside its window, accepting an overlapping proposal is refused, times without a timezone get 422, notifications show IST times, auto-confirmed bookings say "Appointment confirmed".
+- **Admin:** linking an admin to a professor keeps the admin role; a professor already linked can't be silently relinked; duplicate email/name edits, deleting a professor with bookings, a bad `.xlsx` and an unknown status filter return 400/422 instead of 500; timetable upload no longer blocks other requests.
+- **Lost & Found:** guests no longer receive a reporter's name or phone number from the API; the default date is the local day, not the UTC day.
+- **UI:** older search responses can't overwrite newer ones; switching appointments from a notification shows the right one; validation messages show instead of "status 422".
+
+### Verified
+- Backend 330 tests pass on throwaway PostgreSQL copies (320 fast, 10 slow). Frontend 45 tests pass, lint 0 errors (2 old warnings), build passes.
+- Browser (local, headless): guest sign-in four times in a row on desktop and mobile, failed and slow status check, late 401, two tabs, expiry, outage on reload; student sign-in, booking, appointment detail, Lost & Found.
+
+### Decisions made
+- Guests don't see Lost & Found contact details, because anyone on the internet can be a guest.
+
+### Open questions
+- On Render the per-IP limits (15 a minute for sign-in and for guests) are probably shared by all visitors; see the 2026-12-05 guest handoff.
+- The "today" card uses the device's clock, not IST. An admin cancelling an appointment notifies only the student.
+
+### Exact next step
+Review, commit, deploy `dev`, then try guest login twice on the live site.
 
 ## Session handoff (2026-12-05): per-user saved state, local-time greeting, favicon
 

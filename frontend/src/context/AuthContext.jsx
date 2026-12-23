@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { login as apiLogin, register as apiRegister, guestLogin, refreshSession, setPasswordWithLink } from "../api/auth";
 import { clearSaved, dropLegacy } from "../lib/userStorage";
-import { GUEST_ENDED, isGuest, tokenExpiresAt } from "../lib/guest";
+import { GUEST_ENDED, SESSION_ENDED, isGuest, tokenExpiresAt } from "../lib/guest";
 
 // Tokens live 24h; refreshing well inside that keeps an open tab signed in
 // (the backend caps the whole session at 7 days from sign-in).
@@ -33,8 +33,9 @@ export function AuthProvider({ children }) {
     setNotice("");
     setToken(res.access_token);
     setUser(res.user);
-    localStorage.setItem("ucms_token", res.access_token);
+    // Token last: other tabs read both when the token changes.
     localStorage.setItem("ucms_user", JSON.stringify(res.user));
+    localStorage.setItem("ucms_token", res.access_token);
   }, []);
 
   const logout = useCallback(() => {
@@ -45,10 +46,22 @@ export function AuthProvider({ children }) {
     setToken(null);
   }, []);
 
-  const endGuestSession = useCallback(() => {
+  const endSession = useCallback((message) => {
     logout();
-    setNotice(GUEST_ENDED);
+    setNotice(message);
   }, [logout]);
+
+  // Every tab shares one saved session. Without this, a tab left open on an old
+  // session signs the others out when that session ends.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== "ucms_token" && e.key !== null) return;
+      setToken(localStorage.getItem("ucms_token"));
+      setUser(readSavedUser());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   // Validate (and renew) the saved session on load
   useEffect(() => {
@@ -62,7 +75,7 @@ export function AuthProvider({ children }) {
 
       // Guests never refresh: the token is kept until it expires.
       if (isGuest(readSavedUser())) {
-        if ((tokenExpiresAt(savedToken) ?? 0) <= Date.now()) endGuestSession();
+        if ((tokenExpiresAt(savedToken) ?? 0) <= Date.now()) endSession(GUEST_ENDED);
         setIsLoading(false);
         return;
       }
@@ -72,15 +85,16 @@ export function AuthProvider({ children }) {
         if (res) persistSession(res);
         else logout();
       } catch {
-        // Backend unreachable or errored: same as before, start signed out
-        logout();
+        // Backend unreachable or errored: that says nothing about the session, so
+        // keep it unless the token has expired by its own clock.
+        if ((tokenExpiresAt(savedToken) ?? 0) <= Date.now()) logout();
       } finally {
         setIsLoading(false);
       }
     }
 
     verifySession();
-  }, [persistSession, logout, endGuestSession]);
+  }, [persistSession, logout, endSession]);
 
   // Keep an open tab's token fresh; sign out only when the server says the session is over.
   useEffect(() => {
@@ -93,24 +107,28 @@ export function AuthProvider({ children }) {
     return () => clearInterval(id);
   }, [token, user, persistSession, logout]);
 
-  // A guest session ends at token expiry, or on any 401 from the API.
+  // A session ends on any 401 from the API; a guest's also at token expiry (it never refreshes).
+  const guest = isGuest(user);
   useEffect(() => {
-    if (!token || !isGuest(user)) return undefined;
+    if (!token) return undefined;
+    let current = true;
+    const end = () => current && endSession(guest ? GUEST_ENDED : SESSION_ENDED);
     const delay = Math.min(Math.max(0, (tokenExpiresAt(token) ?? 0) - Date.now()), MAX_TIMEOUT_MS);
-    const timer = setTimeout(endGuestSession, delay);
-    // The API modules call fetch directly (no shared client), so the 401 check
-    // wraps fetch, and only while a guest is signed in.
+    const timer = guest ? setTimeout(end, delay) : undefined;
+    // The API modules call fetch directly (no shared client), so the 401 check wraps fetch.
+    // A late 401 from an earlier session must not end this one, hence `current`.
     const originalFetch = window.fetch;
     window.fetch = async (...args) => {
       const response = await originalFetch.apply(window, args);
-      if (response.status === 401) endGuestSession();
+      if (response.status === 401) end();
       return response;
     };
     return () => {
+      current = false;
       clearTimeout(timer);
       window.fetch = originalFetch;
     };
-  }, [token, user, endGuestSession]);
+  }, [token, guest, endSession]);
 
   const loginAsGuest = useCallback(async () => {
     const res = await guestLogin();

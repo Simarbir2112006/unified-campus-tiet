@@ -1,6 +1,6 @@
 from datetime import date, datetime, time
 
-from pydantic import Field, model_validator
+from pydantic import AwareDatetime, Field, model_validator
 from sqlmodel import SQLModel
 
 
@@ -36,7 +36,7 @@ class AvailabilityBlackoutRead(AvailabilityBlackoutCreate):
 
 class AppointmentCreate(SQLModel):
     professor_id: int
-    start_at: datetime
+    start_at: AwareDatetime
     purpose: str
     group_code: str | None = None  # optional, enables the timetable-clash warning
 
@@ -91,16 +91,16 @@ class ConfirmRequest(SQLModel):
 
 
 class ProposeRequest(SQLModel):
-    slots: list[datetime]
+    slots: list[AwareDatetime]
     note: str | None = None
 
 
 class AcceptProposalRequest(SQLModel):
-    start_at: datetime
+    start_at: AwareDatetime
 
 
 class RequestOtherDayRequest(SQLModel):
-    start_at: datetime
+    start_at: AwareDatetime
     purpose: str | None = None
 
 

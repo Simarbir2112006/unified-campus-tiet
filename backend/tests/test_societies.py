@@ -98,3 +98,9 @@ def test_create_society_duplicate_name_rejected(client, admin_headers, sample_so
         headers=admin_headers,
     )
     assert response.status_code == 400
+
+
+def test_renaming_to_a_duplicate_name_is_a_400(client, admin_headers, sample_societies):
+    first, second = sample_societies
+    response = client.patch(f"/societies/{second.id}", json={"name": first.name}, headers=admin_headers)
+    assert response.status_code == 400

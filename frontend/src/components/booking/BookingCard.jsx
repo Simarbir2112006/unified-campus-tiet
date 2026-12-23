@@ -60,8 +60,7 @@ function Summary({ professor, slot, onBack, onBooked }) {
     setSubmitting(true);
     setError(null);
     try {
-      await bookAppointment({ professorId: professor.id, startAt: slot, purpose, groupCode: group });
-      onBooked();
+      onBooked(await bookAppointment({ professorId: professor.id, startAt: slot, purpose, groupCode: group }));
     } catch (err) {
       setError(err.message || "Couldn’t send the request. Try another time.");
     } finally {
@@ -168,7 +167,7 @@ export function BookingCard({ professor }) {
     let cancelled = false;
     checkBookable(professor.id)
       .then((res) => !cancelled && setBookable(res.bookable))
-      .catch(() => !cancelled && setBookable(false));
+      .catch(() => !cancelled && setBookable(true)); // unknown: let the slot picker load, or show its own error
     return () => {
       cancelled = true;
     };
@@ -183,9 +182,10 @@ export function BookingCard({ professor }) {
     if (next.length) setStep("confirm");
   };
   const reset = () => setStep("pick");
-  function booked() {
-    toast.success("Request sent", {
-      description: `${formatSlot(slot)}. You’ll be notified when ${withTitle(professor.name)} replies.`,
+  function booked(appointment) {
+    const confirmed = appointment.status === "confirmed"; // the professor auto-confirms
+    toast.success(confirmed ? "Appointment confirmed" : "Request sent", {
+      description: confirmed ? `${formatSlot(slot)}.` : `${formatSlot(slot)}. You’ll be notified when ${withTitle(professor.name)} replies.`,
       action: { label: "My appointments", onClick: () => navigate("/appointments") },
     });
     setSelected([]);

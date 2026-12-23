@@ -155,7 +155,7 @@ def list_reports(
 def get_report(
     report_id: int,
     session: Session = Depends(get_session),
-    _user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
     try:
         report = session.get(LostFoundReport, report_id)
@@ -165,6 +165,10 @@ def get_report(
     if report is None:
         raise HTTPException(status_code=404, detail="Report not found")
 
+    if user.role == "guest":
+        return LostFoundReportDetail(
+            **report.model_dump(exclude={"reporter_name", "contact_number"}), reporter_name=None, contact_number=None
+        )
     return report
 
 

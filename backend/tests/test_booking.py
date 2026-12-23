@@ -773,3 +773,98 @@ def test_blackouts_only_manageable_by_owner_or_admin(client, student_headers, ad
     # Wrong professor in the path doesn't reach another professor's blackout.
     assert client.delete(f"/professors/999999999/availability/blackouts/{created.json()['id']}", headers=admin_headers).status_code == 404
     assert client.delete(f"{url}/{created.json()['id']}", headers=admin_headers).status_code == 200
+
+
+# --- slot rules ---
+
+
+def _slots(client, headers, professor_id):
+    return [datetime.fromisoformat(s) for s in client.get(f"/professors/{professor_id}/available-slots", headers=headers).json()]
+
+
+def test_slot_must_end_inside_the_window(client, student_headers, bookable_professor):
+    professor_id = bookable_professor["professor_id"]
+    with Session(engine) as session:
+        window = session.exec(select(AvailabilityWindow).where(AvailabilityWindow.professor_id == professor_id)).one()
+        window.slot_minutes = 40  # 10:00-11:30 fits 10:00 and 10:40; 11:20 would run to 12:00
+        session.add(window)
+        session.commit()
+    late = bookable_professor["slot"] + timedelta(minutes=80)
+    assert _book(client, student_headers, professor_id, late).status_code == 400
+
+
+def test_booking_needs_a_timezone(client, student_headers, bookable_professor):
+    naive = bookable_professor["slot"].replace(tzinfo=None)
+    assert _book(client, student_headers, bookable_professor["professor_id"], naive).status_code == 422
+
+
+def test_overlapping_windows_list_each_slot_once_and_hide_overlaps(client, student_headers, bookable_professor):
+    professor_id, slot = bookable_professor["professor_id"], bookable_professor["slot"]
+    with Session(engine) as session:  # same hours, 30-minute slots
+        session.add(AvailabilityWindow(professor_id=professor_id, weekday=0, start_time=slot.time(),
+                                       end_time=(slot + timedelta(minutes=90)).time(), slot_minutes=30))
+        session.commit()
+    before = _slots(client, student_headers, professor_id)
+    assert len(before) == len(set(before))
+
+    aid = _book(client, student_headers, professor_id, slot + timedelta(minutes=15)).json()["id"]
+    assert client.post(f"/bookings/{aid}/confirm", headers=bookable_professor["faculty_headers"]).status_code == 200
+    after = _slots(client, student_headers, professor_id)
+    assert slot + timedelta(minutes=15) not in after
+    assert slot + timedelta(minutes=45) in after
+
+
+def test_full_day_offers_no_more_slots(client, student_headers, bookable_professor):
+    professor_id, slot = bookable_professor["professor_id"], bookable_professor["slot"]
+    with Session(engine) as session:
+        window = session.exec(select(AvailabilityWindow).where(AvailabilityWindow.professor_id == professor_id)).one()
+        window.max_per_day = 1
+        session.add(window)
+        session.commit()
+    aid = _book(client, student_headers, professor_id, slot).json()["id"]
+    client.post(f"/bookings/{aid}/confirm", headers=bookable_professor["faculty_headers"])
+    assert not [s for s in _slots(client, student_headers, professor_id) if s.astimezone(CAMPUS_TZ).date() == slot.date()]
+
+
+def test_accepting_a_proposal_that_overlaps_a_confirmed_meeting_fails(
+    client, student_headers, second_student_headers, bookable_professor
+):
+    professor_id, slot = bookable_professor["professor_id"], bookable_professor["slot"]
+    faculty = bookable_professor["faculty_headers"]
+    first = _book(client, student_headers, professor_id, slot).json()["id"]
+    client.post(f"/bookings/{first}/propose", json={"slots": [(slot + timedelta(minutes=30)).isoformat()]}, headers=faculty)
+    second = _book(client, second_student_headers, professor_id, slot + timedelta(minutes=15)).json()["id"]
+    client.post(f"/bookings/{second}/confirm", headers=faculty)
+    with Session(engine) as session:  # as if slots were longer when it was booked
+        meeting = session.get(Appointment, second)
+        meeting.end_at += timedelta(minutes=10)
+        session.add(meeting)
+        session.commit()
+    accepted = client.post(f"/bookings/{first}/accept-proposal",
+                           json={"start_at": (slot + timedelta(minutes=30)).isoformat()}, headers=student_headers)
+    # second_student_headers deletes its user on teardown, before the professor fixture clears the thread
+    with Session(engine) as session:
+        for model in (Notification, AppointmentEvent):
+            session.exec(delete(model).where(model.appointment_id == second))
+        session.exec(delete(Appointment).where(Appointment.id == second))
+        session.commit()
+    assert accepted.status_code == 400
+
+
+def test_request_notification_shows_campus_time(client, student_headers, bookable_professor):
+    _book(client, student_headers, bookable_professor["professor_id"], bookable_professor["slot"])
+    message = client.get("/notifications/mine", headers=bookable_professor["faculty_headers"]).json()[0]["message"]
+    assert "10:00 AM" in message and "+0" not in message
+
+
+def test_delete_professor_with_availability_is_a_400(client, admin_headers, bookable_professor):
+    professor_id = bookable_professor["professor_id"]
+    client.delete(f"/professors/{professor_id}/link-user", headers=admin_headers)
+    assert client.delete(f"/professors/{professor_id}", headers=admin_headers).status_code == 400
+
+
+def test_admin_status_filter(client, admin_headers, student_headers, bookable_professor):
+    _book(client, student_headers, bookable_professor["professor_id"], bookable_professor["slot"])
+    rows = client.get("/bookings/admin?status=pending", headers=admin_headers).json()
+    assert rows and {r["status"] for r in rows} == {"pending"}
+    assert client.get("/bookings/admin?status=bogus", headers=admin_headers).status_code == 422

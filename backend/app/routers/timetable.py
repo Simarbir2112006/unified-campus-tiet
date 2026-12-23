@@ -1,6 +1,7 @@
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from zipfile import BadZipFile
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlmodel import Session, select
@@ -17,6 +18,7 @@ from app.schemas.timetable import (
     UploadResponse,
     VersionRead,
 )
+from app.services.booking import to_campus_time
 from app.services.timetable_import import diff_against_published, import_version, publish_version
 
 router = APIRouter(prefix="/timetable", tags=["timetable"])
@@ -32,8 +34,9 @@ def _published_version(session: Session) -> TimetableVersion | None:
     ).first()
 
 
+# Not async: parsing takes a while and would block every other request.
 @router.post("/admin/upload", response_model=UploadResponse)
-async def upload_timetable(
+def upload_timetable(
     file: UploadFile = File(...),
     session: Session = Depends(get_session),
     _admin: User = Depends(require_admin),
@@ -41,13 +44,15 @@ async def upload_timetable(
     if not file.filename.lower().endswith(".xlsx"):
         raise HTTPException(status_code=400, detail="File must be an .xlsx workbook")
 
-    contents = await file.read()
+    contents = file.file.read()
     with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as tmp:
         tmp.write(contents)
         tmp_path = tmp.name
 
     try:
         version = import_version(session, tmp_path, file.filename)
+    except (BadZipFile, KeyError):  # not a zip, or a zip that is not a workbook
+        raise HTTPException(status_code=400, detail="That file could not be read as an .xlsx workbook.")
     finally:
         Path(tmp_path).unlink(missing_ok=True)
 
@@ -183,7 +188,7 @@ def get_today_schedule(
     _user: User = Depends(get_current_user),
 ):
     full = get_group_schedule(code, session, _user)
-    today_weekday = datetime.now(timezone.utc).weekday()  # 0=Monday
+    today_weekday = to_campus_time(datetime.now(timezone.utc)).weekday()  # 0=Monday
     if today_weekday > 4:
         return []
     return [e for e in full.entries if e.weekday == today_weekday]

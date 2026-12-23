@@ -117,11 +117,6 @@ def set_password(payload: SetPasswordRequest, request: Request, session: Session
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Too many attempts. Please wait a minute before trying again.",
         )
-    if contains_injection_payload(payload.password):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Suspicious characters or malicious injection payload detected.",
-        )
     problem = password_problem(payload.password)
     if problem:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=problem)
@@ -163,12 +158,9 @@ def register(
             detail="Too many registration attempts. Please wait a minute before trying again.",
         )
 
-    # Payload Injection & SQLi/XSS Detection
-    if (
-        contains_injection_payload(user_in.email)
-        or contains_injection_payload(user_in.full_name)
-        or contains_injection_payload(user_in.password)
-    ):
+    # Payload Injection & SQLi/XSS Detection. Never the password: it is only
+    # hashed, and "#" or "--" are ordinary password characters.
+    if contains_injection_payload(user_in.email) or contains_injection_payload(user_in.full_name):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Suspicious characters or malicious injection payload detected.",
@@ -272,7 +264,6 @@ def login(
     # Check for SQLi / XSS injection attempts in login fields
     if (
         contains_injection_payload(credentials.email)
-        or contains_injection_payload(credentials.password)
         or (credentials.role and contains_injection_payload(credentials.role))
     ):
         raise HTTPException(
