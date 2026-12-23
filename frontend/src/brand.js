@@ -6,3 +6,4 @@ export const APP_NAME = "Thapar University";
 export const LOGO_SRC = logo;
 export const DISCLAIMER =
   "Student project. Not officially affiliated with Thapar Institute of Engineering & Technology.";
+export const REPO_URL = "https://github.com/Simarbir2112006/unified-campus-tiet";

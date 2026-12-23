@@ -1,4 +1,5 @@
-import { APP_NAME, DISCLAIMER, LOGO_SRC } from "../brand";
+import { CodeXml } from "lucide-react";
+import { APP_NAME, DISCLAIMER, LOGO_SRC, REPO_URL } from "../brand";
 import { Stipple } from "@/components/surfaces";
 
 function Footer() {
@@ -20,6 +21,16 @@ function Footer() {
           <p className="mt-1 tabular-nums">
             © {new Date().getFullYear()} {APP_NAME}
           </p>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="focus-ring-dark mt-1 inline-flex min-h-11 items-center gap-2 rounded-chip font-medium text-champagne-200 underline-offset-4 hover:underline"
+          >
+            <CodeXml aria-hidden="true" className="size-4" />
+            View the code on GitHub
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
         </div>
       </div>
     </footer>

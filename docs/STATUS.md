@@ -2,6 +2,19 @@
 
 _Last updated: 2026-12-23. This document reflects what was actually run and observed, not assumptions._
 
+## Session handoff (2026-12-23): live check and footer link
+
+### Done
+- The footer links to the GitHub repository (`REPO_URL` in `brand.js`).
+- `a727550` is on `simar` and `dev`; its test, lint and build jobs pass. The live API runs the new code. Guest login three times in a row and the main guest pages work on the live site.
+
+### Open questions
+- `ucms-tiet.vercel.app` still served the previous frontend build after that push, although Vercel reports a finished deployment for the commit (its feedback link names the `simar` preview). Check which deployment is Production in the Vercel dashboard.
+- A Cloudflare "Workers Builds" check fails on every commit since at least 2026-12-05. Nothing in this repo uses it.
+
+### Exact next step
+Push `simar` and `dev`, then check that an unknown address on the live site shows the 3D page.
+
 ## Session handoff (2026-12-23): 3D 404 page
 
 On `simar`, frontend only, no new dependency.
